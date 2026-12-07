@@ -1,0 +1,23 @@
+# Original rule written by us. Module 19 (Reliability). NOT RUN yet (see ../README.md).
+# `new RestTemplate()` uses the JDK connection defaults, which in Spring's SimpleClientHttpRequestFactory leave
+# connect/read timeouts unset (waits as long as the OS allows). TODO(pin on first install): confirm against the
+# Spring version in the fixtures; later Spring versions may change defaults. Hence MEDIUM confidence.
+# A RestTemplate built through RestTemplateBuilder (with setConnectTimeout/setReadTimeout) is not matched.
+rules:
+  - id: audit-java-resttemplate-no-timeout
+    languages: [java]
+    severity: WARNING
+    message: >-
+      An HTTP client is created without timeouts. If the other service stops answering, requests wait for a very
+      long time, threads pile up and this service becomes unavailable too. Fix: build the client with
+      RestTemplateBuilder (setConnectTimeout, setReadTimeout) or pass a request factory with explicit timeouts.
+    metadata:
+      category: reliability
+      source: first-party
+      module: "19"
+      cwe: ["CWE-400: Uncontrolled Resource Consumption", "CWE-1088: Synchronous Access of Remote Resource without Timeout"]
+      confidence: MEDIUM
+      technology: [java, spring]
+    paths:
+      exclude: ["**/src/test/**", "*Test.java", "*Tests.java", "*IT.java"]
+    pattern: new RestTemplate()

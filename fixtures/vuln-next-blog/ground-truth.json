@@ -1,0 +1,422 @@
+{
+  "fixture": "vuln-next-blog",
+  "kind": "vulnerable",
+  "language": "typescript",
+  "issues": [
+    {
+      "id": "VN-001",
+      "moduleId": "06",
+      "category": "hardcoded-secret",
+      "file": "lib/auth.ts",
+      "line": 4,
+      "cwe": [
+        "CWE-798"
+      ],
+      "severity": "high",
+      "confirmed": true,
+      "notes": "JWT signing secret literal (fake)"
+    },
+    {
+      "id": "VN-002",
+      "moduleId": "06",
+      "category": "hardcoded-secret",
+      "file": "lib/db.ts",
+      "line": 4,
+      "cwe": [
+        "CWE-798"
+      ],
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Database URL with password (fake)"
+    },
+    {
+      "id": "VN-003",
+      "moduleId": "06",
+      "category": "hardcoded-secret",
+      "file": "app/api/login/route.ts",
+      "line": 6,
+      "cwe": [
+        "CWE-798"
+      ],
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Slack bot token literal assigned to an auth-token variable (fake)"
+    },
+    {
+      "id": "VN-004",
+      "moduleId": "01",
+      "category": "xss",
+      "file": "app/page.tsx",
+      "line": 11,
+      "cwe": [
+        "CWE-79"
+      ],
+      "severity": "high",
+      "confirmed": true,
+      "notes": "dangerouslySetInnerHTML with unsanitized post body"
+    },
+    {
+      "id": "VN-005",
+      "moduleId": "01",
+      "category": "sql-injection",
+      "file": "app/api/posts/route.ts",
+      "line": 7,
+      "cwe": [
+        "CWE-89"
+      ],
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "Template string with query param"
+    },
+    {
+      "id": "VN-006",
+      "moduleId": "01",
+      "category": "open-redirect",
+      "file": "app/api/login/route.ts",
+      "line": 19,
+      "cwe": [
+        "CWE-601"
+      ],
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Redirect to unvalidated 'next' query param"
+    },
+    {
+      "id": "VN-007",
+      "moduleId": "01",
+      "category": "broken-access-control",
+      "file": "app/api/admin/posts/[id]/route.ts",
+      "line": 6,
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Admin delete with no authz check; IDOR on post id"
+    },
+    {
+      "id": "VN-008",
+      "moduleId": "01",
+      "category": "ssrf",
+      "file": "app/api/posts/route.ts",
+      "line": 14,
+      "cwe": [
+        "CWE-918"
+      ],
+      "severity": "high",
+      "confirmed": true,
+      "notes": "fetch of user-supplied URL"
+    },
+    {
+      "id": "VN-009",
+      "moduleId": "05",
+      "category": "vulnerable-dependency",
+      "file": "package-lock.json",
+      "package": "next",
+      "severity": "high",
+      "confirmed": true,
+      "notes": "next 12.2.0 has multiple public advisories (e.g. middleware authorization bypass CVE-2025-29927, fixed in 12.3.5)"
+    },
+    {
+      "id": "VN-010",
+      "moduleId": "05",
+      "category": "vulnerable-dependency",
+      "file": "package-lock.json",
+      "package": "jsonwebtoken",
+      "severity": "high",
+      "confirmed": true,
+      "notes": "8.5.1 affected by CVE-2022-23529/23539/23540/23541, fixed in 9.0.0; real-world exploitability depends on usage"
+    },
+    {
+      "id": "VN-011",
+      "moduleId": "05",
+      "category": "vulnerable-dependency",
+      "file": "package-lock.json",
+      "package": "minimist",
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "1.2.5 affected by prototype pollution CVE-2021-44906, fixed in 1.2.6"
+    },
+    {
+      "id": "VN-012",
+      "moduleId": "13",
+      "category": "container-runs-as-root",
+      "file": "Dockerfile",
+      "line": 7,
+      "cwe": [
+        "CWE-250"
+      ],
+      "severity": "medium",
+      "confirmed": false,
+      "notes": "Explicit USER root"
+    },
+    {
+      "id": "VN-013",
+      "moduleId": "13",
+      "category": "unpinned-base-image",
+      "file": "Dockerfile",
+      "line": 1,
+      "severity": "low",
+      "confirmed": false,
+      "notes": "FROM node:latest"
+    },
+    {
+      "id": "A4-NB-pt-01",
+      "moduleId": "01",
+      "category": "path-traversal",
+      "cwe": [
+        "CWE-22"
+      ],
+      "file": "lib/cases/pt.ts",
+      "line": 19,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (ts); rules not tuned"
+    },
+    {
+      "id": "A4-NB-nosql-01",
+      "moduleId": "01",
+      "category": "nosql-injection",
+      "cwe": [
+        "CWE-943"
+      ],
+      "file": "lib/cases/nosql.ts",
+      "line": 18,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (ts); rules not tuned"
+    },
+    {
+      "id": "A4-NB-tls-01",
+      "moduleId": "01",
+      "category": "tls-verification-disabled",
+      "cwe": [
+        "CWE-295"
+      ],
+      "file": "lib/cases/tls.ts",
+      "line": 17,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (ts); rules not tuned"
+    },
+    {
+      "id": "A4-NB-rand-01",
+      "moduleId": "01",
+      "category": "weak-randomness-token",
+      "cwe": [
+        "CWE-338"
+      ],
+      "file": "lib/cases/rand.ts",
+      "line": 17,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (ts); rules not tuned"
+    },
+    {
+      "id": "A4-NB-redir-01",
+      "moduleId": "01",
+      "category": "open-redirect",
+      "cwe": [
+        "CWE-601"
+      ],
+      "file": "lib/cases/redir.ts",
+      "line": 18,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (ts); rules not tuned"
+    },
+    {
+      "id": "A4-NB-ssrf-01",
+      "moduleId": "01",
+      "category": "ssrf",
+      "cwe": [
+        "CWE-918"
+      ],
+      "file": "lib/cases/ssrf.ts",
+      "line": 18,
+      "severity": "high",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (ts); rules not tuned"
+    },
+    {
+      "id": "A4-NB-deser-01",
+      "moduleId": "01",
+      "category": "insecure-deserialization",
+      "cwe": [
+        "CWE-502"
+      ],
+      "file": "lib/cases/deser.ts",
+      "line": 18,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (ts); rules not tuned"
+    },
+    {
+      "id": "A4-NB-cmd-01",
+      "moduleId": "01",
+      "category": "command-injection",
+      "cwe": [
+        "CWE-78"
+      ],
+      "file": "lib/cases/cmd.ts",
+      "line": 18,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (ts); rules not tuned"
+    },
+    {
+      "id": "A4-NB-proto-01",
+      "moduleId": "01",
+      "category": "prototype-pollution",
+      "cwe": [
+        "CWE-1321"
+      ],
+      "file": "lib/cases/proto.ts",
+      "line": 18,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (ts); rules not tuned"
+    },
+    {
+      "id": "A4-NB-eval-01",
+      "moduleId": "01",
+      "category": "code-injection-eval",
+      "cwe": [
+        "CWE-95"
+      ],
+      "file": "lib/cases/eval.ts",
+      "line": 18,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (ts); rules not tuned"
+    },
+    {
+      "id": "A4-NB-hash-01",
+      "moduleId": "01",
+      "category": "weak-password-hash",
+      "cwe": [
+        "CWE-328",
+        "CWE-916"
+      ],
+      "file": "lib/cases/hash.ts",
+      "line": 18,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (ts); rules not tuned"
+    },
+    {
+      "id": "A4-NB-key-01",
+      "moduleId": "01",
+      "category": "hardcoded-crypto-key",
+      "cwe": [
+        "CWE-321"
+      ],
+      "file": "lib/cases/key.ts",
+      "line": 18,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (ts); rules not tuned"
+    },
+    {
+      "id": "A4-NB-jwt-01",
+      "moduleId": "01",
+      "category": "jwt-unverified-or-none",
+      "cwe": [
+        "CWE-347"
+      ],
+      "file": "lib/cases/jwt.ts",
+      "line": 17,
+      "severity": "high",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (ts); rules not tuned"
+    },
+    {
+      "id": "A4-NB-mass-01",
+      "moduleId": "01",
+      "category": "mass-assignment",
+      "cwe": [
+        "CWE-915"
+      ],
+      "file": "lib/cases/mass.ts",
+      "line": 18,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (ts); rules not tuned"
+    },
+    {
+      "id": "A4-NB-xss-01",
+      "moduleId": "01",
+      "category": "xss-sink",
+      "cwe": [
+        "CWE-79"
+      ],
+      "file": "lib/cases/xss.tsx",
+      "line": 8,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (tsx); rules not tuned"
+    },
+    {
+      "id": "A4-NB-xss-02",
+      "moduleId": "01",
+      "category": "xss-sink",
+      "cwe": [
+        "CWE-79"
+      ],
+      "file": "lib/cases/xss.tsx",
+      "line": 16,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (tsx); rules not tuned"
+    },
+    {
+      "id": "A4-NB-xss-03",
+      "moduleId": "01",
+      "category": "xss-sink",
+      "cwe": [
+        "CWE-79"
+      ],
+      "file": "lib/cases/xss.tsx",
+      "line": 24,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (tsx); rules not tuned"
+    }
+  ],
+  "lookAlikes": []
+}

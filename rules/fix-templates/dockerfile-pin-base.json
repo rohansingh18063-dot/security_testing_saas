@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "dockerfile-pin-base",
+  "title": "Pin a Dockerfile base image to a digest",
+  "moduleIds": ["13"],
+  "ruleIds": ["*pin*", "*latest*", "*base-image*", "*unpinned*"],
+  "limits": "Adds @sha256:<digest> to one FROM line. The digest must be supplied by you (we do not call registries, so we cannot look it up and will not guess). Multi-stage builds: only the reported line changes. Pinning stops silent changes; you must then update the digest on purpose to receive security patches. TODO(verify) rule ids against the infra rules.",
+  "params": {
+    "digest": { "required": true, "pattern": "^sha256:[0-9a-f]{64}$" }
+  },
+  "target": { "file": "filePath", "line": "line" },
+  "operations": [
+    { "op": "dockerfile_pin_from", "digest": "param.digest" }
+  ],
+  "rationale": "The base image is referenced by an immutable digest, so a retagged or compromised tag cannot change what you build. Remember to refresh the digest regularly; a pinned image does not receive updates by itself."
+}

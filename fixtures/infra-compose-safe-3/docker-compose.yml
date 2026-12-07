@@ -1,0 +1,18 @@
+services:
+  worker:
+    image: example/worker:3.1.0
+    user: "10003:10003"
+    read_only: true
+    secrets:
+      - queue_secret
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - worker-data:/var/lib/worker
+secrets:
+  queue_secret:
+    file: ./secrets/queue_secret.txt
+volumes:
+  worker-data: {}

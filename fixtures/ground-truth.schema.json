@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fixture ground truth",
+  "type": "object",
+  "required": [
+    "fixture",
+    "kind",
+    "language",
+    "issues",
+    "lookAlikes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "fixture": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "vulnerable",
+        "safe"
+      ]
+    },
+    "language": {
+      "enum": [
+        "javascript",
+        "typescript",
+        "python",
+        "java",
+        "go",
+        "ruby",
+        "php",
+        "csharp",
+        "rust",
+        "dockerfile",
+        "compose",
+        "kubernetes",
+        "terraform",
+        "github-actions"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "moduleId",
+          "category",
+          "file",
+          "severity",
+          "confirmed"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "e.g. VX-001"
+          },
+          "moduleId": {
+            "type": "string",
+            "description": "Doc 03 module id: 01 appsec, 05 dependencies, 06 secrets, 13 infra"
+          },
+          "category": {
+            "type": "string",
+            "description": "short slug, e.g. hardcoded-secret, sql-injection, vulnerable-dependency"
+          },
+          "cwe": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "file": {
+            "type": "string",
+            "description": "path relative to the fixture root, forward slashes"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "package": {
+            "type": "string",
+            "description": "module 05 only"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "info"
+            ]
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "split": {
+            "enum": [
+              "dev",
+              "holdout"
+            ],
+            "description": "Optional. dev = may be used while tuning rules; holdout = never looked at while tuning, used only to report accuracy."
+          },
+          "variant": {
+            "enum": [
+              "direct",
+              "indirect"
+            ],
+            "description": "Optional. indirect = taint through a helper, template string or alias."
+          },
+          "language": {
+            "type": "string",
+            "description": "Optional. Language of the file the issue is in."
+          }
+        }
+      }
+    },
+    "lookAlikes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "moduleId",
+          "file",
+          "line",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "moduleId": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "why": {
+            "type": "string",
+            "description": "why this looks like an issue but is safe"
+          },
+          "split": {
+            "enum": [
+              "dev",
+              "holdout"
+            ],
+            "description": "Optional. dev = may be used while tuning rules; holdout = never looked at while tuning, used only to report accuracy."
+          },
+          "variant": {
+            "enum": [
+              "direct",
+              "indirect"
+            ],
+            "description": "Optional. indirect = taint through a helper, template string or alias."
+          },
+          "cwe": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "category": {
+            "type": "string",
+            "description": "Optional. Slug of the issue class this look-alike resembles."
+          }
+        }
+      }
+    },
+    "split": {
+      "enum": [
+        "dev",
+        "holdout"
+      ],
+      "description": "Optional. Fixture-wide default split; a per-issue split overrides it. Missing = dev."
+    }
+  }
+}

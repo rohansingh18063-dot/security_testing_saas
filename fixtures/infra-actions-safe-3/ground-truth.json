@@ -1,0 +1,15 @@
+{
+  "fixture": "infra-actions-safe-3",
+  "kind": "safe",
+  "language": "github-actions",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "AC30-L1",
+      "moduleId": "13",
+      "file": ".github/workflows/deploy.yml",
+      "line": 14,
+      "why": "secret passed as env to the step, never echoed"
+    }
+  ]
+}

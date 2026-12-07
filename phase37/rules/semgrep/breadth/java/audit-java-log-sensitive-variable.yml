@@ -1,0 +1,36 @@
+# Original rule written by us. Module 11 (Error handling & logging). NOT RUN yet (see ../README.md).
+# A logger call that passes a variable whose NAME says it holds a credential. Name-based, so confidence is MEDIUM
+# (a variable called tokenCount is a false alarm). Only identifier-shaped arguments are checked (the regex allows no
+# quotes or spaces), so a message string such as "password reset sent" is never matched.
+# The adapter must not copy the matched line into evidence for this rule: it may contain the credential expression.
+rules:
+  - id: audit-java-log-sensitive-variable
+    languages: [java]
+    severity: WARNING
+    message: >-
+      A variable that looks like a password, token or key is written to the log. Logs are copied to many places
+      and kept for a long time, so the credential would be exposed to everyone who can read them. Fix: log an
+      identifier (user id, token id) instead, or mask the value before logging.
+    metadata:
+      category: security
+      source: first-party
+      module: "11"
+      cwe: ["CWE-532: Insertion of Sensitive Information into Log File"]
+      owasp: ["A09:2021 - Security Logging and Monitoring Failures"]
+      confidence: MEDIUM
+      technology: [java, slf4j, log4j]
+    paths:
+      exclude: ["**/src/test/**", "*Test.java", "*Tests.java", "*IT.java"]
+    patterns:
+      - pattern-either:
+          - pattern: $LOG.$LVL(..., $V, ...)
+          - pattern: $LOG.$LVL(..., $O.$V(), ...)
+      - metavariable-regex:
+          metavariable: $LOG
+          regex: '^(?i:log|logger|LOGGER|LOG|slf4jLogger)$'
+      - metavariable-regex:
+          metavariable: $LVL
+          regex: '^(trace|debug|info|warn|error)$'
+      - metavariable-regex:
+          metavariable: $V
+          regex: '^(?i:[a-z0-9_]*(password|passwd|pwd|secret|token|apikey|credential)[a-z0-9_]*|get(password|secret|token|apikey))$'

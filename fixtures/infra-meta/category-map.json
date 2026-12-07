@@ -1,0 +1,30 @@
+{
+  "note": "Human labelling choice: maps a Trivy check id to the ground-truth category it evidences. Written after looking at which ids Trivy emitted on the dev fixtures (infra-*-1/-2 and the existing six); ids not listed are 'unmapped' and are reported as unlabelled/false positive, never silently dropped.",
+  "categoryAliases": {
+    "container-runs-as-root": "docker-runs-as-root",
+    "unpinned-base-image": "docker-unpinned-base-image"
+  },
+  "byTrivyId": {
+    "DS001": "docker-unpinned-base-image",
+    "DS002": "docker-runs-as-root",
+    "DS005": "docker-add-remote-url",
+    "DS026": "docker-no-healthcheck",
+    "DS031": "docker-secret-in-env",
+    "KSV001": "k8s-privilege-escalation",
+    "KSV006": "k8s-hostpath",
+    "KSV023": "k8s-hostpath",
+    "KSV009": "k8s-host-network",
+    "KSV011": "k8s-no-resource-limits",
+    "KSV018": "k8s-no-resource-limits",
+    "KSV012": "k8s-run-as-root",
+    "KSV105": "k8s-run-as-root",
+    "KSV013": "k8s-latest-tag",
+    "KSV017": "k8s-privileged",
+    "AVD-AWS-0092": "tf-public-s3",
+    "AVD-AWS-0107": "tf-open-sg",
+    "aws-ebs-enable-volume-encryption": "tf-unencrypted-storage",
+    "AVD-AWS-0080": "tf-unencrypted-storage",
+    "AVD-AWS-0057": "tf-iam-wildcard",
+    "AVD-AWS-0342": "tf-iam-wildcard"
+  }
+}

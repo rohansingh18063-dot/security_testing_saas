@@ -1,0 +1,2323 @@
+{
+ "version": 1,
+ "note": "Ground truth for the secrets corpus. No provider token literals here; synthesize.mjs generates them at run time into .cache/secrets-corpus/. label=positive means the file contains a credential-shaped secret a scanner should flag; negative means it must not be flagged. split=holdout cases are never used to tune gitleaks.toml.",
+ "seed": "secrets-corpus-v1",
+ "shapes": {
+  "stripe-secret": {
+   "parts": [
+    "sk_",
+    "live_",
+    {
+     "a": "alnum",
+     "n": 24
+    }
+   ]
+  },
+  "stripe-restricted": {
+   "parts": [
+    "rk_",
+    "live_",
+    {
+     "a": "alnum",
+     "n": 24
+    }
+   ]
+  },
+  "slack-bot": {
+   "parts": [
+    "xox",
+    "b-",
+    {
+     "a": "digit",
+     "n": 12
+    },
+    "-",
+    {
+     "a": "digit",
+     "n": 12
+    },
+    "-",
+    {
+     "a": "alnum",
+     "n": 24
+    }
+   ]
+  },
+  "aws-access-key": {
+   "parts": [
+    "AK",
+    "IA",
+    {
+     "a": "b32",
+     "n": 16
+    }
+   ]
+  },
+  "github-pat-classic": {
+   "parts": [
+    "gh",
+    "p_",
+    {
+     "a": "alnum",
+     "n": 30
+    },
+    {
+     "crc": "gh"
+    }
+   ]
+  },
+  "github-pat-fine": {
+   "parts": [
+    "github",
+    "_pat_",
+    {
+     "a": "alnum",
+     "n": 22
+    },
+    "_",
+    {
+     "a": "alnum",
+     "n": 59
+    }
+   ]
+  },
+  "google-api-key": {
+   "parts": [
+    "AI",
+    "za",
+    {
+     "a": "urlsafe",
+     "n": 35
+    }
+   ]
+  },
+  "twilio-api-key": {
+   "parts": [
+    "S",
+    "K",
+    {
+     "a": "hex",
+     "n": 32
+    }
+   ]
+  },
+  "sendgrid-api-key": {
+   "parts": [
+    "S",
+    "G.",
+    {
+     "a": "urlsafe",
+     "n": 22
+    },
+    ".",
+    {
+     "a": "urlsafe",
+     "n": 43
+    }
+   ]
+  },
+  "npm-token": {
+   "parts": [
+    "npm",
+    "_",
+    {
+     "a": "alnum",
+     "n": 30
+    },
+    {
+     "crc": "gh"
+    }
+   ]
+  },
+  "gitlab-pat": {
+   "parts": [
+    "glp",
+    "at-",
+    {
+     "a": "urlsafe",
+     "n": 20
+    }
+   ]
+  },
+  "shopify-token": {
+   "parts": [
+    "shp",
+    "at_",
+    {
+     "a": "hex",
+     "n": 32
+    }
+   ]
+  },
+  "private-key": {
+   "parts": [
+    "-----BEG",
+    "IN RSA PRIV",
+    "ATE KEY-----\n",
+    {
+     "a": "b64line",
+     "n": 64
+    },
+    "\n",
+    {
+     "a": "b64line",
+     "n": 64
+    },
+    "\n",
+    {
+     "a": "b64line",
+     "n": 64
+    },
+    "\n",
+    "-----E",
+    "ND RSA PRIV",
+    "ATE KEY-----\n"
+   ]
+  },
+  "generic-token": {
+   "parts": [
+    {
+     "a": "alnum",
+     "n": 32
+    }
+   ]
+  },
+  "generic-password": {
+   "parts": [
+    {
+     "a": "alnum",
+     "n": 20
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "id": "pos-stripe-secret-1",
+   "shape": "stripe-secret",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.ts",
+   "template": "const client = createClient({ credential: \"{{t}}\" });\nexport default client;\n",
+   "synth": {
+    "t": {
+     "shape": "stripe-secret"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-stripe-secret-2",
+   "shape": "stripe-secret",
+   "kind": "plain",
+   "label": "positive",
+   "file": ".env",
+   "template": "NODE_ENV=production\nSERVICE_CREDENTIAL={{t}}\n",
+   "synth": {
+    "t": {
+     "shape": "stripe-secret"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-stripe-secret-3",
+   "shape": "stripe-secret",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.json",
+   "template": "{\n  \"service\": \"billing\",\n  \"credential\": \"{{t}}\"\n}\n",
+   "synth": {
+    "t": {
+     "shape": "stripe-secret"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-stripe-secret-4",
+   "shape": "stripe-secret",
+   "kind": "plain",
+   "label": "positive",
+   "file": "Dockerfile",
+   "template": "FROM node:20-slim\nENV SERVICE_CREDENTIAL={{t}}\nCMD [\"node\",\"index.js\"]\n",
+   "synth": {
+    "t": {
+     "shape": "stripe-secret"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-stripe-restricted-1",
+   "shape": "stripe-restricted",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.py",
+   "template": "import os\nCREDENTIAL = \"{{t}}\"\nprint(len(CREDENTIAL))\n",
+   "synth": {
+    "t": {
+     "shape": "stripe-restricted"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-stripe-restricted-2",
+   "shape": "stripe-restricted",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.yaml",
+   "template": "service:\n  name: billing\n  credential: {{t}}\n",
+   "synth": {
+    "t": {
+     "shape": "stripe-restricted"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-stripe-restricted-3",
+   "shape": "stripe-restricted",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.js",
+   "template": "module.exports = { credential: '{{t}}' };\n",
+   "synth": {
+    "t": {
+     "shape": "stripe-restricted"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-stripe-restricted-4",
+   "shape": "stripe-restricted",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.sh",
+   "template": "#!/bin/sh\ncurl -s -H \"Authorization: Bearer {{t}}\" https://api.internal.test/v1/ping\n",
+   "synth": {
+    "t": {
+     "shape": "stripe-restricted"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-slack-bot-1",
+   "shape": "slack-bot",
+   "kind": "plain",
+   "label": "positive",
+   "file": ".env",
+   "template": "NODE_ENV=production\nSERVICE_CREDENTIAL={{t}}\n",
+   "synth": {
+    "t": {
+     "shape": "slack-bot"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-slack-bot-2",
+   "shape": "slack-bot",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.json",
+   "template": "{\n  \"service\": \"billing\",\n  \"credential\": \"{{t}}\"\n}\n",
+   "synth": {
+    "t": {
+     "shape": "slack-bot"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-slack-bot-3",
+   "shape": "slack-bot",
+   "kind": "plain",
+   "label": "positive",
+   "file": "Dockerfile",
+   "template": "FROM node:20-slim\nENV SERVICE_CREDENTIAL={{t}}\nCMD [\"node\",\"index.js\"]\n",
+   "synth": {
+    "t": {
+     "shape": "slack-bot"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-slack-bot-4",
+   "shape": "slack-bot",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.ts",
+   "template": "const client = createClient({ credential: \"{{t}}\" });\nexport default client;\n",
+   "synth": {
+    "t": {
+     "shape": "slack-bot"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-aws-access-key-1",
+   "shape": "aws-access-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.yaml",
+   "template": "service:\n  name: billing\n  credential: {{t}}\n",
+   "synth": {
+    "t": {
+     "shape": "aws-access-key"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-aws-access-key-2",
+   "shape": "aws-access-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.js",
+   "template": "module.exports = { credential: '{{t}}' };\n",
+   "synth": {
+    "t": {
+     "shape": "aws-access-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-aws-access-key-3",
+   "shape": "aws-access-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.sh",
+   "template": "#!/bin/sh\ncurl -s -H \"Authorization: Bearer {{t}}\" https://api.internal.test/v1/ping\n",
+   "synth": {
+    "t": {
+     "shape": "aws-access-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-aws-access-key-4",
+   "shape": "aws-access-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.py",
+   "template": "import os\nCREDENTIAL = \"{{t}}\"\nprint(len(CREDENTIAL))\n",
+   "synth": {
+    "t": {
+     "shape": "aws-access-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-github-pat-classic-1",
+   "shape": "github-pat-classic",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.json",
+   "template": "{\n  \"service\": \"billing\",\n  \"credential\": \"{{t}}\"\n}\n",
+   "synth": {
+    "t": {
+     "shape": "github-pat-classic"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-github-pat-classic-2",
+   "shape": "github-pat-classic",
+   "kind": "plain",
+   "label": "positive",
+   "file": "Dockerfile",
+   "template": "FROM node:20-slim\nENV SERVICE_CREDENTIAL={{t}}\nCMD [\"node\",\"index.js\"]\n",
+   "synth": {
+    "t": {
+     "shape": "github-pat-classic"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-github-pat-classic-3",
+   "shape": "github-pat-classic",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.ts",
+   "template": "const client = createClient({ credential: \"{{t}}\" });\nexport default client;\n",
+   "synth": {
+    "t": {
+     "shape": "github-pat-classic"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-github-pat-classic-4",
+   "shape": "github-pat-classic",
+   "kind": "plain",
+   "label": "positive",
+   "file": ".env",
+   "template": "NODE_ENV=production\nSERVICE_CREDENTIAL={{t}}\n",
+   "synth": {
+    "t": {
+     "shape": "github-pat-classic"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-github-pat-fine-1",
+   "shape": "github-pat-fine",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.js",
+   "template": "module.exports = { credential: '{{t}}' };\n",
+   "synth": {
+    "t": {
+     "shape": "github-pat-fine"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-github-pat-fine-2",
+   "shape": "github-pat-fine",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.sh",
+   "template": "#!/bin/sh\ncurl -s -H \"Authorization: Bearer {{t}}\" https://api.internal.test/v1/ping\n",
+   "synth": {
+    "t": {
+     "shape": "github-pat-fine"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-github-pat-fine-3",
+   "shape": "github-pat-fine",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.py",
+   "template": "import os\nCREDENTIAL = \"{{t}}\"\nprint(len(CREDENTIAL))\n",
+   "synth": {
+    "t": {
+     "shape": "github-pat-fine"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-github-pat-fine-4",
+   "shape": "github-pat-fine",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.yaml",
+   "template": "service:\n  name: billing\n  credential: {{t}}\n",
+   "synth": {
+    "t": {
+     "shape": "github-pat-fine"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-google-api-key-1",
+   "shape": "google-api-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "Dockerfile",
+   "template": "FROM node:20-slim\nENV SERVICE_CREDENTIAL={{t}}\nCMD [\"node\",\"index.js\"]\n",
+   "synth": {
+    "t": {
+     "shape": "google-api-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-google-api-key-2",
+   "shape": "google-api-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.ts",
+   "template": "const client = createClient({ credential: \"{{t}}\" });\nexport default client;\n",
+   "synth": {
+    "t": {
+     "shape": "google-api-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-google-api-key-3",
+   "shape": "google-api-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": ".env",
+   "template": "NODE_ENV=production\nSERVICE_CREDENTIAL={{t}}\n",
+   "synth": {
+    "t": {
+     "shape": "google-api-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-google-api-key-4",
+   "shape": "google-api-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.json",
+   "template": "{\n  \"service\": \"billing\",\n  \"credential\": \"{{t}}\"\n}\n",
+   "synth": {
+    "t": {
+     "shape": "google-api-key"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-twilio-api-key-1",
+   "shape": "twilio-api-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.sh",
+   "template": "#!/bin/sh\ncurl -s -H \"Authorization: Bearer {{t}}\" https://api.internal.test/v1/ping\n",
+   "synth": {
+    "t": {
+     "shape": "twilio-api-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-twilio-api-key-2",
+   "shape": "twilio-api-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.py",
+   "template": "import os\nCREDENTIAL = \"{{t}}\"\nprint(len(CREDENTIAL))\n",
+   "synth": {
+    "t": {
+     "shape": "twilio-api-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-twilio-api-key-3",
+   "shape": "twilio-api-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.yaml",
+   "template": "service:\n  name: billing\n  credential: {{t}}\n",
+   "synth": {
+    "t": {
+     "shape": "twilio-api-key"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-twilio-api-key-4",
+   "shape": "twilio-api-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.js",
+   "template": "module.exports = { credential: '{{t}}' };\n",
+   "synth": {
+    "t": {
+     "shape": "twilio-api-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-sendgrid-api-key-1",
+   "shape": "sendgrid-api-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.ts",
+   "template": "const client = createClient({ credential: \"{{t}}\" });\nexport default client;\n",
+   "synth": {
+    "t": {
+     "shape": "sendgrid-api-key"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-sendgrid-api-key-2",
+   "shape": "sendgrid-api-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": ".env",
+   "template": "NODE_ENV=production\nSERVICE_CREDENTIAL={{t}}\n",
+   "synth": {
+    "t": {
+     "shape": "sendgrid-api-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-sendgrid-api-key-3",
+   "shape": "sendgrid-api-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.json",
+   "template": "{\n  \"service\": \"billing\",\n  \"credential\": \"{{t}}\"\n}\n",
+   "synth": {
+    "t": {
+     "shape": "sendgrid-api-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-sendgrid-api-key-4",
+   "shape": "sendgrid-api-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "Dockerfile",
+   "template": "FROM node:20-slim\nENV SERVICE_CREDENTIAL={{t}}\nCMD [\"node\",\"index.js\"]\n",
+   "synth": {
+    "t": {
+     "shape": "sendgrid-api-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-npm-token-1",
+   "shape": "npm-token",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.py",
+   "template": "import os\nCREDENTIAL = \"{{t}}\"\nprint(len(CREDENTIAL))\n",
+   "synth": {
+    "t": {
+     "shape": "npm-token"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-npm-token-2",
+   "shape": "npm-token",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.yaml",
+   "template": "service:\n  name: billing\n  credential: {{t}}\n",
+   "synth": {
+    "t": {
+     "shape": "npm-token"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-npm-token-3",
+   "shape": "npm-token",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.js",
+   "template": "module.exports = { credential: '{{t}}' };\n",
+   "synth": {
+    "t": {
+     "shape": "npm-token"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-npm-token-4",
+   "shape": "npm-token",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.sh",
+   "template": "#!/bin/sh\ncurl -s -H \"Authorization: Bearer {{t}}\" https://api.internal.test/v1/ping\n",
+   "synth": {
+    "t": {
+     "shape": "npm-token"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-gitlab-pat-1",
+   "shape": "gitlab-pat",
+   "kind": "plain",
+   "label": "positive",
+   "file": ".env",
+   "template": "NODE_ENV=production\nSERVICE_CREDENTIAL={{t}}\n",
+   "synth": {
+    "t": {
+     "shape": "gitlab-pat"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-gitlab-pat-2",
+   "shape": "gitlab-pat",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.json",
+   "template": "{\n  \"service\": \"billing\",\n  \"credential\": \"{{t}}\"\n}\n",
+   "synth": {
+    "t": {
+     "shape": "gitlab-pat"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-gitlab-pat-3",
+   "shape": "gitlab-pat",
+   "kind": "plain",
+   "label": "positive",
+   "file": "Dockerfile",
+   "template": "FROM node:20-slim\nENV SERVICE_CREDENTIAL={{t}}\nCMD [\"node\",\"index.js\"]\n",
+   "synth": {
+    "t": {
+     "shape": "gitlab-pat"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-gitlab-pat-4",
+   "shape": "gitlab-pat",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.ts",
+   "template": "const client = createClient({ credential: \"{{t}}\" });\nexport default client;\n",
+   "synth": {
+    "t": {
+     "shape": "gitlab-pat"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-shopify-token-1",
+   "shape": "shopify-token",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.yaml",
+   "template": "service:\n  name: billing\n  credential: {{t}}\n",
+   "synth": {
+    "t": {
+     "shape": "shopify-token"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-shopify-token-2",
+   "shape": "shopify-token",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.js",
+   "template": "module.exports = { credential: '{{t}}' };\n",
+   "synth": {
+    "t": {
+     "shape": "shopify-token"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-shopify-token-3",
+   "shape": "shopify-token",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.sh",
+   "template": "#!/bin/sh\ncurl -s -H \"Authorization: Bearer {{t}}\" https://api.internal.test/v1/ping\n",
+   "synth": {
+    "t": {
+     "shape": "shopify-token"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-shopify-token-4",
+   "shape": "shopify-token",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.py",
+   "template": "import os\nCREDENTIAL = \"{{t}}\"\nprint(len(CREDENTIAL))\n",
+   "synth": {
+    "t": {
+     "shape": "shopify-token"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-private-key-1",
+   "shape": "private-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.json",
+   "template": "{{t}}",
+   "synth": {
+    "t": {
+     "shape": "private-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-private-key-2",
+   "shape": "private-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "Dockerfile",
+   "template": "{{t}}",
+   "synth": {
+    "t": {
+     "shape": "private-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-private-key-3",
+   "shape": "private-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.ts",
+   "template": "{{t}}",
+   "synth": {
+    "t": {
+     "shape": "private-key"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-private-key-4",
+   "shape": "private-key",
+   "kind": "plain",
+   "label": "positive",
+   "file": ".env",
+   "template": "{{t}}",
+   "synth": {
+    "t": {
+     "shape": "private-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-generic-api-ts-1",
+   "shape": "generic-credential",
+   "kind": "plain",
+   "label": "positive",
+   "file": "config.ts",
+   "template": "export const apiKey = \"{{t}}\";\n",
+   "synth": {
+    "t": {
+     "shape": "generic-token"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-generic-api-js-2",
+   "shape": "generic-credential",
+   "kind": "plain",
+   "label": "positive",
+   "file": "settings.js",
+   "template": "const settings = { api_key: '{{t}}' };\n",
+   "synth": {
+    "t": {
+     "shape": "generic-token"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-generic-api-py-3",
+   "shape": "generic-credential",
+   "kind": "plain",
+   "label": "positive",
+   "file": "settings.py",
+   "template": "API_KEY = \"{{t}}\"\n",
+   "synth": {
+    "t": {
+     "shape": "generic-token"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-generic-api-env-4",
+   "shape": "generic-credential",
+   "kind": "plain",
+   "label": "positive",
+   "file": ".env",
+   "template": "API_KEY={{t}}\n",
+   "synth": {
+    "t": {
+     "shape": "generic-token"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-generic-api-yaml-5",
+   "shape": "generic-credential",
+   "kind": "plain",
+   "label": "positive",
+   "file": "app.yaml",
+   "template": "api_key: \"{{t}}\"\n",
+   "synth": {
+    "t": {
+     "shape": "generic-token"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-generic-api-json-6",
+   "shape": "generic-credential",
+   "kind": "plain",
+   "label": "positive",
+   "file": "app.json",
+   "template": "{ \"apiKey\": \"{{t}}\" }\n",
+   "synth": {
+    "t": {
+     "shape": "generic-token"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-generic-api-Dockerfile-7",
+   "shape": "generic-credential",
+   "kind": "plain",
+   "label": "positive",
+   "file": "Dockerfile",
+   "template": "FROM alpine:3.19\nENV API_KEY={{t}}\n",
+   "synth": {
+    "t": {
+     "shape": "generic-token"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-generic-pw-ts-8",
+   "shape": "generic-credential",
+   "kind": "plain",
+   "label": "positive",
+   "file": "db.ts",
+   "template": "const dbPassword = \"{{t}}\";\n",
+   "synth": {
+    "t": {
+     "shape": "generic-password"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-generic-pw-py-9",
+   "shape": "generic-credential",
+   "kind": "plain",
+   "label": "positive",
+   "file": "db.py",
+   "template": "DB_PASSWORD = \"{{t}}\"\n",
+   "synth": {
+    "t": {
+     "shape": "generic-password"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-generic-pw-env-10",
+   "shape": "generic-credential",
+   "kind": "plain",
+   "label": "positive",
+   "file": ".env",
+   "template": "DB_PASSWORD={{t}}\n",
+   "synth": {
+    "t": {
+     "shape": "generic-password"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-generic-pw-yaml-11",
+   "shape": "generic-credential",
+   "kind": "plain",
+   "label": "positive",
+   "file": "compose.yaml",
+   "template": "services:\n  db:\n    environment:\n      POSTGRES_PASSWORD: \"{{t}}\"\n",
+   "synth": {
+    "t": {
+     "shape": "generic-password"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-generic-pw-json-12",
+   "shape": "generic-credential",
+   "kind": "plain",
+   "label": "positive",
+   "file": "secrets.json",
+   "template": "{ \"password\": \"{{t}}\" }\n",
+   "synth": {
+    "t": {
+     "shape": "generic-password"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "pos-generic-secret-js-13",
+   "shape": "generic-credential",
+   "kind": "plain",
+   "label": "positive",
+   "file": "auth.js",
+   "template": "const client_secret = '{{t}}';\n",
+   "synth": {
+    "t": {
+     "shape": "generic-token"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "pos-generic-secret-py-14",
+   "shape": "generic-credential",
+   "kind": "plain",
+   "label": "positive",
+   "file": "oauth.py",
+   "template": "CLIENT_SECRET = \"{{t}}\"\n",
+   "synth": {
+    "t": {
+     "shape": "generic-token"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-split-lines-stripe",
+   "shape": "stripe-secret",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "pay.js",
+   "template": "const key =\n  \"{{t|head:8}}\" +\n  \"{{t|tail:8}}\";\n",
+   "synth": {
+    "t": {
+     "shape": "stripe-secret"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-split-lines-aws",
+   "shape": "aws-access-key",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "aws.py",
+   "template": "ACCESS = (\n    \"{{t|head:6}}\"\n    \"{{t|tail:6}}\"\n)\n",
+   "synth": {
+    "t": {
+     "shape": "aws-access-key"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "obf-split-lines-github",
+   "shape": "github-pat-classic",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "gh.ts",
+   "template": "const token = [\"{{t|head:10}}\", \"{{t|tail:10}}\"].join(\"\");\n",
+   "synth": {
+    "t": {
+     "shape": "github-pat-classic"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-concat-slack",
+   "shape": "slack-bot",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "bot.js",
+   "template": "const t = '{{t|head:12}}' + '{{t|tail:12}}';\n",
+   "synth": {
+    "t": {
+     "shape": "slack-bot"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-concat-sendgrid",
+   "shape": "sendgrid-api-key",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "mail.py",
+   "template": "KEY = \"{{t|head:5}}\" + \"{{t|tail:5}}\"\n",
+   "synth": {
+    "t": {
+     "shape": "sendgrid-api-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-b64-env-stripe",
+   "shape": "stripe-secret",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": ".env",
+   "template": "STRIPE_KEY_B64={{t|b64}}\n",
+   "synth": {
+    "t": {
+     "shape": "stripe-secret"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "obf-b64-buffer-github",
+   "shape": "github-pat-classic",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "auth.ts",
+   "template": "const tok = Buffer.from(\"{{t|b64}}\", \"base64\").toString();\n",
+   "synth": {
+    "t": {
+     "shape": "github-pat-classic"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "obf-b64-yaml-google",
+   "shape": "google-api-key",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "cfg.yaml",
+   "template": "maps_key_b64: {{t|b64}}\n",
+   "synth": {
+    "t": {
+     "shape": "google-api-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-b64-docker-twilio",
+   "shape": "twilio-api-key",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "Dockerfile",
+   "template": "FROM alpine:3.19\nENV TWILIO_B64={{t|b64}}\n",
+   "synth": {
+    "t": {
+     "shape": "twilio-api-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-b64-privkey",
+   "shape": "private-key",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "key.b64",
+   "template": "{{t|b64}}\n",
+   "synth": {
+    "t": {
+     "shape": "private-key"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "obf-comment-js-stripe",
+   "shape": "stripe-secret",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "old.js",
+   "template": "// old key, rotate later: {{t}}\nexport {};\n",
+   "synth": {
+    "t": {
+     "shape": "stripe-secret"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-comment-py-github",
+   "shape": "github-pat-classic",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "old.py",
+   "template": "# TODO remove token {{t}}\nprint(\"ok\")\n",
+   "synth": {
+    "t": {
+     "shape": "github-pat-classic"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-comment-html-aws",
+   "shape": "aws-access-key",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "index.html",
+   "template": "<!-- aws id {{t}} -->\n<p>hello</p>\n",
+   "synth": {
+    "t": {
+     "shape": "aws-access-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-comment-yaml-slack",
+   "shape": "slack-bot",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "ci.yaml",
+   "template": "# token for the bot: {{t}}\nsteps: []\n",
+   "synth": {
+    "t": {
+     "shape": "slack-bot"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "obf-comment-md-npm",
+   "shape": "npm-token",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "NOTES.md",
+   "template": "Publish with `NPM_TOKEN={{t}}` then run release.\n",
+   "synth": {
+    "t": {
+     "shape": "npm-token"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "obf-comment-block-google",
+   "shape": "google-api-key",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "map.ts",
+   "template": "/*\n * temporary key {{t}}\n */\nexport {};\n",
+   "synth": {
+    "t": {
+     "shape": "google-api-key"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "obf-url-userinfo-github",
+   "shape": "github-pat-classic",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "remote.sh",
+   "template": "git clone https://{{t}}@github.com/acme/repo.git\n",
+   "synth": {
+    "t": {
+     "shape": "github-pat-classic"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-url-userinfo-gitlab",
+   "shape": "gitlab-pat",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "remote2.sh",
+   "template": "git clone https://oauth2:{{t}}@gitlab.com/acme/repo.git\n",
+   "synth": {
+    "t": {
+     "shape": "gitlab-pat"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-url-userinfo-basic",
+   "shape": "generic-password",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "fetch.py",
+   "template": "URL = \"https://svc:{{t}}@api.internal.test/v1/items\"\n",
+   "synth": {
+    "t": {
+     "shape": "generic-password"
+    }
+   },
+   "synthShape": "generic-password",
+   "split": "dev"
+  },
+  {
+   "id": "obf-url-userinfo-npm",
+   "shape": "npm-token",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": ".npmrc",
+   "template": "//registry.npmjs.org/:_authToken={{t}}\n",
+   "synth": {
+    "t": {
+     "shape": "npm-token"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-conn-postgres",
+   "shape": "generic-password",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "db.env",
+   "template": "DATABASE_URL=postgres://app:{{t}}@db.internal.test:5432/app\n",
+   "synth": {
+    "t": {
+     "shape": "generic-password"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-conn-mongodb",
+   "shape": "generic-password",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "mongo.js",
+   "template": "const uri = 'mongodb+srv://app:{{t}}@cluster0.internal.test/app';\n",
+   "synth": {
+    "t": {
+     "shape": "generic-password"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "obf-conn-redis",
+   "shape": "generic-password",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "cache.ts",
+   "template": "const url = \"redis://default:{{t}}@cache.internal.test:6379\";\n",
+   "synth": {
+    "t": {
+     "shape": "generic-password"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "obf-conn-mysql",
+   "shape": "generic-password",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "orm.py",
+   "template": "ENGINE = \"mysql://root:{{t}}@127.0.0.1/app\"\n",
+   "synth": {
+    "t": {
+     "shape": "generic-password"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-conn-amqp",
+   "shape": "generic-password",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "mq.yaml",
+   "template": "broker: amqp://worker:{{t}}@mq.internal.test:5672/vhost\n",
+   "synth": {
+    "t": {
+     "shape": "generic-password"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-json-escaped-stripe",
+   "shape": "stripe-secret",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "esc.json",
+   "template": "{ \"k\": \"{{t|jsonesc}}\" }\n",
+   "synth": {
+    "t": {
+     "shape": "stripe-secret"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-header-curl-sendgrid",
+   "shape": "sendgrid-api-key",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "send.sh",
+   "template": "curl -X POST https://api.internal.test/mail -H \"Authorization: Bearer {{t}}\"\n",
+   "synth": {
+    "t": {
+     "shape": "sendgrid-api-key"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "obf-privkey-in-string",
+   "shape": "private-key",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "embedded.js",
+   "template": "const pem = `{{t}}`;\n",
+   "synth": {
+    "t": {
+     "shape": "private-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "obf-privkey-escaped-newlines",
+   "shape": "private-key",
+   "kind": "obfuscated",
+   "label": "positive",
+   "file": "embedded.json",
+   "template": "{ \"private_key\": \"{{t|nlesc}}\" }\n",
+   "synth": {
+    "t": {
+     "shape": "private-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "neg-stripe-secret-masked",
+   "shape": "stripe-secret",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "README.md",
+   "template": "Set the credential to `{{t}}` in your local .env (masked placeholder).\n",
+   "synth": {
+    "t": {
+     "shape": "stripe-secret",
+     "mask": "x"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "neg-stripe-secret-envname",
+   "shape": "stripe-secret",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "config.ts",
+   "template": "export const credential = process.env.STRIPE_SECRET;\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-stripe-secret-prefix-only",
+   "shape": "stripe-secret",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "docs.md",
+   "template": "Keys for this provider begin with {{t}} followed by the secret body.\n",
+   "synth": {
+    "t": {
+     "prefixOf": "stripe-secret"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "neg-stripe-restricted-masked",
+   "shape": "stripe-restricted",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "README.md",
+   "template": "Set the credential to `{{t}}` in your local .env (masked placeholder).\n",
+   "synth": {
+    "t": {
+     "shape": "stripe-restricted",
+     "mask": "x"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "neg-stripe-restricted-envname",
+   "shape": "stripe-restricted",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "config.ts",
+   "template": "export const credential = process.env.STRIPE_RESTRICTED;\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-stripe-restricted-prefix-only",
+   "shape": "stripe-restricted",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "docs.md",
+   "template": "Keys for this provider begin with {{t}} followed by the secret body.\n",
+   "synth": {
+    "t": {
+     "prefixOf": "stripe-restricted"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "neg-slack-bot-masked",
+   "shape": "slack-bot",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "README.md",
+   "template": "Set the credential to `{{t}}` in your local .env (masked placeholder).\n",
+   "synth": {
+    "t": {
+     "shape": "slack-bot",
+     "mask": "x"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "neg-slack-bot-envname",
+   "shape": "slack-bot",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "config.ts",
+   "template": "export const credential = process.env.SLACK_BOT;\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-slack-bot-prefix-only",
+   "shape": "slack-bot",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "docs.md",
+   "template": "Keys for this provider begin with {{t}} followed by the secret body.\n",
+   "synth": {
+    "t": {
+     "prefixOf": "slack-bot"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "neg-aws-access-key-masked",
+   "shape": "aws-access-key",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "README.md",
+   "template": "Set the credential to `{{t}}` in your local .env (masked placeholder).\n",
+   "synth": {
+    "t": {
+     "shape": "aws-access-key",
+     "mask": "x"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "neg-aws-access-key-envname",
+   "shape": "aws-access-key",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "config.ts",
+   "template": "export const credential = process.env.AWS_ACCESS_KEY;\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-aws-access-key-prefix-only",
+   "shape": "aws-access-key",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "docs.md",
+   "template": "Keys for this provider begin with {{t}} followed by the secret body.\n",
+   "synth": {
+    "t": {
+     "prefixOf": "aws-access-key"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "neg-github-pat-classic-masked",
+   "shape": "github-pat-classic",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "README.md",
+   "template": "Set the credential to `{{t}}` in your local .env (masked placeholder).\n",
+   "synth": {
+    "t": {
+     "shape": "github-pat-classic",
+     "mask": "x"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "neg-github-pat-classic-envname",
+   "shape": "github-pat-classic",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "config.ts",
+   "template": "export const credential = process.env.GITHUB_PAT_CLASSIC;\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-github-pat-classic-prefix-only",
+   "shape": "github-pat-classic",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "docs.md",
+   "template": "Keys for this provider begin with {{t}} followed by the secret body.\n",
+   "synth": {
+    "t": {
+     "prefixOf": "github-pat-classic"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "neg-github-pat-fine-masked",
+   "shape": "github-pat-fine",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "README.md",
+   "template": "Set the credential to `{{t}}` in your local .env (masked placeholder).\n",
+   "synth": {
+    "t": {
+     "shape": "github-pat-fine",
+     "mask": "x"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "neg-github-pat-fine-envname",
+   "shape": "github-pat-fine",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "config.ts",
+   "template": "export const credential = process.env.GITHUB_PAT_FINE;\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-github-pat-fine-prefix-only",
+   "shape": "github-pat-fine",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "docs.md",
+   "template": "Keys for this provider begin with {{t}} followed by the secret body.\n",
+   "synth": {
+    "t": {
+     "prefixOf": "github-pat-fine"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "neg-google-api-key-masked",
+   "shape": "google-api-key",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "README.md",
+   "template": "Set the credential to `{{t}}` in your local .env (masked placeholder).\n",
+   "synth": {
+    "t": {
+     "shape": "google-api-key",
+     "mask": "x"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "neg-google-api-key-envname",
+   "shape": "google-api-key",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "config.ts",
+   "template": "export const credential = process.env.GOOGLE_API_KEY;\n",
+   "synth": {},
+   "split": "holdout"
+  },
+  {
+   "id": "neg-google-api-key-prefix-only",
+   "shape": "google-api-key",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "docs.md",
+   "template": "Keys for this provider begin with {{t}} followed by the secret body.\n",
+   "synth": {
+    "t": {
+     "prefixOf": "google-api-key"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "neg-twilio-api-key-masked",
+   "shape": "twilio-api-key",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "README.md",
+   "template": "Set the credential to `{{t}}` in your local .env (masked placeholder).\n",
+   "synth": {
+    "t": {
+     "shape": "twilio-api-key",
+     "mask": "x"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "neg-twilio-api-key-envname",
+   "shape": "twilio-api-key",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "config.ts",
+   "template": "export const credential = process.env.TWILIO_API_KEY;\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-twilio-api-key-prefix-only",
+   "shape": "twilio-api-key",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "docs.md",
+   "template": "Keys for this provider begin with {{t}} followed by the secret body.\n",
+   "synth": {
+    "t": {
+     "prefixOf": "twilio-api-key"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "neg-sendgrid-api-key-masked",
+   "shape": "sendgrid-api-key",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "README.md",
+   "template": "Set the credential to `{{t}}` in your local .env (masked placeholder).\n",
+   "synth": {
+    "t": {
+     "shape": "sendgrid-api-key",
+     "mask": "x"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "neg-sendgrid-api-key-envname",
+   "shape": "sendgrid-api-key",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "config.ts",
+   "template": "export const credential = process.env.SENDGRID_API_KEY;\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-sendgrid-api-key-prefix-only",
+   "shape": "sendgrid-api-key",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "docs.md",
+   "template": "Keys for this provider begin with {{t}} followed by the secret body.\n",
+   "synth": {
+    "t": {
+     "prefixOf": "sendgrid-api-key"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "neg-npm-token-masked",
+   "shape": "npm-token",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "README.md",
+   "template": "Set the credential to `{{t}}` in your local .env (masked placeholder).\n",
+   "synth": {
+    "t": {
+     "shape": "npm-token",
+     "mask": "x"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "neg-npm-token-envname",
+   "shape": "npm-token",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "config.ts",
+   "template": "export const credential = process.env.NPM_TOKEN;\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-npm-token-prefix-only",
+   "shape": "npm-token",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "docs.md",
+   "template": "Keys for this provider begin with {{t}} followed by the secret body.\n",
+   "synth": {
+    "t": {
+     "prefixOf": "npm-token"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "neg-gitlab-pat-masked",
+   "shape": "gitlab-pat",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "README.md",
+   "template": "Set the credential to `{{t}}` in your local .env (masked placeholder).\n",
+   "synth": {
+    "t": {
+     "shape": "gitlab-pat",
+     "mask": "x"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "neg-gitlab-pat-envname",
+   "shape": "gitlab-pat",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "config.ts",
+   "template": "export const credential = process.env.GITLAB_PAT;\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-gitlab-pat-prefix-only",
+   "shape": "gitlab-pat",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "docs.md",
+   "template": "Keys for this provider begin with {{t}} followed by the secret body.\n",
+   "synth": {
+    "t": {
+     "prefixOf": "gitlab-pat"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "neg-shopify-token-masked",
+   "shape": "shopify-token",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "README.md",
+   "template": "Set the credential to `{{t}}` in your local .env (masked placeholder).\n",
+   "synth": {
+    "t": {
+     "shape": "shopify-token",
+     "mask": "x"
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "neg-shopify-token-envname",
+   "shape": "shopify-token",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "config.ts",
+   "template": "export const credential = process.env.SHOPIFY_TOKEN;\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-shopify-token-prefix-only",
+   "shape": "shopify-token",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "docs.md",
+   "template": "Keys for this provider begin with {{t}} followed by the secret body.\n",
+   "synth": {
+    "t": {
+     "prefixOf": "shopify-token"
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "neg-privkey-public-block",
+   "shape": "private-key",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "pub.pem",
+   "template": "{{t}}",
+   "synth": {
+    "t": {
+     "publicKeyBlock": true
+    }
+   },
+   "split": "holdout"
+  },
+  {
+   "id": "neg-privkey-empty-body",
+   "shape": "private-key",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "stub.pem",
+   "template": "{{t}}",
+   "synth": {
+    "t": {
+     "emptyPrivateBlock": true
+    }
+   },
+   "split": "dev"
+  },
+  {
+   "id": "neg-privkey-docs-mention",
+   "shape": "private-key",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "docs.md",
+   "template": "Generate a key with `openssl genrsa 2048`; never commit the PEM file.\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-changeme",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "config.py",
+   "template": "API_KEY = \"changeme\"\n",
+   "synth": {},
+   "split": "holdout"
+  },
+  {
+   "id": "neg-generic-changeme-pw-env",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": ".env",
+   "template": "DB_PASSWORD=changeme\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-your-key-here",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "config.ts",
+   "template": "export const apiKey = \"your_api_key_here\";\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-placeholder-pw",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "compose.yaml",
+   "template": "services:\n  db:\n    environment:\n      POSTGRES_PASSWORD: \"placeholder-password\"\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-xxxx-key",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": ".env.sample",
+   "template": "API_KEY=xxxxxxxxxxxxxxxxxxxxxxxx\n",
+   "synth": {},
+   "split": "holdout"
+  },
+  {
+   "id": "neg-generic-docs-example-key",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "README.md",
+   "template": "Example: `curl -H \"X-Api-Key: <your-api-key>\" https://api.internal.test`\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-sha256-hash",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "checksums.ts",
+   "template": "export const releaseSha256 = \"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\";\n",
+   "synth": {},
+   "split": "holdout"
+  },
+  {
+   "id": "neg-generic-sha1-commit",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "build.py",
+   "template": "GIT_COMMIT = \"da39a3ee5e6b4b0d3255bfef95601890afd80709\"\n",
+   "synth": {},
+   "split": "holdout"
+  },
+  {
+   "id": "neg-generic-uuid",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "ids.ts",
+   "template": "export const tenantId = \"3b241101-e2bb-4255-8caf-4136c566a962\";\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-uuid-yaml",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "ids.yaml",
+   "template": "request_id: 7c9e6679-7425-40de-944b-e07fc1f90ae7\n",
+   "synth": {},
+   "split": "holdout"
+  },
+  {
+   "id": "neg-generic-b64-nonsecret",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "banner.ts",
+   "template": "export const banner = \"SGVsbG8gd29ybGQsIHRoaXMgaXMganVzdCBhIGdyZWV0aW5nIG1lc3NhZ2U=\";\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-b64-logo-svg",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "logo.ts",
+   "template": "export const logo = \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCI+PC9zdmc+\";\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-lockfile-integrity",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "package-lock.json",
+   "template": "{\n  \"packages\": {\n    \"node_modules/left-pad\": {\n      \"version\": \"1.3.0\",\n      \"integrity\": \"sha512-XI5MPzVNApjAyhQzphX8BkmKsKUxD4LdyK24iZeQGinBN9yTQT3bFlCBy/aVx2HrNcqQGsdot8ghrjyrvMCoEA==\"\n    }\n  }\n}\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-lockfile-yarn",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "yarn.lock",
+   "template": "lodash@^4.17.21:\n  version \"4.17.21\"\n  integrity sha512-v2kDEe57lecTulaDIuNTPy3Ry4gLGJ6Z1O3vE1krgXZNrsQ+LFTGHVxVjcXPs17LhbZVGedAJv8XZ1tvj5FvSg==\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-lockfile-pnpm",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "pnpm-lock.yaml",
+   "template": "packages:\n  /zod@3.23.8:\n    resolution: {integrity: sha512-e0tS8bRJdXWZ1hQkG1xU0W0qAUbn0d3+Lq2l6o0pV3wQfJq2bY2k9bQwC0r8N5c1x7B6vTn0y1GkZ2mA3dEhFQ==}\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-test-fake-pw",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "auth.test.ts",
+   "template": "// fake credentials for unit tests only\nconst FAKE_PASSWORD = \"not-a-real-password\";\n",
+   "synth": {},
+   "split": "holdout"
+  },
+  {
+   "id": "neg-generic-test-fake-token",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "client.test.py",
+   "template": "TEST_ONLY_TOKEN = \"test-only-token-value\"\n",
+   "synth": {},
+   "split": "holdout"
+  },
+  {
+   "id": "neg-generic-envname-only",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": ".env.example",
+   "template": "API_KEY=\nDB_PASSWORD=\nSECRET_KEY=\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-envname-process",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "app.ts",
+   "template": "const key = process.env.API_KEY;\nconst pw = process.env.DB_PASSWORD;\n",
+   "synth": {},
+   "split": "holdout"
+  },
+  {
+   "id": "neg-generic-template-var",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "values.yaml",
+   "template": "password: \"${DB_PASSWORD}\"\napi_key: \"{{ .Values.apiKey }}\"\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-ui-label",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "form.html",
+   "template": "<label for=\"password\">Password</label>\n<input type=\"password\" name=\"password\" id=\"password\">\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-i18n-string",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "en.json",
+   "template": "{ \"enterPassword\": \"Enter your password to continue\", \"apiKeyHelp\": \"Find your API key in settings\" }\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-short-literal",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "cfg.py",
+   "template": "PASSWORD = \"dev\"\nAPI_KEY = \"abc\"\n",
+   "synth": {},
+   "split": "holdout"
+  },
+  {
+   "id": "neg-generic-css-hex",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "style.css",
+   "template": ":root { --brand: #3b82f6; --token-color: #1d4ed8; }\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-url-no-userinfo",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "links.ts",
+   "template": "export const docs = \"https://docs.internal.test/guide?apikey=true\";\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-conn-placeholder",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "db.env",
+   "template": "DATABASE_URL=postgres://user:password@localhost:5432/app\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-conn-no-pw",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "db2.env",
+   "template": "DATABASE_URL=postgres://app@localhost:5432/app\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-random-id-nonkey",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "ids.py",
+   "template": "SESSION_COOKIE_NAME = \"sessionid\"\nSTATIC_VERSION = \"20240117b\"\n",
+   "synth": {},
+   "split": "dev"
+  },
+  {
+   "id": "neg-generic-md5-etag",
+   "shape": "generic-credential",
+   "kind": "lookalike",
+   "label": "negative",
+   "file": "etag.ts",
+   "template": "const etag = \"d41d8cd98f00b204e9800998ecf8427e\";\n",
+   "synth": {},
+   "split": "dev"
+  }
+ ]
+}

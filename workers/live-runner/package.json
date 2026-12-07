@@ -1,0 +1,22 @@
+{
+  "name": "@audit/live-runner",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Live runners (Phase 5b): container recipes for Lighthouse, ZAP baseline, Playwright+axe and k6, plus the pure parsers for their output. Everything here is OFF unless FEATURE_LIVE_SCAN_ENABLED=true.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@audit/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0"
+  }
+}

@@ -1,0 +1,79 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Taint mode: request data -> redirect target (res.redirect, NextResponse.redirect, Response.redirect, redirect()).
+# Treated as safe (heuristics, state in the docs):
+#   - a ternary that picks the value only when an allow-list says so:  ALLOWED.has(x) ? x : "/"
+#   - an earlier guard in the same block:  if (!ALLOWED.has(x)) { return ...; }   (or .includes, or throw)
+#   - a target that starts with a literal "/<letter>" path (same-site path), also inside new URL("/path", base)
+# UNCERTAIN (verify with `semgrep --test`): ternary sanitizer matching, the "if (...) { return ...; } ..." guard
+# patterns, and negative lookahead support in metavariable-regex.
+rules:
+  - id: js-open-redirect
+    mode: taint
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      The redirect target comes from the request. An attacker can send people to a look-alike site from your
+      real link (phishing). Fix: only redirect to paths you list in advance (an allow-list), or to a constant,
+      and fall back to "/" for anything else.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      confidence: MEDIUM
+      severity: medium
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.json()
+              - pattern: await $REQ.json()
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: '^(req|request)$'
+      - patterns:
+          - pattern: $SP.get(...)
+          - metavariable-regex:
+              metavariable: $SP
+              regex: '^(.*\.)?searchParams$'
+    pattern-sanitizers:
+      - pattern: '$ALLOW.has($X) ? $X : $DEFAULT'
+      - pattern: '$ALLOW.includes($X) ? $X : $DEFAULT'
+      - pattern: '!$ALLOW.has($X) ? $DEFAULT : $X'
+      - pattern: '!$ALLOW.includes($X) ? $DEFAULT : $X'
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: $RES.redirect(..., $URL)
+                  - metavariable-regex:
+                      metavariable: $RES
+                      regex: '^(res|response|reply)$'
+              - pattern: NextResponse.redirect($URL, ...)
+              - pattern: Response.redirect($URL, ...)
+              - pattern: redirect($URL, ...)
+          # A literal same-site path prefix ("/items/" + id) cannot change the host. "//host" and "/\" are still flagged.
+          - metavariable-regex:
+              metavariable: $URL
+              regex: '^(?!\s*(new URL\(\s*)?[`"\x27]/[^/\\])[\s\S]*$'
+          - pattern-not-inside: |
+              if (<... $ALLOW.has(...) ...>) { return ...; }
+              ...
+          - pattern-not-inside: |
+              if (<... $ALLOW.includes(...) ...>) { return ...; }
+              ...
+          - pattern-not-inside: |
+              if (<... $ALLOW.has(...) ...>) { throw ...; }
+              ...
+          - pattern-not-inside: |
+              if (<... $ALLOW.includes(...) ...>) { throw ...; }
+              ...
+          - focus-metavariable: $URL

@@ -1,0 +1,28 @@
+{
+  "fixture": "infra-terraform-vuln-3",
+  "kind": "vulnerable",
+  "language": "terraform",
+  "issues": [
+    {
+      "id": "TE21-001",
+      "moduleId": "13",
+      "category": "tf-unencrypted-storage",
+      "file": "main.tf",
+      "line": 4,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "EBS encrypted = false"
+    },
+    {
+      "id": "TE21-002",
+      "moduleId": "13",
+      "category": "tf-unencrypted-storage",
+      "file": "main.tf",
+      "line": 14,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "RDS storage_encrypted = false"
+    }
+  ],
+  "lookAlikes": []
+}

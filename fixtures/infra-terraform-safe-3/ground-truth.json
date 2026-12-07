@@ -1,0 +1,15 @@
+{
+  "fixture": "infra-terraform-safe-3",
+  "kind": "safe",
+  "language": "terraform",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "TE24-L1",
+      "moduleId": "13",
+      "file": "main.tf",
+      "line": 26,
+      "why": "storage encrypted with CMK"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@audit/scanners",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Scanner engines (sandboxed containers) and their output adapters.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@audit/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0"
+  }
+}

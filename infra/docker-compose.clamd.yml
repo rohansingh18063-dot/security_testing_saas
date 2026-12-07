@@ -1,0 +1,48 @@
+# ClamAV daemon for the ingest antivirus fast path (DB loaded once instead of per upload).
+# Separate project from infra/docker-compose.yml so it can be started/stopped on its own:
+#   docker compose -p audit-clamd -f infra/docker-compose.clamd.yml up -d
+# Build the image first (scripts/build-scanner-images.* or `docker build -t audit-clamav:local workers/clamav`).
+#
+# Isolation: network_mode none. clamd has no network interface at all (no egress, nothing can reach
+# it over IP). The only channel is the unix socket on the named volume, which is mounted solely by
+# the per-scan, network-less client containers started by the ingest worker.
+# The signature DB is read-only here; only scripts/clamav-update-db.* (networked) writes it.
+# NOTE: compose resolves a relative CLAMAV_DB_DIR against infra/, not the repo root, so the relative value in .env
+# (./.cache/clamav-db) points at an empty dir and clamd loops with "No supported database files found". Pass an
+# absolute path: CLAMAV_DB_DIR="$(pwd -W)/.cache/clamav-db" (Git Bash) or the full C:/... path before `up`.
+# Enable in the worker with CLAMD_SOCKET_VOLUME=audit-clamd-sock (needs a worker restart).
+
+name: audit-clamd
+
+services:
+  clamd:
+    image: ${CLAMAV_IMAGE:-audit-clamav:local}
+    container_name: audit-clamd
+    entrypoint: ["clamd", "--config-file=/etc/clamd.conf"]
+    network_mode: none
+    restart: unless-stopped
+    read_only: true
+    user: "65532:65532"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    # Full DB needs roughly 1.3 GB resident; keep headroom but stay small (docker VM is ~3.8 GB).
+    mem_limit: 2g
+    memswap_limit: 2g
+    cpus: 2
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m
+    volumes:
+      - ${CLAMAV_DB_DIR:-../.cache/clamav-db}:/db:ro
+      - clamd_sock:/run/clamd
+    # No TCP, so the check talks to the socket through clamdscan inside the container.
+    healthcheck:
+      test: ["CMD", "clamdscan", "--config-file=/etc/clamd-client.conf", "--ping", "1:1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 120s
+
+volumes:
+  clamd_sock:
+    name: audit-clamd-sock

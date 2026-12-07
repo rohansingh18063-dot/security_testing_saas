@@ -1,0 +1,48 @@
+{
+  "fixture": "infra-compose-vuln-3",
+  "kind": "vulnerable",
+  "language": "compose",
+  "issues": [
+    {
+      "id": "CO09-001",
+      "moduleId": "13",
+      "category": "compose-root-user",
+      "file": "docker-compose.yml",
+      "line": 4,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "user: root"
+    },
+    {
+      "id": "CO09-002",
+      "moduleId": "13",
+      "category": "compose-secret-in-env",
+      "file": "docker-compose.yml",
+      "line": 6,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Literal secret in environment (placeholder)"
+    },
+    {
+      "id": "CO09-003",
+      "moduleId": "13",
+      "category": "compose-excess-capability",
+      "file": "docker-compose.yml",
+      "line": 8,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "cap_add SYS_ADMIN"
+    },
+    {
+      "id": "CO09-004",
+      "moduleId": "13",
+      "category": "compose-docker-sock-mount",
+      "file": "docker-compose.yml",
+      "line": 10,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "docker.sock mounted read-only; still exposes the Docker API"
+    }
+  ],
+  "lookAlikes": []
+}

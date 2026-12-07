@@ -1,0 +1,8 @@
+- A5 started: engine=trivy config 0.58.1 only (runner infra.ts); fixtures written
+- ground truths generated (30 fixtures, splits sidecar)
+- scorer+scripts written; running full accuracy-infra.sh
+- Engine confirmed: module 13 uses only `trivy config` (aquasec/trivy 0.58.1 in audit-scanner-trivy:local); no checkov/hadolint/custom rules. scripts/run-scanner.sh cannot run it (no config mode), so accuracy-infra reproduces the worker docker flags.
+- Existing 6 truths confirmed present (3 vuln Dockerfiles x latest/root); categories use 3 different slugs, aliased in scorer. Truth gap: no HEALTHCHECK listed, Trivy reports DS026 on all 6.
+- 30 new fixtures written (3 vuln + 3 safe x dockerfile, compose, k8s, terraform, actions), all pass validate-fixtures.
+- Full run done, 36 scans, 0 scanner failures. Report: docs/accuracy/infra-baseline.md. Bug found and fixed in my script (Windows node vs /c paths); score step re-run with SCORE_ONLY=1 over the same scan outputs.
+- accuracy-infra.ps1 written but NOT executed (only .sh run).

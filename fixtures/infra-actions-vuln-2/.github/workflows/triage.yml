@@ -1,0 +1,13 @@
+name: triage
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: someorg/label-action@main
+      - name: log title
+        run: echo "New issue ${{ github.event.issue.title }}"

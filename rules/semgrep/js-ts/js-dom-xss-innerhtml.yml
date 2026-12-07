@@ -1,0 +1,53 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Taint mode for browser code: URL-controlled values (location.hash / search / href, document.URL, document.referrer)
+# -> innerHTML / outerHTML / document.write / insertAdjacentHTML. textContent is not a sink.
+# Extra category beyond the fixture ground truth; no fixture exercises it, so accuracy is measured by the rule tests only.
+rules:
+  - id: js-dom-xss-innerhtml
+    mode: taint
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A value taken from the page address (hash, query string, referrer) is written into the page as HTML. A
+      crafted link can run script in the visitor's browser (DOM XSS). Fix: write it with textContent instead of
+      innerHTML, or clean it first with DOMPurify.sanitize(value).
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: MEDIUM
+      severity: medium
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-sources:
+      - pattern: location.hash
+      - pattern: location.search
+      - pattern: location.href
+      - pattern: window.location.hash
+      - pattern: window.location.search
+      - pattern: window.location.href
+      - pattern: document.location.hash
+      - pattern: document.location.search
+      - pattern: document.URL
+      - pattern: document.referrer
+    pattern-sanitizers:
+      - pattern: DOMPurify.sanitize(...)
+      - pattern: $P.sanitize(...)
+      - pattern: escapeHtml(...)
+      - pattern: encodeURIComponent(...)
+      - pattern: Number(...)
+      - pattern: parseInt(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $EL.innerHTML = $X
+              - pattern: $EL.outerHTML = $X
+              - pattern: document.write($X)
+              - pattern: document.writeln($X)
+              - pattern: $EL.insertAdjacentHTML($POS, $X)
+          - focus-metavariable: $X

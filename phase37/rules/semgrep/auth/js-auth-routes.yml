@@ -1,0 +1,87 @@
+# Module 02 (AuthN/Z), route-level HYPOTHESES in JS/TS. Written by us from scratch.
+# STATUS: written, NOT yet run. TODO(verify on first run).
+# Both rules are deliberately hypotheses (metadata.hypothesis: true): static patterns cannot see a global
+# `app.use(requireAuth)` registered earlier, or an ownership check inside a service layer. The T2 runner therefore
+# reports them as "Possible: ..." findings with 'potential' confidence and low severity. They are leads for a human,
+# never proof. rules/semgrep/README.md already lists "routes without an authorization check" as not decidable by
+# pattern; these rules do not claim to decide it.
+rules:
+  - id: t2-auth-route-no-middleware
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      A route that changes data (POST/PUT/PATCH/DELETE) is registered with a handler only, no auth middleware passed
+      inline. If a global middleware (app.use) already requires login, this is a false alarm. Otherwise anyone on the
+      internet can call it. Confirm the route is protected.
+    metadata:
+      title: Possible: data-changing route has no login or permission check beside it
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-306: Missing Authentication for Critical Function"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      confidence: LOW
+      hypothesis: true
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $APP.$METHOD($PATH, ($REQ, $RES) => {...})
+          - pattern: $APP.$METHOD($PATH, async ($REQ, $RES) => {...})
+          - pattern: $APP.$METHOD($PATH, function ($REQ, $RES) {...})
+          - pattern: $APP.$METHOD($PATH, async function ($REQ, $RES) {...})
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: '^(post|put|patch|delete)$'
+      - metavariable-regex:
+          metavariable: $APP
+          regex: '^(app|router|api|server|[A-Za-z0-9_]*[Rr]outer)$'
+      # Only string-literal paths starting with "/" (a variable path cannot be judged).
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '^["''`]/'
+      # Paths that are public by design are skipped. Matching is on the path literal text, quotes included.
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '^(?!.*(?i:login|signin|sign-in|register|signup|sign-up|logout|webhook|callback|health|ping|csrf|token|forgot|reset|verify|oauth|public|contact|subscribe)).*$'
+
+  - id: t2-auth-idor-shaped-lookup
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      A record is fetched by an id taken straight from the request and the same handler never reads the logged-in
+      user (req.user). If any logged-in user can ask for any id, they can read other people's records (an "IDOR").
+      Check that the lookup also filters by the owner or that an ownership check happens before the data is returned.
+    metadata:
+      title: Possible: record fetched by request id without an owner check in the same handler
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-639: Authorization Bypass Through User-Controlled Key"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      confidence: LOW
+      hypothesis: true
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $M.findById($REQ.params.$X)
+          - pattern: $M.findByPk($REQ.params.$X)
+          - pattern: $M.findOne({ where: { id: $REQ.params.$X } })
+          - pattern: $M.findUnique({ where: { id: $REQ.params.$X } })
+          - pattern: $M.findOne({ _id: $REQ.params.$X })
+          - pattern: $M.findById($REQ.query.$X)
+          - pattern: $M.findById($REQ.body.$X)
+      - metavariable-regex:
+          metavariable: $REQ
+          regex: '^(req|request)$'
+      # Same-handler owner evidence suppresses the hypothesis. Handlers that check ownership in a helper
+      # function elsewhere will still be reported (accepted: it is a lead, not a verdict).
+      - pattern-not-inside: |
+          ($R, ...) => { ... $R.user ... }
+      - pattern-not-inside: |
+          async ($R, ...) => { ... $R.user ... }
+      - pattern-not-inside: |
+          function $F($R, ...) { ... $R.user ... }
+      - pattern-not-inside: |
+          async function $F($R, ...) { ... $R.user ... }

@@ -1,0 +1,28 @@
+{
+  "name": "audit-platform",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Security and quality audit SaaS (monorepo root)",
+  "packageManager": "pnpm@9.0.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --if-present dev",
+    "prebuild": "pnpm --filter @audit/shared build",
+    "build": "pnpm -r --if-present build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "format": "prettier --write .",
+    "validate-fixtures": "node scripts/validate-fixtures.mjs",
+    "check-no-mock-data": "node scripts/check-no-mock-data.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "eslint": "^9.14.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.13.0"
+  }
+}

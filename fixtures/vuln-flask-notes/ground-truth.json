@@ -1,0 +1,672 @@
+{
+  "fixture": "vuln-flask-notes",
+  "kind": "vulnerable",
+  "language": "python",
+  "issues": [
+    {
+      "id": "VF-001",
+      "moduleId": "06",
+      "category": "hardcoded-secret",
+      "file": "config.py",
+      "line": 4,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Flask SECRET_KEY literal (fake)"
+    },
+    {
+      "id": "VF-002",
+      "moduleId": "06",
+      "category": "hardcoded-secret",
+      "file": "config.py",
+      "line": 5,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Database password literal (fake)"
+    },
+    {
+      "id": "VF-003",
+      "moduleId": "06",
+      "category": "hardcoded-secret",
+      "file": "config.py",
+      "line": 6,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "hard-coded payment API key literal (fake)"
+    },
+    {
+      "id": "VF-004",
+      "moduleId": "01",
+      "category": "sql-injection",
+      "cwe": [
+        "CWE-89"
+      ],
+      "file": "db.py",
+      "line": 27,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "f-string SQL with request-derived input"
+    },
+    {
+      "id": "VF-005",
+      "moduleId": "01",
+      "category": "xss-ssti",
+      "cwe": [
+        "CWE-79",
+        "CWE-1336"
+      ],
+      "file": "app.py",
+      "line": 36,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "render_template_string with concatenated user input"
+    },
+    {
+      "id": "VF-006",
+      "moduleId": "01",
+      "category": "insecure-deserialization",
+      "cwe": [
+        "CWE-502"
+      ],
+      "file": "app.py",
+      "line": 42,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "pickle.loads on cookie data"
+    },
+    {
+      "id": "VF-007",
+      "moduleId": "01",
+      "category": "debug-enabled",
+      "cwe": [
+        "CWE-489"
+      ],
+      "file": "app.py",
+      "line": 48,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "app.run(debug=True) bound to 0.0.0.0"
+    },
+    {
+      "id": "VF-008",
+      "moduleId": "01",
+      "category": "weak-hash",
+      "cwe": [
+        "CWE-328"
+      ],
+      "file": "auth.py",
+      "line": 12,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "md5 for password hashing"
+    },
+    {
+      "id": "VF-009",
+      "moduleId": "05",
+      "category": "vulnerable-dependency",
+      "file": "requirements.txt",
+      "package": "Flask",
+      "line": 1,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Flask 0.12.2 has known CVEs (e.g. CVE-2018-1000656)"
+    },
+    {
+      "id": "VF-010",
+      "moduleId": "05",
+      "category": "vulnerable-dependency",
+      "file": "requirements.txt",
+      "package": "Jinja2",
+      "line": 2,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Jinja2 2.10 has known CVEs (e.g. CVE-2019-10906)"
+    },
+    {
+      "id": "VF-011",
+      "moduleId": "05",
+      "category": "vulnerable-dependency",
+      "file": "requirements.txt",
+      "package": "PyYAML",
+      "line": 3,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "PyYAML 5.3 has known CVEs (e.g. CVE-2020-14343)"
+    },
+    {
+      "id": "VF-012",
+      "moduleId": "13",
+      "category": "container-runs-as-root",
+      "cwe": [
+        "CWE-250"
+      ],
+      "file": "Dockerfile",
+      "line": 7,
+      "severity": "medium",
+      "confirmed": false,
+      "notes": "No USER instruction; container runs as root"
+    },
+    {
+      "id": "VF-013",
+      "moduleId": "13",
+      "category": "unpinned-base-image",
+      "file": "Dockerfile",
+      "line": 1,
+      "severity": "low",
+      "confirmed": false,
+      "notes": "FROM python:latest"
+    },
+    {
+      "id": "A4-FL-pt-01",
+      "moduleId": "01",
+      "category": "path-traversal",
+      "cwe": [
+        "CWE-22"
+      ],
+      "file": "cases/pt.py",
+      "line": 37,
+      "severity": "high",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-pt-02",
+      "moduleId": "01",
+      "category": "path-traversal",
+      "cwe": [
+        "CWE-22"
+      ],
+      "file": "cases/pt.py",
+      "line": 49,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-csrf-01",
+      "moduleId": "01",
+      "category": "csrf-missing",
+      "cwe": [
+        "CWE-352"
+      ],
+      "file": "cases/csrf.py",
+      "line": 36,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-csrf-02",
+      "moduleId": "01",
+      "category": "csrf-missing",
+      "cwe": [
+        "CWE-352"
+      ],
+      "file": "cases/csrf.py",
+      "line": 44,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-xxe-01",
+      "moduleId": "01",
+      "category": "xxe",
+      "cwe": [
+        "CWE-611"
+      ],
+      "file": "cases/xxe.py",
+      "line": 37,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-xxe-02",
+      "moduleId": "01",
+      "category": "xxe",
+      "cwe": [
+        "CWE-611"
+      ],
+      "file": "cases/xxe.py",
+      "line": 46,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-tls-01",
+      "moduleId": "01",
+      "category": "tls-verification-disabled",
+      "cwe": [
+        "CWE-295"
+      ],
+      "file": "cases/tls.py",
+      "line": 37,
+      "severity": "high",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-tls-02",
+      "moduleId": "01",
+      "category": "tls-verification-disabled",
+      "cwe": [
+        "CWE-295"
+      ],
+      "file": "cases/tls.py",
+      "line": 46,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-rand-01",
+      "moduleId": "01",
+      "category": "weak-randomness-token",
+      "cwe": [
+        "CWE-338"
+      ],
+      "file": "cases/rand.py",
+      "line": 36,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-rand-02",
+      "moduleId": "01",
+      "category": "weak-randomness-token",
+      "cwe": [
+        "CWE-338"
+      ],
+      "file": "cases/rand.py",
+      "line": 42,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-redir-01",
+      "moduleId": "01",
+      "category": "open-redirect",
+      "cwe": [
+        "CWE-601"
+      ],
+      "file": "cases/redir.py",
+      "line": 37,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-redir-02",
+      "moduleId": "01",
+      "category": "open-redirect",
+      "cwe": [
+        "CWE-601"
+      ],
+      "file": "cases/redir.py",
+      "line": 45,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-ssrf-01",
+      "moduleId": "01",
+      "category": "ssrf",
+      "cwe": [
+        "CWE-918"
+      ],
+      "file": "cases/ssrf.py",
+      "line": 37,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-ssrf-02",
+      "moduleId": "01",
+      "category": "ssrf",
+      "cwe": [
+        "CWE-918"
+      ],
+      "file": "cases/ssrf.py",
+      "line": 47,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-deser-01",
+      "moduleId": "01",
+      "category": "insecure-deserialization",
+      "cwe": [
+        "CWE-502"
+      ],
+      "file": "cases/deser.py",
+      "line": 37,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-deser-02",
+      "moduleId": "01",
+      "category": "insecure-deserialization",
+      "cwe": [
+        "CWE-502"
+      ],
+      "file": "cases/deser.py",
+      "line": 50,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-deser-03",
+      "moduleId": "01",
+      "category": "insecure-deserialization",
+      "cwe": [
+        "CWE-502"
+      ],
+      "file": "cases/deser.py",
+      "line": 57,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-cmd-01",
+      "moduleId": "01",
+      "category": "command-injection",
+      "cwe": [
+        "CWE-78"
+      ],
+      "file": "cases/cmd.py",
+      "line": 37,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-cmd-02",
+      "moduleId": "01",
+      "category": "command-injection",
+      "cwe": [
+        "CWE-78"
+      ],
+      "file": "cases/cmd.py",
+      "line": 44,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-cmd-03",
+      "moduleId": "01",
+      "category": "command-injection",
+      "cwe": [
+        "CWE-78"
+      ],
+      "file": "cases/cmd.py",
+      "line": 56,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-eval-01",
+      "moduleId": "01",
+      "category": "code-injection-eval",
+      "cwe": [
+        "CWE-95"
+      ],
+      "file": "cases/eval.py",
+      "line": 37,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-eval-02",
+      "moduleId": "01",
+      "category": "code-injection-eval",
+      "cwe": [
+        "CWE-95"
+      ],
+      "file": "cases/eval.py",
+      "line": 44,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-eval-03",
+      "moduleId": "01",
+      "category": "code-injection-eval",
+      "cwe": [
+        "CWE-95"
+      ],
+      "file": "cases/eval.py",
+      "line": 54,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-hash-01",
+      "moduleId": "01",
+      "category": "weak-password-hash",
+      "cwe": [
+        "CWE-328",
+        "CWE-916"
+      ],
+      "file": "cases/hash.py",
+      "line": 36,
+      "severity": "high",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-hash-02",
+      "moduleId": "01",
+      "category": "weak-password-hash",
+      "cwe": [
+        "CWE-328",
+        "CWE-916"
+      ],
+      "file": "cases/hash.py",
+      "line": 42,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-key-01",
+      "moduleId": "01",
+      "category": "hardcoded-crypto-key",
+      "cwe": [
+        "CWE-321"
+      ],
+      "file": "cases/key.py",
+      "line": 40,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-key-02",
+      "moduleId": "01",
+      "category": "hardcoded-crypto-key",
+      "cwe": [
+        "CWE-321"
+      ],
+      "file": "cases/key.py",
+      "line": 46,
+      "severity": "high",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-jwt-01",
+      "moduleId": "01",
+      "category": "jwt-unverified-or-none",
+      "cwe": [
+        "CWE-347"
+      ],
+      "file": "cases/jwt.py",
+      "line": 37,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-jwt-02",
+      "moduleId": "01",
+      "category": "jwt-unverified-or-none",
+      "cwe": [
+        "CWE-347"
+      ],
+      "file": "cases/jwt.py",
+      "line": 45,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-mass-01",
+      "moduleId": "01",
+      "category": "mass-assignment",
+      "cwe": [
+        "CWE-915"
+      ],
+      "file": "cases/mass.py",
+      "line": 37,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-mass-02",
+      "moduleId": "01",
+      "category": "mass-assignment",
+      "cwe": [
+        "CWE-915"
+      ],
+      "file": "cases/mass.py",
+      "line": 47,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-xss-01",
+      "moduleId": "01",
+      "category": "xss-sink",
+      "cwe": [
+        "CWE-79"
+      ],
+      "file": "cases/xss.py",
+      "line": 37,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-xss-02",
+      "moduleId": "01",
+      "category": "xss-sink",
+      "cwe": [
+        "CWE-79"
+      ],
+      "file": "cases/xss.py",
+      "line": 44,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    },
+    {
+      "id": "A4-FL-xss-03",
+      "moduleId": "01",
+      "category": "xss-sink",
+      "cwe": [
+        "CWE-79"
+      ],
+      "file": "cases/xss.py",
+      "line": 51,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (py); rules not tuned"
+    }
+  ],
+  "lookAlikes": []
+}

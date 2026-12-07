@@ -1,0 +1,54 @@
+{
+  "_note": "Hand-written illustrative sample in the shape assemble.mjs writes. Not real tool output.",
+  "schema": "architecture/1",
+  "status": { "depcruise": "ok", "importLines": "ok" },
+  "truncated": false,
+  "cruise": {
+    "modules": [
+      {
+        "source": "index.ts",
+        "orphan": false,
+        "dependencies": [
+          { "resolved": "src/routes/users.ts", "module": "./src/routes/users", "dependencyTypes": ["local"] }
+        ]
+      },
+      {
+        "source": "src/routes/users.ts",
+        "orphan": false,
+        "dependencies": [
+          { "resolved": "src/services/user.service.ts", "module": "../services/user.service", "dependencyTypes": ["local"] },
+          { "resolved": "node_modules/express/index.js", "module": "express", "dependencyTypes": ["npm"] },
+          { "resolved": "fs", "module": "node:fs", "dependencyTypes": ["core"], "coreModule": true }
+        ]
+      },
+      {
+        "source": "src/services/user.service.ts",
+        "orphan": false,
+        "dependencies": [
+          { "resolved": "src/db/client.ts", "module": "../db/client", "dependencyTypes": ["local"] },
+          { "resolved": "node_modules/zod/lib/index.js", "module": "zod", "dependencyTypes": ["npm"] },
+          { "resolved": "./missing", "module": "./missing", "dependencyTypes": ["unknown"], "couldNotResolve": true }
+        ]
+      },
+      { "source": "src/db/client.ts", "orphan": false, "dependencies": [] },
+      {
+        "source": "src/util/a.ts",
+        "orphan": false,
+        "dependencies": [{ "resolved": "src/util/b.ts", "module": "./b", "dependencyTypes": ["local"] }]
+      },
+      {
+        "source": "src/util/b.ts",
+        "orphan": false,
+        "dependencies": [{ "resolved": "src/util/a.ts", "module": "./a", "dependencyTypes": ["local"] }]
+      },
+      { "source": "src/orphan.ts", "orphan": true, "dependencies": [] }
+    ]
+  },
+  "importLines": {
+    "index.ts": { "./src/routes/users": 1 },
+    "src/routes/users.ts": { "../services/user.service": 3, "express": 1 },
+    "src/services/user.service.ts": { "../db/client": 2, "zod": 1 },
+    "src/util/a.ts": { "./b": 1 },
+    "src/util/b.ts": { "./a": 2 }
+  }
+}

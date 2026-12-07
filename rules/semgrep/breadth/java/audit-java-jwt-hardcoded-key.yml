@@ -1,0 +1,32 @@
+# Original rule written by us. Module 02 (AuthN/Z). NOT RUN yet (see ../README.md).
+# A JWT signing key written as a string literal at the call. Variables are not followed (constant propagation off):
+# the literal's own definition is a module 06 (secrets) finding, so usage lines are not reported twice.
+# API names: jjwt Keys.hmacShaKeyFor / signWith, auth0 java-jwt Algorithm.HMAC256 (TODO(pin on first install): confirm
+# against the library versions the fixtures use; a missed variant is a false negative, not a false alarm).
+# The matched line is a secret for this rule: the adapter must not copy it into evidence (CWE-798 handling).
+rules:
+  - id: audit-java-jwt-hardcoded-key
+    languages: [java]
+    severity: ERROR
+    message: >-
+      A token signing key is written in the code. Anyone who can read the code or its history can forge login
+      tokens. Fix: load the key from an environment variable or secret manager, fail at startup if it is missing,
+      and rotate the key that was committed.
+    metadata:
+      category: security
+      source: first-party
+      module: "02"
+      cwe: ["CWE-798: Use of Hard-coded Credentials"]
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
+      confidence: HIGH
+      technology: [java, jwt]
+    options:
+      constant_propagation: false
+    paths:
+      exclude: ["**/src/test/**", "*Test.java", "*Tests.java", "*IT.java"]
+    pattern-either:
+      - pattern: Keys.hmacShaKeyFor("...".getBytes(...))
+      - pattern: $B.signWith($ALG, "...")
+      - pattern: Algorithm.HMAC256("...")
+      - pattern: Algorithm.HMAC384("...")
+      - pattern: Algorithm.HMAC512("...")

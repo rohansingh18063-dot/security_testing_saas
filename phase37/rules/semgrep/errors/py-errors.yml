@@ -1,0 +1,93 @@
+# Module 11 (Errors and logging), Python. Written by us from scratch.
+# STATUS: written, NOT yet run. TODO(verify on first run), especially the f-string pattern in t2-py-errors-secret-in-log.
+# The T2 runner drops the matched line for CWE-532 findings (no secret can be copied into a finding).
+rules:
+  - id: t2-py-errors-except-pass
+    languages: [python]
+    severity: WARNING
+    message: >-
+      An exception is caught and thrown away (except ...: pass). Failures become invisible. Log the error (without
+      secrets) or handle it; if ignoring is intended, catch the narrowest exception type and say why.
+    metadata:
+      title: Error is caught and silently ignored
+      module: "11"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-390: Detection of Error Condition Without Action"]
+      owasp: ["A09:2021 - Security Logging and Monitoring Failures"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    pattern-either:
+      - pattern: |
+          try:
+              ...
+          except:
+              pass
+      - pattern: |
+          try:
+              ...
+          except $E:
+              pass
+      - pattern: |
+          try:
+              ...
+          except $E as $N:
+              pass
+
+  - id: t2-py-errors-traceback-to-client
+    languages: [python]
+    severity: WARNING
+    message: >-
+      A full traceback is returned to the caller. It exposes file paths, library versions and code structure. Log it
+      on the server and return a short generic message.
+    metadata:
+      title: Stack trace is sent to the client
+      module: "11"
+      category: security
+      source: first-party
+      cwe: ["CWE-209: Generation of Error Message Containing Sensitive Information"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    pattern-either:
+      - pattern: return traceback.format_exc()
+      - pattern: return jsonify(<... traceback.format_exc() ...>)
+      - pattern: return Response(<... traceback.format_exc() ...>)
+      - pattern: return HttpResponse(<... traceback.format_exc() ...>)
+      - pattern: return JsonResponse(<... traceback.format_exc() ...>)
+
+  - id: t2-py-errors-secret-in-log
+    languages: [python]
+    severity: ERROR
+    message: >-
+      A value whose name suggests a password, token, key or session id is written to the log. Log an id or a masked
+      marker instead. (The value is NOT shown here.)
+    metadata:
+      title: A password, token or key may be written to the logs
+      module: "11"
+      category: security
+      source: first-party
+      cwe: ["CWE-532: Insertion of Sensitive Information into Log File"]
+      owasp: ["A09:2021 - Security Logging and Monitoring Failures"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    pattern-either:
+      - patterns:
+          - pattern: $L.$LVL(..., $ID, ...)
+          - metavariable-regex: { metavariable: $L, regex: '^(logging|logger|log|LOGGER|_logger|_log)$' }
+          - metavariable-regex: { metavariable: $LVL, regex: '^(debug|info|warning|warn|error|exception|critical)$' }
+          - metavariable-regex: { metavariable: $ID, regex: '^(?i:(.*password|.*passwd|.*secret|.*token|.*api_?key|.*apikey|.*credential.*|.*private_?key|.*session_?id))$' }
+      - patterns:
+          - pattern: $L.$LVL(f"...{$ID}...", ...)
+          - metavariable-regex: { metavariable: $L, regex: '^(logging|logger|log|LOGGER|_logger|_log)$' }
+          - metavariable-regex: { metavariable: $LVL, regex: '^(debug|info|warning|warn|error|exception|critical)$' }
+          - metavariable-regex: { metavariable: $ID, regex: '^(?i:(.*password|.*passwd|.*secret|.*token|.*api_?key|.*apikey|.*credential.*|.*private_?key|.*session_?id))$' }
+      - patterns:
+          - pattern: print(..., $ID, ...)
+          - metavariable-regex: { metavariable: $ID, regex: '^(?i:(.*password|.*passwd|.*secret|.*token|.*api_?key|.*apikey|.*private_?key))$' }

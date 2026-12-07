@@ -1,0 +1,892 @@
+{
+  "generatedAt": "2026-12-08T08:48:17.530Z",
+  "modules": [
+    {
+      "moduleId": "06",
+      "fixtures": [
+        "safe-express-shop",
+        "safe-flask-notes",
+        "safe-next-blog",
+        "vuln-express-shop",
+        "vuln-flask-notes",
+        "vuln-next-blog"
+      ],
+      "scannerVersions": [
+        "gitleaks 8.21.2"
+      ],
+      "failure": null
+    },
+    {
+      "moduleId": "05",
+      "fixtures": [
+        "safe-express-shop",
+        "safe-flask-notes",
+        "safe-next-blog",
+        "vuln-express-shop",
+        "vuln-flask-notes",
+        "vuln-next-blog"
+      ],
+      "scannerVersions": [
+        "trivy 0.58.1"
+      ],
+      "failure": null
+    },
+    {
+      "moduleId": "01",
+      "fixtures": [
+        "safe-express-shop",
+        "safe-flask-notes",
+        "safe-next-blog",
+        "vuln-express-shop",
+        "vuln-flask-notes",
+        "vuln-next-blog"
+      ],
+      "scannerVersions": [
+        "semgrep 1.95.0"
+      ],
+      "failure": null
+    }
+  ],
+  "rows": [
+    {
+      "moduleId": "01",
+      "language": "javascript",
+      "split": "dev",
+      "splitDefaulted": false,
+      "tp": 16,
+      "fp": 11,
+      "fn": 14,
+      "lookAlikeHits": 8,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 0.5925925925925926,
+        "lo": 0.4072670096806468,
+        "hi": 0.7548524292560443,
+        "n": 27
+      },
+      "recall": {
+        "value": 0.5333333333333333,
+        "lo": 0.36142299619873297,
+        "hi": 0.6976761109230025,
+        "n": 30
+      }
+    },
+    {
+      "moduleId": "01",
+      "language": "javascript",
+      "split": "holdout",
+      "splitDefaulted": false,
+      "tp": 4,
+      "fp": 0,
+      "fn": 7,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.5101091635454027,
+        "hi": 1,
+        "n": 4
+      },
+      "recall": {
+        "value": 0.36363636363636365,
+        "lo": 0.15166471095367573,
+        "hi": 0.6461988254921511,
+        "n": 11
+      }
+    },
+    {
+      "moduleId": "01",
+      "language": "python",
+      "split": "dev",
+      "splitDefaulted": false,
+      "tp": 11,
+      "fp": 4,
+      "fn": 18,
+      "lookAlikeHits": 3,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 0.7333333333333333,
+        "lo": 0.4804956594401943,
+        "hi": 0.8910254667430761,
+        "n": 15
+      },
+      "recall": {
+        "value": 0.3793103448275862,
+        "lo": 0.2268802210080984,
+        "hi": 0.5599745579401147,
+        "n": 29
+      }
+    },
+    {
+      "moduleId": "01",
+      "language": "python",
+      "split": "holdout",
+      "splitDefaulted": false,
+      "tp": 3,
+      "fp": 0,
+      "fn": 7,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.4385029682449546,
+        "hi": 1,
+        "n": 3
+      },
+      "recall": {
+        "value": 0.3,
+        "lo": 0.10779126740630099,
+        "hi": 0.6032218525388546,
+        "n": 10
+      }
+    },
+    {
+      "moduleId": "01",
+      "language": "typescript",
+      "split": "dev",
+      "splitDefaulted": false,
+      "tp": 7,
+      "fp": 2,
+      "fn": 10,
+      "lookAlikeHits": 2,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 0.7777777777777778,
+        "lo": 0.45258896910698887,
+        "hi": 0.9367748928821533,
+        "n": 9
+      },
+      "recall": {
+        "value": 0.4117647058823529,
+        "lo": 0.2161105679021481,
+        "hi": 0.6399455735700021,
+        "n": 17
+      }
+    },
+    {
+      "moduleId": "01",
+      "language": "typescript",
+      "split": "holdout",
+      "splitDefaulted": false,
+      "tp": 3,
+      "fp": 0,
+      "fn": 2,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.4385029682449546,
+        "hi": 1,
+        "n": 3
+      },
+      "recall": {
+        "value": 0.6,
+        "lo": 0.2307242812760128,
+        "hi": 0.882379225767352,
+        "n": 5
+      }
+    },
+    {
+      "moduleId": "01",
+      "language": "all",
+      "split": "dev",
+      "splitDefaulted": false,
+      "tp": 34,
+      "fp": 17,
+      "fn": 42,
+      "lookAlikeHits": 13,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 0.6666666666666666,
+        "lo": 0.529683778569708,
+        "hi": 0.7803006814641148,
+        "n": 51
+      },
+      "recall": {
+        "value": 0.4473684210526316,
+        "lo": 0.3408065806517214,
+        "hi": 0.5589948493551352,
+        "n": 76
+      }
+    },
+    {
+      "moduleId": "01",
+      "language": "all",
+      "split": "holdout",
+      "splitDefaulted": false,
+      "tp": 10,
+      "fp": 0,
+      "fn": 16,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.7224672001371107,
+        "hi": 0.9999999999999999,
+        "n": 10
+      },
+      "recall": {
+        "value": 0.38461538461538464,
+        "lo": 0.22428594435712798,
+        "hi": 0.5746514991488447,
+        "n": 26
+      }
+    },
+    {
+      "moduleId": "01",
+      "language": "all",
+      "split": "all",
+      "splitDefaulted": false,
+      "tp": 44,
+      "fp": 17,
+      "fn": 58,
+      "lookAlikeHits": 13,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 0.7213114754098361,
+        "lo": 0.5982856941182984,
+        "hi": 0.8181145610743403,
+        "n": 61
+      },
+      "recall": {
+        "value": 0.43137254901960786,
+        "lo": 0.33947646820687183,
+        "hi": 0.528250222675976,
+        "n": 102
+      }
+    },
+    {
+      "moduleId": "05",
+      "language": "javascript",
+      "split": "dev",
+      "splitDefaulted": true,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.4385029682449546,
+        "hi": 1,
+        "n": 3
+      },
+      "recall": {
+        "value": 1,
+        "lo": 0.4385029682449546,
+        "hi": 1,
+        "n": 3
+      }
+    },
+    {
+      "moduleId": "05",
+      "language": "python",
+      "split": "dev",
+      "splitDefaulted": true,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.4385029682449546,
+        "hi": 1,
+        "n": 3
+      },
+      "recall": {
+        "value": 1,
+        "lo": 0.4385029682449546,
+        "hi": 1,
+        "n": 3
+      }
+    },
+    {
+      "moduleId": "05",
+      "language": "typescript",
+      "split": "dev",
+      "splitDefaulted": true,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.4385029682449546,
+        "hi": 1,
+        "n": 3
+      },
+      "recall": {
+        "value": 1,
+        "lo": 0.4385029682449546,
+        "hi": 1,
+        "n": 3
+      }
+    },
+    {
+      "moduleId": "05",
+      "language": "all",
+      "split": "dev",
+      "splitDefaulted": true,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.7008549515804559,
+        "hi": 1,
+        "n": 9
+      },
+      "recall": {
+        "value": 1,
+        "lo": 0.7008549515804559,
+        "hi": 1,
+        "n": 9
+      }
+    },
+    {
+      "moduleId": "05",
+      "language": "all",
+      "split": "all",
+      "splitDefaulted": true,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.7008549515804559,
+        "hi": 1,
+        "n": 9
+      },
+      "recall": {
+        "value": 1,
+        "lo": 0.7008549515804559,
+        "hi": 1,
+        "n": 9
+      }
+    },
+    {
+      "moduleId": "06",
+      "language": "javascript",
+      "split": "dev",
+      "splitDefaulted": true,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.4385029682449546,
+        "hi": 1,
+        "n": 3
+      },
+      "recall": {
+        "value": 1,
+        "lo": 0.4385029682449546,
+        "hi": 1,
+        "n": 3
+      }
+    },
+    {
+      "moduleId": "06",
+      "language": "python",
+      "split": "dev",
+      "splitDefaulted": true,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.4385029682449546,
+        "hi": 1,
+        "n": 3
+      },
+      "recall": {
+        "value": 1,
+        "lo": 0.4385029682449546,
+        "hi": 1,
+        "n": 3
+      }
+    },
+    {
+      "moduleId": "06",
+      "language": "typescript",
+      "split": "dev",
+      "splitDefaulted": true,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.4385029682449546,
+        "hi": 1,
+        "n": 3
+      },
+      "recall": {
+        "value": 1,
+        "lo": 0.4385029682449546,
+        "hi": 1,
+        "n": 3
+      }
+    },
+    {
+      "moduleId": "06",
+      "language": "all",
+      "split": "dev",
+      "splitDefaulted": true,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.7008549515804559,
+        "hi": 1,
+        "n": 9
+      },
+      "recall": {
+        "value": 1,
+        "lo": 0.7008549515804559,
+        "hi": 1,
+        "n": 9
+      }
+    },
+    {
+      "moduleId": "06",
+      "language": "all",
+      "split": "all",
+      "splitDefaulted": true,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.7008549515804559,
+        "hi": 1,
+        "n": 9
+      },
+      "recall": {
+        "value": 1,
+        "lo": 0.7008549515804559,
+        "hi": 1,
+        "n": 9
+      }
+    }
+  ],
+  "floors": {
+    "passed": true,
+    "checks": [
+      {
+        "moduleId": "10",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "10",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "11",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "11",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "12",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "12",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "13",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "13",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "14",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "14",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "15",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "15",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "16",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "16",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "17",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "17",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "18",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "18",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "19",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "19",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "20",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "20",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "21",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "21",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "01",
+        "scope": "all",
+        "metric": "precision",
+        "floor": 0.58,
+        "measured": 0.7213114754098361,
+        "n": 61,
+        "status": "pass"
+      },
+      {
+        "moduleId": "01",
+        "scope": "all",
+        "metric": "recall",
+        "floor": 0.32,
+        "measured": 0.43137254901960786,
+        "n": 102,
+        "status": "pass"
+      },
+      {
+        "moduleId": "02",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "02",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "03",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "03",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "04",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "04",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "05",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": 1,
+        "n": 9,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "05",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": 1,
+        "n": 9,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "06",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": 1,
+        "n": 9,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "06",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": 1,
+        "n": 9,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "07",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "07",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "08",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "08",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "09",
+        "scope": "all",
+        "metric": "precision",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      },
+      {
+        "moduleId": "09",
+        "scope": "all",
+        "metric": "recall",
+        "floor": null,
+        "measured": null,
+        "n": null,
+        "status": "no-floor"
+      }
+    ],
+    "failures": []
+  }
+}

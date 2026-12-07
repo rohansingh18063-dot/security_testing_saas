@@ -1,0 +1,28 @@
+{
+  "fixture": "infra-compose-vuln-1",
+  "kind": "vulnerable",
+  "language": "compose",
+  "issues": [
+    {
+      "id": "CO07-001",
+      "moduleId": "13",
+      "category": "compose-privileged",
+      "file": "docker-compose.yml",
+      "line": 4,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "privileged: true"
+    },
+    {
+      "id": "CO07-002",
+      "moduleId": "13",
+      "category": "compose-docker-sock-mount",
+      "file": "docker-compose.yml",
+      "line": 6,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "docker.sock bind-mounted read-write"
+    }
+  ],
+  "lookAlikes": []
+}

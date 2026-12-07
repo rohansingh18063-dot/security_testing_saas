@@ -1,0 +1,181 @@
+# Module 11 (Errors and logging), JS/TS. Written by us from scratch.
+# STATUS: written, NOT yet run. TODO(verify on first run).
+# Evidence handling: the T2 runner drops the matched line for CWE-532 (secrets/PII in logs) findings and masks all
+# other snippets, so a rule here can never copy a secret into a finding.
+rules:
+  - id: t2-errors-empty-catch
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      An error is caught and thrown away (empty catch block). Failures become invisible: nothing is logged and the
+      caller thinks it worked. Log the error (without secrets) or handle it. If ignoring is intended, say why in a
+      comment and keep the catch narrow.
+    metadata:
+      title: Error is caught and silently ignored
+      module: "11"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-390: Detection of Error Condition Without Action"]
+      owasp: ["A09:2021 - Security Logging and Monitoring Failures"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    pattern-either:
+      - pattern: |
+          try { ... } catch ($E) {}
+      - pattern: |
+          try { ... } catch {}
+
+  - id: t2-errors-promise-catch-swallow
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A promise failure is swallowed by a .catch() that does nothing with the error. Log it or let it propagate.
+    metadata:
+      title: Promise failure is silently swallowed
+      module: "11"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-390: Detection of Error Condition Without Action"]
+      owasp: ["A09:2021 - Security Logging and Monitoring Failures"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    pattern-either:
+      - pattern: $P.catch(() => {})
+      - pattern: $P.catch(() => undefined)
+      - pattern: $P.catch(() => null)
+      - pattern: $P.catch(function () {})
+      - pattern: $P.catch(($E) => {})
+
+  - id: t2-errors-stack-to-client
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      The error stack trace is sent to the caller in the response. It exposes file paths, library versions and code
+      structure that help an attacker. Log the stack on the server and send a short generic message plus a request id.
+    metadata:
+      title: Stack trace is sent to the client
+      module: "11"
+      category: security
+      source: first-party
+      cwe: ["CWE-209: Generation of Error Message Containing Sensitive Information"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern: $RES.$M(<... $ERR.stack ...>)
+      - metavariable-regex:
+          metavariable: $M
+          regex: '^(send|json|end|write|render|status)$'
+      - metavariable-regex:
+          metavariable: $RES
+          regex: '(?i)\b(res|response|reply|ctx)\b'
+      - metavariable-regex:
+          metavariable: $ERR
+          regex: '^(err|error|e|ex|exception|[a-z]+Err|[a-z]+Error)$'
+
+  - id: t2-errors-raw-error-to-client
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      The whole error object is sent to the caller. Database and library errors often contain query text, table
+      names or internal paths. Send a safe message and keep the details in server logs.
+    metadata:
+      title: Possible: raw error object is returned to the client
+      module: "11"
+      category: security
+      source: first-party
+      cwe: ["CWE-209: Generation of Error Message Containing Sensitive Information"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: MEDIUM
+      hypothesis: true
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $RES.$M($ERR)
+          - pattern: $RES.$M({ ..., error: $ERR, ... })
+          - pattern: $RES.$M({ ..., err: $ERR, ... })
+      - metavariable-regex:
+          metavariable: $M
+          regex: '^(send|json)$'
+      - metavariable-regex:
+          metavariable: $RES
+          regex: '(?i)\b(res|response|reply)\b'
+      - metavariable-regex:
+          metavariable: $ERR
+          regex: '^(err|error|e|ex|exception)$'
+
+  # ----- secrets / sensitive values in logs. Four shapes: bare identifier, member access, and the same two inside
+  # a template literal. A regex on the NAME is used (never on a string literal), so "password reset sent" is not flagged.
+  - id: t2-errors-secret-in-log
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A value whose name suggests a password, token, key or session id is written to the log. Logs are copied to
+      many systems and read by many people. Log an id or a masked marker instead. (The value is NOT shown here.)
+    metadata:
+      title: A password, token or key may be written to the logs
+      module: "11"
+      category: security
+      source: first-party
+      cwe: ["CWE-532: Insertion of Sensitive Information into Log File"]
+      owasp: ["A09:2021 - Security Logging and Monitoring Failures"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    pattern-either:
+      - patterns:
+          - pattern: $L.$LVL(..., $ID, ...)
+          - metavariable-regex: { metavariable: $L, regex: '^(console|logger|log|winston|pino|bunyan)$' }
+          - metavariable-regex: { metavariable: $LVL, regex: '^(log|info|warn|error|debug|trace|fatal)$' }
+          - metavariable-regex: { metavariable: $ID, regex: '^(?i:(.*password|.*passwd|.*secret|.*token|.*api_?key|.*apikey|.*authorization|.*credential.*|.*private_?key|.*session_?id|.*cookie))$' }
+      - patterns:
+          - pattern: $L.$LVL(..., $OBJ.$PROP, ...)
+          - metavariable-regex: { metavariable: $L, regex: '^(console|logger|log|winston|pino|bunyan)$' }
+          - metavariable-regex: { metavariable: $LVL, regex: '^(log|info|warn|error|debug|trace|fatal)$' }
+          - metavariable-regex: { metavariable: $PROP, regex: '^(?i:(.*password|.*passwd|.*secret|.*token|.*api_?key|.*apikey|authorization|.*credential.*|.*private_?key|.*session_?id|cookie))$' }
+      - patterns:
+          - pattern: $L.$LVL(..., `...${$ID}...`, ...)
+          - metavariable-regex: { metavariable: $L, regex: '^(console|logger|log|winston|pino|bunyan)$' }
+          - metavariable-regex: { metavariable: $LVL, regex: '^(log|info|warn|error|debug|trace|fatal)$' }
+          - metavariable-regex: { metavariable: $ID, regex: '^(?i:(.*password|.*passwd|.*secret|.*token|.*api_?key|.*apikey|.*authorization|.*credential.*|.*private_?key|.*session_?id))$' }
+      - patterns:
+          - pattern: $L.$LVL(..., `...${$OBJ.$PROP}...`, ...)
+          - metavariable-regex: { metavariable: $L, regex: '^(console|logger|log|winston|pino|bunyan)$' }
+          - metavariable-regex: { metavariable: $LVL, regex: '^(log|info|warn|error|debug|trace|fatal)$' }
+          - metavariable-regex: { metavariable: $PROP, regex: '^(?i:(.*password|.*passwd|.*secret|.*token|.*api_?key|.*apikey|authorization|.*credential.*|.*private_?key|.*session_?id))$' }
+
+  - id: t2-errors-log-request-payload
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      The whole request body, headers or cookies are written to the log. These routinely hold passwords, tokens and
+      personal data. Log only the fields you need.
+    metadata:
+      title: Whole request body, headers or cookies are written to the logs
+      module: "11"
+      category: security
+      source: first-party
+      cwe: ["CWE-532: Insertion of Sensitive Information into Log File"]
+      owasp: ["A09:2021 - Security Logging and Monitoring Failures"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $L.$LVL(..., $REQ.body, ...)
+          - pattern: $L.$LVL(..., $REQ.headers, ...)
+          - pattern: $L.$LVL(..., $REQ.cookies, ...)
+          - pattern: $L.$LVL(..., { ..., body: $REQ.body, ... }, ...)
+          - pattern: $L.$LVL(..., { ..., headers: $REQ.headers, ... }, ...)
+      - metavariable-regex: { metavariable: $L, regex: '^(console|logger|log|winston|pino|bunyan)$' }
+      - metavariable-regex: { metavariable: $LVL, regex: '^(log|info|warn|error|debug|trace|fatal)$' }
+      - metavariable-regex: { metavariable: $REQ, regex: '^(req|request)$' }

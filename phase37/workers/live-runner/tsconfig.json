@@ -1,0 +1,4 @@
+{
+  "extends": "../scanners/tsconfig.json",
+  "include": ["src/**/*.ts"]
+}

@@ -1,0 +1,222 @@
+# Original rules written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# ROUTE INVENTORY for module 03 (see express.yml header). Flask routes.
+#
+# Flask 2+ shortcuts (@app.get("/x"), @bp.post("/x")) have the same syntax as FastAPI; they are matched by
+# api-route-fastapi-* in fastapi.yml and the adapter labels them Flask or FastAPI from the file's imports.
+#
+# How the adapter combines them:
+#  - api-route-flask-route gives the line/path; api-route-flask-route-methods (same decorator) gives methods=[...];
+#    without it the method is GET (the Flask default).
+#  - Blueprint url_prefix (same file) and register_blueprint(..., url_prefix=) are added in front of the path.
+#    A blueprint imported from another file (`from auth import bp as auth_bp`) is linked through the import rule.
+#  - Auth: a login_required-style decorator inside the route's range, or a before_request hook on the blueprint,
+#    gives "middleware_detected"; otherwise "none_detected" (heuristic: custom auth is not recognised).
+#
+# UNCERTAIN (verify with `semgrep --test`, none of this has been run):
+#  - Python decorator patterns: that `@$APP.route($PATH)` + `def $F(...): ...` still matches a function that carries
+#    additional decorators, and the first line of the reported range (decorator line expected).
+#  - `methods=$METHODS` keyword ellipsis ordering: `@$APP.route($PATH, ..., methods=$METHODS, ...)`.
+rules:
+  # @app.route("/notes")  or  @bp.route("/x", strict_slashes=False): any extra arguments allowed.
+  - id: api-route-flask-route
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): Flask route."
+    metadata:
+      purpose: inventory
+      framework: flask
+      shape: route
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: |
+              @$APP.route($PATH, ...)
+              def $F(...):
+                  ...
+          - pattern: |
+              @$APP.route($PATH, ...)
+              async def $F(...):
+                  ...
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '^[rRbBuU]?(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*")$'
+
+  # Same decorator with methods=[...] (capture the list text, the adapter extracts the verbs).
+  - id: api-route-flask-route-methods
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): Flask route with an explicit methods list."
+    metadata:
+      purpose: inventory
+      framework: flask
+      shape: route-methods
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: |
+              @$APP.route($PATH, ..., methods=$METHODS, ...)
+              def $F(...):
+                  ...
+          - pattern: |
+              @$APP.route($PATH, ..., methods=$METHODS, ...)
+              async def $F(...):
+                  ...
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '^[rRbBuU]?(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*")$'
+
+  # @app.route(PATH_CONSTANT) or an f-string path: not a literal.
+  - id: api-route-flask-route-dynamic
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): Flask route whose path is computed at run time."
+    metadata:
+      purpose: inventory
+      framework: flask
+      shape: route-dynamic
+      confidence: LOW
+    patterns:
+      - pattern-either:
+          - pattern: |
+              @$APP.route($PATH, ...)
+              def $F(...):
+                  ...
+          - pattern: |
+              @$APP.route($PATH, ...)
+              async def $F(...):
+                  ...
+      - metavariable-regex:
+          metavariable: $PATH
+          # Not a (prefixed) plain string literal: f-strings, variables, concatenations. UNCERTAIN: lookahead support.
+          regex: '^(?![rRbBuU]?(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*")$)'
+
+  # bp = Blueprint("auth", __name__, url_prefix="/auth")
+  - id: api-route-flask-blueprint-prefix
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): Flask blueprint with a URL prefix."
+    metadata:
+      purpose: inventory
+      framework: flask
+      shape: mount
+      confidence: MEDIUM
+    patterns:
+      - pattern: $BP = Blueprint(..., url_prefix=$PREFIX, ...)
+      - metavariable-regex:
+          metavariable: $PREFIX
+          regex: '^(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*")$'
+
+  # app.register_blueprint(auth_bp, url_prefix="/auth")  (prefix given at registration; overrides the blueprint's own)
+  - id: api-route-flask-register-prefix
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): Flask blueprint registered under a URL prefix."
+    metadata:
+      purpose: inventory
+      framework: flask
+      shape: mount
+      confidence: MEDIUM
+    patterns:
+      - pattern: $APP.register_blueprint($BP, ..., url_prefix=$PREFIX, ...)
+      - metavariable-regex:
+          metavariable: $PREFIX
+          regex: '^(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*")$'
+
+  # app.register_blueprint(auth_bp): registered without a prefix. Needed so the import rule can link auth_bp to a file.
+  - id: api-route-flask-register
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): Flask blueprint registered."
+    metadata:
+      purpose: inventory
+      framework: flask
+      shape: mount
+      confidence: MEDIUM
+    pattern: $APP.register_blueprint($BP)
+
+  # Auth-looking decorator: @login_required, @jwt_required(), @auth.login_required ... Regex on the decorator line
+  # start so a mention in a comment or string does not count. UNCERTAIN: (?m) inline flag support in pattern-regex.
+  - id: api-route-py-auth-decorator
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): authentication-looking decorator."
+    metadata:
+      purpose: inventory
+      framework: flask
+      shape: auth-hint
+      confidence: LOW
+    pattern-regex: '(?m)^[ \t]*@[\w.]*(login_required|jwt_required|auth_required|requires_auth|require_login|token_required|admin_required|roles_required|permission_required|require_auth)\b'
+
+  # bp.before_request(check_auth): a hook for every route of this blueprint/app (same-file receiver name match).
+  - id: api-route-flask-before-request-auth
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): before_request hook with an authentication-looking name."
+    metadata:
+      purpose: inventory
+      framework: flask
+      shape: receiver-auth-hint
+      confidence: LOW
+    patterns:
+      - pattern: $BP.before_request($HOOK)
+      - metavariable-regex:
+          metavariable: $HOOK
+          regex: '(?i).*(auth|login|token|session|jwt|verify)'
+
+  # from auth import bp as auth_bp   /   from auth import bp
+  - id: api-route-py-import-from-as
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): import, used to link blueprints/routers to files."
+    metadata:
+      purpose: inventory
+      framework: flask
+      shape: import
+      confidence: MEDIUM
+    patterns:
+      - pattern: from $MOD import $NAME as $ALIAS
+      - pattern-not-regex: 'from\s+(flask|fastapi)\s+import'
+
+  # UNCERTAIN: whether `from a import b, c` yields one match per name (the adapter handles either).
+  - id: api-route-py-import-from
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): import, used to link blueprints/routers to files."
+    metadata:
+      purpose: inventory
+      framework: flask
+      shape: import
+      confidence: MEDIUM
+    patterns:
+      - pattern: from $MOD import $NAME
+      - pattern-not: from $MOD import $NAME as $ALIAS
+      - pattern-not-regex: 'from\s+(flask|fastapi)\s+import'
+
+  # Which framework does this file import? Used to label shortcut routes (@app.get) as Flask or FastAPI.
+  # One rule per framework: the adapter cannot read source text (semgrep prints "requires login" instead of the
+  # matched lines when not logged in), so the rule id itself carries the answer.
+  - id: api-route-py-import-flask
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): the file imports Flask."
+    metadata:
+      purpose: inventory
+      framework: flask
+      shape: framework-import
+      confidence: HIGH
+    pattern-either:
+      - pattern-regex: '(?m)^[ ]*from[ ]+flask[ ]+import'
+      - pattern: import flask
+
+  - id: api-route-py-import-fastapi
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): the file imports FastAPI."
+    metadata:
+      purpose: inventory
+      framework: fastapi
+      shape: framework-import
+      confidence: HIGH
+    pattern-either:
+      - pattern-regex: '(?m)^[ ]*from[ ]+fastapi[ ]+import'
+      - pattern: import fastapi

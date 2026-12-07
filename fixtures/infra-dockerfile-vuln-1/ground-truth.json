@@ -1,0 +1,48 @@
+{
+  "fixture": "infra-dockerfile-vuln-1",
+  "kind": "vulnerable",
+  "language": "dockerfile",
+  "issues": [
+    {
+      "id": "DO01-001",
+      "moduleId": "13",
+      "category": "docker-unpinned-base-image",
+      "file": "Dockerfile",
+      "line": 1,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "FROM node:latest"
+    },
+    {
+      "id": "DO01-002",
+      "moduleId": "13",
+      "category": "docker-add-remote-url",
+      "file": "Dockerfile",
+      "line": 3,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "ADD from a remote URL"
+    },
+    {
+      "id": "DO01-003",
+      "moduleId": "13",
+      "category": "docker-runs-as-root",
+      "file": "Dockerfile",
+      "line": 8,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "No USER instruction (anchored at CMD)"
+    },
+    {
+      "id": "DO01-004",
+      "moduleId": "13",
+      "category": "docker-no-healthcheck",
+      "file": "Dockerfile",
+      "line": 8,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "No HEALTHCHECK (anchored at CMD)"
+    }
+  ],
+  "lookAlikes": []
+}

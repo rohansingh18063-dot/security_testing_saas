@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "workers/*"
+  - "tools/*"
+  # Fixtures are intentionally vulnerable sample apps; never part of the workspace.
+  - "!fixtures/**"

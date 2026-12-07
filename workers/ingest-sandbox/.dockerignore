@@ -1,0 +1,21 @@
+# Context is the repo root; keep it small and keep secrets and junk out of image layers.
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+.git
+.github
+.cache
+.env
+.env.*
+docs
+fixtures
+tests
+infra
+rules
+apps
+tools
+workers/scanners
+workers/clamav

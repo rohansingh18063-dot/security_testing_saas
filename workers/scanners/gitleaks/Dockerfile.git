@@ -1,0 +1,32 @@
+# Gitleaks in GIT mode (module 06, git history). Separate image from ./Dockerfile because `gitleaks git`
+# shells out to the git binary and the main image is distroless (no shell, no git).
+# Image: audit-scanner-gitleaks-git:local   Build context: this folder (workers/scanners/gitleaks)
+#   docker build -f workers/scanners/gitleaks/Dockerfile.git -t audit-scanner-gitleaks-git:local workers/scanners/gitleaks
+#
+# Run it only through workers/audit-worker/src/runners/secrets-history.ts (network none, read-only root,
+# cap-drop ALL, no-new-privileges, uid 65532, bundle mounted read-only at /scan, /out writable).
+#
+# VERIFIED 2026-12-01: both tags exist, /usr/bin/gitleaks is the right path, `gitleaks git` and its flags exist. Pin the alpine tag's digest and the gitleaks digest on first pull.
+# TODO(pin on first pull): add @sha256:<digest> to both FROM lines.
+FROM ghcr.io/gitleaks/gitleaks:v8.21.2 AS upstream
+
+FROM alpine:3.20.3
+
+# git is needed by `gitleaks git` and by scan-git.sh (bundle verify / fetch). No other packages.
+RUN apk add --no-cache git \
+ && addgroup -g 65532 -S scanner \
+ && adduser -u 65532 -S -G scanner -H -s /sbin/nologin scanner
+
+# Keep the version in sync with GITLEAKS_VERSION in src/adapter.ts and with ./Dockerfile (the worker reads this label).
+LABEL org.audit.scanner.name="gitleaks-git" \
+      org.audit.scanner.version="8.21.2"
+
+COPY --from=upstream /usr/bin/gitleaks /usr/local/bin/gitleaks
+COPY gitleaks.toml /config/gitleaks.toml
+# sed strips CR in case of Windows line endings (a CR in the shebang would stop the script from starting).
+COPY scan-git.sh /usr/local/bin/scan-git.sh
+RUN sed -i 's/\r$//' /usr/local/bin/scan-git.sh && chmod 0555 /usr/local/bin/scan-git.sh
+
+USER 65532:65532
+WORKDIR /out
+ENTRYPOINT ["/usr/local/bin/scan-git.sh"]

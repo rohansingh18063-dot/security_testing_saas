@@ -1,0 +1,26 @@
+{
+  "name": "vuln-next-blog",
+  "version": "0.1.0",
+  "private": true,
+  "description": "INTENTIONALLY INSECURE fixture. Never deploy.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "12.2.0",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "jsonwebtoken": "8.5.1",
+    "minimist": "1.2.5",
+    "pg": "8.11.3"
+  },
+  "devDependencies": {
+    "@types/node": "20.11.0",
+    "@types/react": "18.2.48",
+    "@types/pg": "8.10.9",
+    "@types/jsonwebtoken": "8.5.9",
+    "typescript": "5.3.3"
+  }
+}

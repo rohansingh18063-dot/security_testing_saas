@@ -1,0 +1,96 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "/scan",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "package-lock.json",
+      "Class": "lang-pkgs",
+      "Type": "npm",
+      "Packages": [
+        { "Name": "express", "Version": "4.17.1", "Relationship": "direct", "Licenses": ["MIT"] },
+        { "Name": "lodash", "Version": "4.17.20", "Relationship": "direct" },
+        { "Name": "qs", "Version": "6.5.2", "Relationship": "indirect" },
+        { "Name": "left-padish", "Version": "1.0.0", "Relationship": "indirect" }
+      ],
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2021-23337",
+          "PkgID": "lodash@4.17.20",
+          "PkgName": "lodash",
+          "InstalledVersion": "4.17.20",
+          "FixedVersion": "4.17.21",
+          "Status": "fixed",
+          "Severity": "HIGH",
+          "Title": "nodejs-lodash: command injection via template",
+          "Description": "Illustrative text: a template function may allow command injection in older versions.",
+          "CweIDs": ["CWE-77", "CWE-94"],
+          "CVSS": { "nvd": { "V3Score": 7.2 } },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2021-23337"
+        },
+        {
+          "VulnerabilityID": "CVE-2022-24999",
+          "PkgID": "qs@6.5.2",
+          "PkgName": "qs",
+          "InstalledVersion": "6.5.2",
+          "FixedVersion": "6.5.3, 6.6.1, 6.7.3, 6.8.3, 6.9.7, 6.10.3",
+          "Status": "fixed",
+          "Severity": "HIGH",
+          "Title": "qs: prototype pollution via __proto__ key",
+          "Description": "Illustrative text: crafted keys may pollute object prototypes in older versions.",
+          "CweIDs": ["CWE-1321"],
+          "CVSS": { "nvd": { "V3Score": 7.5, "V2Score": 5.0 } },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2022-24999"
+        },
+        {
+          "VulnerabilityID": "GHSA-0000-fake-0001",
+          "PkgID": "left-padish@1.0.0",
+          "PkgName": "left-padish",
+          "InstalledVersion": "1.0.0",
+          "Status": "affected",
+          "Severity": "UNKNOWN",
+          "Title": "left-padish: example advisory without severity or fix"
+        }
+      ]
+    },
+    {
+      "Target": "requirements.txt",
+      "Class": "lang-pkgs",
+      "Type": "pip",
+      "Packages": [
+        { "Name": "Flask", "Version": "2.2.2", "Relationship": "direct" },
+        { "Name": "Jinja2", "Version": "3.1.2" }
+      ],
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2023-30861",
+          "PkgID": "Flask@2.2.2",
+          "PkgName": "Flask",
+          "InstalledVersion": "2.2.2",
+          "FixedVersion": "2.2.5, 2.3.2",
+          "Status": "fixed",
+          "Severity": "MEDIUM",
+          "Title": "flask: possible disclosure of permanent session cookie due to missing Vary: Cookie header",
+          "Description": "Illustrative text: a session cookie may be served to other clients behind a caching proxy.",
+          "CweIDs": ["CWE-539"],
+          "CVSS": { "ghsa": { "V3Score": 7.5 } },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-30861"
+        }
+      ]
+    },
+    {
+      "Target": "Node.js",
+      "Class": "license",
+      "Licenses": [
+        { "Severity": "LOW", "Category": "notice", "PkgName": "lodash", "Name": "MIT", "Confidence": 1 },
+        { "Severity": "LOW", "Category": "notice", "PkgName": "qs", "Name": "BSD-3-Clause", "Confidence": 1 },
+        { "Severity": "HIGH", "Category": "restricted", "PkgName": "left-padish", "Name": "GPL-3.0-only", "Confidence": 1 }
+      ]
+    },
+    {
+      "Target": "pnpm-lock.yaml",
+      "Class": "lang-pkgs",
+      "Type": "pnpm"
+    }
+  ]
+}

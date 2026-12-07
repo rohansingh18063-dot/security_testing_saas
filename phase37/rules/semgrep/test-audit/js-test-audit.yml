@@ -1,0 +1,135 @@
+# Module 12 (Test audit, static), JS/TS test files (Jest / Vitest / Mocha style). Written by us from scratch.
+# STATUS: written, NOT yet run. TODO(verify on first run).
+# IMPORTANT: unlike the other T2 rule folders these rules do NOT exclude test files: test files are their subject.
+# This module never runs the customer's tests (execution belongs to Phase 4 and needs gate G4). It only reads them.
+# "no assertion" is a hypothesis: assertions inside helper functions in other files are invisible to a static
+# pattern. The regex below treats common helper names (check*, verify*, validate*, ensure*) as assertion-delegating
+# to reduce false alarms; that choice is a guess and is documented in rules/semgrep/auth/GROUND-TRUTH-T2.md.
+rules:
+  - id: t2-test-focused-only
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A test or suite is marked .only (or fit / fdescribe). The test runner will silently skip every other test in
+      the run, so CI can show green while most of the suite did not run. Remove the .only before merging.
+    metadata:
+      title: Committed .only silently disables the rest of the test suite
+      module: "12"
+      category: quality
+      source: first-party
+      cwe: ["CWE-1164: Irrelevant Code"]
+      confidence: HIGH
+      hypothesis: false
+    patterns:
+      - pattern-either:
+          - pattern: $T.only(...)
+          - pattern: fit(...)
+          - pattern: fdescribe(...)
+      - metavariable-regex:
+          metavariable: $T
+          regex: '^(it|test|describe)$'
+
+  - id: t2-test-skipped
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      A test or suite is skipped. Skipped tests do not run, so whatever they were protecting is untested right now.
+      Fix the test or delete it; if it is skipped on purpose, say why and until when.
+    metadata:
+      title: Test is skipped
+      module: "12"
+      category: quality
+      source: first-party
+      cwe: ["CWE-1164: Irrelevant Code"]
+      confidence: HIGH
+      hypothesis: false
+    patterns:
+      - pattern-either:
+          - pattern: $T.skip(...)
+          - pattern: xit(...)
+          - pattern: xtest(...)
+          - pattern: xdescribe(...)
+      - metavariable-regex:
+          metavariable: $T
+          regex: '^(it|test|describe)$'
+
+  - id: t2-test-empty-body
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A test has an empty body. It always passes and checks nothing, which inflates the test count and hides gaps.
+      Write the test or remove it.
+    metadata:
+      title: Test has an empty body (always passes)
+      module: "12"
+      category: quality
+      source: first-party
+      cwe: ["CWE-1164: Irrelevant Code"]
+      confidence: HIGH
+      hypothesis: false
+    patterns:
+      - pattern-either:
+          - pattern: $T($NAME, () => {})
+          - pattern: $T($NAME, async () => {})
+          - pattern: $T($NAME, function () {})
+          - pattern: $T($NAME, ($ARG) => {})
+          - pattern: $T($NAME, async ($ARG) => {})
+      - metavariable-regex:
+          metavariable: $T
+          regex: '^(it|test)$'
+
+  - id: t2-test-trivial-assertion
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      An assertion compares a value with itself or a constant with itself (for example expect(true).toBe(true)). It
+      can never fail, so it proves nothing.
+    metadata:
+      title: Assertion can never fail
+      module: "12"
+      category: quality
+      source: first-party
+      cwe: ["CWE-1164: Irrelevant Code"]
+      confidence: HIGH
+      hypothesis: false
+    pattern-either:
+      - pattern: expect(true).toBe(true)
+      - pattern: expect(true).toBeTruthy()
+      - pattern: expect(false).toBe(false)
+      - pattern: expect(false).toBeFalsy()
+      - pattern: expect($X).toBe($X)
+      - pattern: expect($X).toEqual($X)
+      - pattern: assert(true)
+      - pattern: assert.ok(true)
+      - pattern: assert.equal($X, $X)
+
+  - id: t2-test-no-assertion
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      This test body contains no assertion that the scanner can see (no expect / assert / should / rejects /
+      toThrow / fail, and no check*, verify*, validate* or ensure* helper). A test that only runs code proves it did
+      not crash, not that it is right. If assertions live in a helper the scanner cannot follow, this is a false alarm.
+    metadata:
+      title: Possible: test has no visible assertion
+      module: "12"
+      category: quality
+      source: first-party
+      cwe: ["CWE-1164: Irrelevant Code"]
+      confidence: LOW
+      hypothesis: true
+    patterns:
+      - pattern-either:
+          - pattern: $T($NAME, async ($...A) => { ... })
+          - pattern: $T($NAME, ($...A) => { ... })
+          - pattern: $T($NAME, function ($...A) { ... })
+      - metavariable-regex:
+          metavariable: $T
+          regex: '^(it|test)$'
+      # Empty bodies are reported by t2-test-empty-body, not twice.
+      - pattern-not: $T($NAME, async ($...A) => {})
+      - pattern-not: $T($NAME, ($...A) => {})
+      - pattern-not: $T($NAME, function ($...A) {})
+      # Whole-match text filter. \b expect( etc. require the call syntax, so a test NAME such as "should expect"
+      # does not count as an assertion.
+      - pattern-not-regex: '(?s)(\bexpect\s*\(|\bassert[\w.]*\s*\(|\.should\b|\.rejects\b|\.resolves\b|\btoThrow|\bfail\s*\(|\bt\.(is|ok|true|false|equal|deepEqual|throws|truthy|falsy|pass|snapshot)\s*\(|\.expect\s*\(|\bverify\w*\s*\(|\bcheck\w*\s*\(|\bvalidate\w*\s*\(|\bensure\w*\s*\()'

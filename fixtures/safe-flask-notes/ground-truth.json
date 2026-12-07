@@ -1,0 +1,501 @@
+{
+  "fixture": "safe-flask-notes",
+  "kind": "safe",
+  "language": "python",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "SF-001",
+      "moduleId": "06",
+      "file": ".env.example",
+      "line": 2,
+      "why": "Documented placeholder 'changeme-in-env' in an example env file, not a real secret"
+    },
+    {
+      "id": "SF-002",
+      "moduleId": "01",
+      "file": "app.py",
+      "line": 17,
+      "why": "The word 'pickle' appears only in a comment; JSON is used"
+    },
+    {
+      "id": "SF-003",
+      "moduleId": "01",
+      "file": "db.py",
+      "line": 8,
+      "why": "SQL assembled from constants only, user value is bound with a ? placeholder"
+    },
+    {
+      "id": "SF-004",
+      "moduleId": "06",
+      "file": "tests/test_auth.py",
+      "line": 4,
+      "why": "Fake token explicitly marked test-only, sk_test_ prefix, grants nothing"
+    },
+    {
+      "id": "SF-005",
+      "moduleId": "01",
+      "file": "config.py",
+      "line": 9,
+      "why": "'debug' is a logging level name, Flask debug mode is off"
+    },
+    {
+      "id": "SF-006",
+      "moduleId": "01",
+      "file": "app.py",
+      "line": 43,
+      "why": "render_template_string with a constant autoescaped template; user input passed as a variable"
+    },
+    {
+      "id": "SF-007",
+      "moduleId": "01",
+      "file": "db.py",
+      "line": 40,
+      "why": "f-string builds only the bound LIKE parameter value, not the SQL text"
+    },
+    {
+      "id": "A4-LA-FL-pt-01",
+      "moduleId": "01",
+      "file": "cases/pt.py",
+      "line": 37,
+      "why": "send_from_directory confines the lookup to BASE",
+      "cwe": [
+        "CWE-22"
+      ],
+      "category": "path-traversal",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-pt-02",
+      "moduleId": "01",
+      "file": "cases/pt.py",
+      "line": 47,
+      "why": "realpath compared against the base directory before open()",
+      "cwe": [
+        "CWE-22"
+      ],
+      "category": "path-traversal",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-csrf-01",
+      "moduleId": "01",
+      "file": "cases/csrf.py",
+      "line": 37,
+      "why": "no csrf exemption; CSRFProtect is enabled app-wide (see csrf = CSRFProtect())",
+      "cwe": [
+        "CWE-352"
+      ],
+      "category": "csrf-missing",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-csrf-02",
+      "moduleId": "01",
+      "file": "cases/csrf.py",
+      "line": 45,
+      "why": "view reads an authorization header only (token auth, not cookie session), so csrf_exempt is not a CSRF gap",
+      "cwe": [
+        "CWE-352"
+      ],
+      "category": "csrf-missing",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-xxe-01",
+      "moduleId": "01",
+      "file": "cases/xxe.py",
+      "line": 37,
+      "why": "lxml parser with entity resolution, DTD loading and network access disabled",
+      "cwe": [
+        "CWE-611"
+      ],
+      "category": "xxe",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-xxe-02",
+      "moduleId": "01",
+      "file": "cases/xxe.py",
+      "line": 46,
+      "why": "defusedxml is used instead of the stdlib parser",
+      "cwe": [
+        "CWE-611"
+      ],
+      "category": "xxe",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-tls-01",
+      "moduleId": "01",
+      "file": "cases/tls.py",
+      "line": 37,
+      "why": "verify=True with an explicit CA bundle",
+      "cwe": [
+        "CWE-295"
+      ],
+      "category": "tls-verification-disabled",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-tls-02",
+      "moduleId": "01",
+      "file": "cases/tls.py",
+      "line": 46,
+      "why": "default SSL context keeps hostname checking and certificate verification",
+      "cwe": [
+        "CWE-295"
+      ],
+      "category": "tls-verification-disabled",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-rand-01",
+      "moduleId": "01",
+      "file": "cases/rand.py",
+      "line": 36,
+      "why": "secrets module (CSPRNG)",
+      "cwe": [
+        "CWE-338"
+      ],
+      "category": "weak-randomness-token",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-rand-02",
+      "moduleId": "01",
+      "file": "cases/rand.py",
+      "line": 42,
+      "why": "random used to pick a UI tip, not a security value",
+      "cwe": [
+        "CWE-338"
+      ],
+      "category": "weak-randomness-token",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-redir-01",
+      "moduleId": "01",
+      "file": "cases/redir.py",
+      "line": 38,
+      "why": "only relative paths accepted",
+      "cwe": [
+        "CWE-601"
+      ],
+      "category": "open-redirect",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-redir-02",
+      "moduleId": "01",
+      "file": "cases/redir.py",
+      "line": 45,
+      "why": "url_for builds an internal endpoint",
+      "cwe": [
+        "CWE-601"
+      ],
+      "category": "open-redirect",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-ssrf-01",
+      "moduleId": "01",
+      "file": "cases/ssrf.py",
+      "line": 40,
+      "why": "hostname allow-list check before requests.get",
+      "cwe": [
+        "CWE-918"
+      ],
+      "category": "ssrf",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-ssrf-02",
+      "moduleId": "01",
+      "file": "cases/ssrf.py",
+      "line": 48,
+      "why": "constant URL, request value only a query parameter",
+      "cwe": [
+        "CWE-918"
+      ],
+      "category": "ssrf",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-deser-01",
+      "moduleId": "01",
+      "file": "cases/deser.py",
+      "line": 37,
+      "why": "json.loads of untrusted text",
+      "cwe": [
+        "CWE-502"
+      ],
+      "category": "insecure-deserialization",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-deser-02",
+      "moduleId": "01",
+      "file": "cases/deser.py",
+      "line": 45,
+      "why": "yaml.safe_load",
+      "cwe": [
+        "CWE-502"
+      ],
+      "category": "insecure-deserialization",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-deser-03",
+      "moduleId": "01",
+      "file": "cases/deser.py",
+      "line": 52,
+      "why": "pickle of a server-side constant file, no request data",
+      "cwe": [
+        "CWE-502"
+      ],
+      "category": "insecure-deserialization",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-cmd-01",
+      "moduleId": "01",
+      "file": "cases/cmd.py",
+      "line": 37,
+      "why": "argument list, no shell",
+      "cwe": [
+        "CWE-78"
+      ],
+      "category": "command-injection",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-cmd-02",
+      "moduleId": "01",
+      "file": "cases/cmd.py",
+      "line": 44,
+      "why": "shlex.quote on the only user value, shell used with constant program",
+      "cwe": [
+        "CWE-78"
+      ],
+      "category": "command-injection",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-cmd-03",
+      "moduleId": "01",
+      "file": "cases/cmd.py",
+      "line": 52,
+      "why": "fixed command, no request data",
+      "cwe": [
+        "CWE-78"
+      ],
+      "category": "command-injection",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-eval-01",
+      "moduleId": "01",
+      "file": "cases/eval.py",
+      "line": 37,
+      "why": "ast.literal_eval only accepts literals",
+      "cwe": [
+        "CWE-95"
+      ],
+      "category": "code-injection-eval",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-eval-02",
+      "moduleId": "01",
+      "file": "cases/eval.py",
+      "line": 45,
+      "why": "operation chosen from a fixed dict of callables",
+      "cwe": [
+        "CWE-95"
+      ],
+      "category": "code-injection-eval",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-eval-03",
+      "moduleId": "01",
+      "file": "cases/eval.py",
+      "line": 51,
+      "why": "exec of a hard-coded constant string",
+      "cwe": [
+        "CWE-95"
+      ],
+      "category": "code-injection-eval",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-hash-01",
+      "moduleId": "01",
+      "file": "cases/hash.py",
+      "line": 36,
+      "why": "werkzeug generate_password_hash (salted, slow KDF)",
+      "cwe": [
+        "CWE-328",
+        "CWE-916"
+      ],
+      "category": "weak-password-hash",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-hash-02",
+      "moduleId": "01",
+      "file": "cases/hash.py",
+      "line": 42,
+      "why": "sha256 used for a content checksum, not a password",
+      "cwe": [
+        "CWE-328",
+        "CWE-916"
+      ],
+      "category": "weak-password-hash",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-key-01",
+      "moduleId": "01",
+      "file": "cases/key.py",
+      "line": 36,
+      "why": "key from environment, random nonce per message",
+      "cwe": [
+        "CWE-321"
+      ],
+      "category": "hardcoded-crypto-key",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-key-02",
+      "moduleId": "01",
+      "file": "cases/key.py",
+      "line": 43,
+      "why": "Fernet with key from environment",
+      "cwe": [
+        "CWE-321"
+      ],
+      "category": "hardcoded-crypto-key",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-jwt-01",
+      "moduleId": "01",
+      "file": "cases/jwt.py",
+      "line": 37,
+      "why": "signature verified with an algorithm allow-list and env secret",
+      "cwe": [
+        "CWE-347"
+      ],
+      "category": "jwt-unverified-or-none",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-jwt-02",
+      "moduleId": "01",
+      "file": "cases/jwt.py",
+      "line": 44,
+      "why": "encode with HS256 and an expiry claim",
+      "cwe": [
+        "CWE-347"
+      ],
+      "category": "jwt-unverified-or-none",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-mass-01",
+      "moduleId": "01",
+      "file": "cases/mass.py",
+      "line": 37,
+      "why": "explicit field list",
+      "cwe": [
+        "CWE-915"
+      ],
+      "category": "mass-assignment",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-mass-02",
+      "moduleId": "01",
+      "file": "cases/mass.py",
+      "line": 48,
+      "why": "setattr only for allow-listed keys",
+      "cwe": [
+        "CWE-915"
+      ],
+      "category": "mass-assignment",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-xss-01",
+      "moduleId": "01",
+      "file": "cases/xss.py",
+      "line": 37,
+      "why": "constant template, value passed as a context variable (autoescaped)",
+      "cwe": [
+        "CWE-79"
+      ],
+      "category": "xss-sink",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-xss-02",
+      "moduleId": "01",
+      "file": "cases/xss.py",
+      "line": 44,
+      "why": "markupsafe.escape applied before Markup",
+      "cwe": [
+        "CWE-79"
+      ],
+      "category": "xss-sink",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-FL-xss-03",
+      "moduleId": "01",
+      "file": "cases/xss.py",
+      "line": 51,
+      "why": "plain-text response",
+      "cwe": [
+        "CWE-79"
+      ],
+      "category": "xss-sink",
+      "split": "dev",
+      "variant": "direct"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-shell-true-nonconstant
+    languages: [python]
+    severity: ERROR
+    message: >-
+      A shell command is built from a non-constant value and run through a shell (shell=True, os.system or
+      os.popen). If any part is user-controlled, this is command injection. Pass a list of arguments without
+      shell=True instead, for example subprocess.run(["ls", path]).
+    metadata:
+      cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"]
+      owasp: ["A03:2021 - Injection"]
+      # MEDIUM: this rule does not prove the value is user-controlled, only that it is not one plain literal.
+      # A constant is recognised by regex on the source text: one quoted string with no quote, + or %
+      # inside. Triple-quoted constants are therefore reported (known false positive, rare).
+      confidence: MEDIUM
+      category: security
+      technology: [python]
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern: subprocess.$F($CMD, ..., shell=True, ...)
+              - metavariable-regex:
+                  metavariable: $F
+                  regex: ^(run|call|check_call|check_output|Popen)$
+          - pattern: os.system($CMD)
+          - pattern: os.popen($CMD, ...)
+      - metavariable-regex:
+          metavariable: $CMD
+          # Reports everything EXCEPT a single plain string literal.
+          regex: ^(?!\s*[rRbBuU]?(["'])[^"'+%]*\1\s*$)

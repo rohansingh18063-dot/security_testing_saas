@@ -1,0 +1,15 @@
+{
+  "fixture": "infra-dockerfile-safe-1",
+  "kind": "safe",
+  "language": "dockerfile",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "DO04-L1",
+      "moduleId": "13",
+      "file": "Dockerfile",
+      "line": 3,
+      "why": "ENV with a non-secret value"
+    }
+  ]
+}

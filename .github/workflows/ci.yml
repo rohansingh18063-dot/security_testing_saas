@@ -1,0 +1,364 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      build_scanner_images:
+        description: "Build scanner images (build only, nothing is run)"
+        type: boolean
+        default: false
+      run_semgrep_rules:
+        description: "Run the semgrep-rules job even when nothing under rules/ changed"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Lint + typecheck + unit tests (pnpm workspace, Node 20 LTS).
+  # --if-present lets packages that do not define a script yet be skipped.
+  # Sprints 6-12 added no new workspace package; their tests live in the existing
+  # packages (shared, api, web, audit-worker, scanners, accuracy-harness) and are
+  # picked up by "pnpm -r ... test". No per-package step is needed.
+  # Phase 3-7 added workspace packages (@audit/sandbox-runner, @audit/live-runner, @audit/ai-metrics):
+  # "pnpm -r" covers them here too; the phase37-packages job below also runs them by name so a failure
+  # is reported on its own. No FEATURE_* variable is set anywhere in this file: every risky feature
+  # (AI, Mode B, remediation write, live scan, billing) stays OFF in CI, and the "check" job asserts it.
+  # ---------------------------------------------------------------------------
+  check:
+    name: lint, typecheck, unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # version comes from "packageManager" in root package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: FEATURE_* flags must be unset in CI (all risky features default OFF)
+        shell: bash
+        run: |
+          if env | grep -E '^(FEATURE_[A-Z_]+|SANDBOX_WORKER_ENABLED|MONITORING_ENABLED)=' ; then
+            echo "A feature flag is set in the CI environment; risky features must stay off"; exit 1
+          fi
+      - run: pnpm install --frozen-lockfile # pnpm-lock.yaml exists since the first install (2026-12-01); commit it
+      # @audit/shared and @audit/detector resolve only through dist/, so build them before anything imports them.
+      - run: pnpm --filter @audit/shared --filter @audit/detector build
+      - run: pnpm -r --if-present run typecheck
+      - run: pnpm -r --if-present run lint
+      # Same order that worked locally. The api runs jest (use one worker: ts-jest is slow in parallel).
+      - run: pnpm -r --if-present run test
+      - name: No inline style attributes in the web app (CSP has no unsafe-inline)
+        run: node scripts/check-no-inline-styles.mjs
+      # Build proofs that passed locally: Nest build (dist/main.js) and next build.
+      - run: pnpm --filter @audit/api build
+      - run: pnpm --filter @audit/web build
+
+  # ---------------------------------------------------------------------------
+  # Every fixtures/*/ground-truth.json must match fixtures/ground-truth.schema.json.
+  # Needs 'ajv' in the root devDependencies (see scripts/validate-fixtures.mjs).
+  # ---------------------------------------------------------------------------
+  validate-fixtures:
+    name: validate-fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/validate-fixtures.mjs
+
+  # ---------------------------------------------------------------------------
+  # Production code must never import mock data, fixtures or demo seeds.
+  # No dependencies, so no install step.
+  # ---------------------------------------------------------------------------
+  no-mock-data:
+    name: no-mock-data
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/check-no-mock-data.mjs
+
+  # ---------------------------------------------------------------------------
+  # Cross-tenant access test matrix (RLS) against a real Postgres 16.
+  # Keep the job name stable: it is a required status check.
+  # ---------------------------------------------------------------------------
+  tenant-isolation:
+    name: tenant-isolation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Obviously fake, CI-only credentials. They must match infra/postgres/init/00-roles.sql.
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: ci_postgres_password
+      PGDATABASE: audit
+      DATABASE_MIGRATION_URL: postgresql://audit_migrator:migrator_dev_password@localhost:5432/audit
+      DATABASE_URL: postgresql://audit_app:app_dev_password@localhost:5432/audit
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_postgres_password
+          POSTGRES_DB: audit
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d audit"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Wait for Postgres
+        run: |
+          for i in $(seq 1 30); do
+            pg_isready -h localhost -U postgres -d audit && exit 0
+            sleep 2
+          done
+          echo "Postgres did not become ready"; exit 1
+      - name: Create roles
+        run: psql -v ON_ERROR_STOP=1 -f infra/postgres/init/00-roles.sql
+      # db/migrate.ts applies every apps/api/db/migrations/NNNN_*.sql in numeric order, so this runs ALL
+      # migrations on disk (0001-0034 today: Phase 3-7 added 0021-0034, 0023 is a reserved no-op that keeps the
+      # numbers contiguous; anything numbered later is picked up too). Nothing here hardcodes a
+      # count: the expected list is read from the directory. The tests below need all of them.
+      - name: Apply all migrations (as audit_migrator)
+        run: pnpm --dir apps/api exec tsx db/migrate.ts
+      - name: Verify every migration file was applied, in order
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls apps/api/db/migrations/*.sql | xargs -n1 basename | sort > expected.txt
+          psql -v ON_ERROR_STOP=1 -At -c "select filename from schema_migrations order by filename" > applied.txt
+          echo "expected:"; cat expected.txt; echo "applied:"; cat applied.txt
+          # No hard-coded count: the applied list must equal the files on disk (this also catches a
+          # file that was skipped, and one recorded without a file).
+          diff expected.txt applied.txt
+          test -s expected.txt
+          # Numbers must start at 0001 and be contiguous (no gaps, no duplicates).
+          i=0
+          while read -r f; do
+            i=$((i+1))
+            want=$(printf "%04d" "$i")
+            [ "${f:0:4}" = "$want" ] || { echo "expected migration number $want, found $f"; exit 1; }
+          done < expected.txt
+          # Phase 3-7 migrations 0021-0034 must all be on disk (a lost file would otherwise pass as "fewer files").
+          [ "$i" -ge 34 ] || { echo "expected at least 34 migrations (0001-0034), found $i"; exit 1; }
+      - name: Apply migrations a second time (must change nothing)
+        run: pnpm --dir apps/api exec tsx db/migrate.ts
+      - name: Install isolation test dependencies
+        run: pnpm --dir tests/tenant-isolation install --ignore-workspace --frozen-lockfile # lockfile exists
+      # vitest.config.ts includes '*.test.ts' in this folder, so new files (findings-catalog, findings-lifecycle,
+      # coverage-scores, reports-retention, and the Phase 2 github-matrix, github-catalog, github-cross-tenant
+      # and any 0017-0019 tests, and the Phase 3-7 files such as remediation-db) run without being listed here.
+      # Files run one at a time.
+      - name: Run tenant isolation tests (as audit_app)
+        run: pnpm --dir tests/tenant-isolation test
+
+  # ---------------------------------------------------------------------------
+  # Hostile-archive corpus against the ingest validator (archives are built at
+  # test time, no Docker needed). The validator is imported from source and
+  # bundles @audit/shared, so the workspace is installed and shared is built first.
+  # ---------------------------------------------------------------------------
+  ingestion-corpus:
+    name: ingestion-corpus
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @audit/shared build
+      - name: Install corpus test dependencies
+        run: pnpm install --dir tests/ingestion-corpus --ignore-workspace --frozen-lockfile # lockfile exists
+      - name: Run ingestion corpus
+        run: pnpm --dir tests/ingestion-corpus test
+
+  # ---------------------------------------------------------------------------
+  # Semgrep rule tests (`semgrep --test`) for our own rules under rules/semgrep.
+  # Runs on manual dispatch (input run_semgrep_rules) or when a push/PR touches rules/,
+  # the semgrep image, or the two test scripts. The script runs two suites: all rules, then the Phase 2
+  # api-routes rules (rules/semgrep/api-routes against rules/semgrep/tests/api-routes), then (Phase 3-7) one
+  # validate + test suite per new rule folder: auth, errors, reliability, ai-security, test-audit, breadth/java,
+  # breadth/go (rule ids t2-* and breadth rules are filtered out of module 01 by the adapter; see C16 in
+  # phase37/INTEGRATION-PLAN.md). Otherwise every step is skipped and the job
+  # still reports success. Needs docker only (no pnpm). Not a required check until the first
+  # run confirms the exact `semgrep --test` CLI form for the pinned version (see
+  # scripts/test-semgrep-rules.sh header and docs/rules-authoring.md).
+  # ---------------------------------------------------------------------------
+  semgrep-rules:
+    name: semgrep-rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decide whether rules changed
+        id: gate
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          FORCE: ${{ inputs.run_semgrep_rules }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -uo pipefail
+          run=false
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$FORCE" = "true" ]; then
+            run=true
+          elif [ -n "${BASE_SHA:-}" ] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            if git diff --name-only "$BASE_SHA" HEAD | grep -E '^(rules/|workers/scanners/semgrep/|scripts/test-semgrep-rules\.)' > /dev/null; then
+              run=true
+            fi
+          elif [ "$EVENT" != "workflow_dispatch" ]; then
+            run=true # cannot compute a diff (new branch, shallow history): run to be safe
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "semgrep rule tests: run=$run"
+      - name: Build the semgrep scanner image (build only here)
+        if: steps.gate.outputs.run == 'true'
+        run: docker build -t audit-scanner-semgrep:local workers/scanners/semgrep
+      - name: Run semgrep --validate and --test for rules/semgrep, api-routes and the Phase 3-7 rule folders (sandboxed, no network)
+        if: steps.gate.outputs.run == 'true'
+        run: bash scripts/test-semgrep-rules.sh
+
+  # ---------------------------------------------------------------------------
+  # Phase 3-7 packages, run by name so a failure points at the package:
+  #   @audit/sandbox-runner (Mode B runner; typecheck + unit tests only, the escape suite is NOT run here),
+  #   @audit/live-runner (parsers, crawl policy, load profile; no live tool is run),
+  #   @audit/ai-metrics (tools/ai-metrics, beside accuracy-harness),
+  #   the fix-template loader test (every rules/fix-templates/*.json must load; the loader rejects unknown fields).
+  # Nothing here starts a container, calls an LLM, GitHub, Stripe or any live target.
+  # ---------------------------------------------------------------------------
+  phase37-packages:
+    name: phase37-packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @audit/shared --filter @audit/detector build
+      - name: "@audit/sandbox-runner typecheck and test"
+        run: pnpm --filter @audit/sandbox-runner run typecheck && pnpm --filter @audit/sandbox-runner run test
+      - name: "@audit/live-runner typecheck and test"
+        run: pnpm --filter @audit/live-runner run typecheck && pnpm --filter @audit/live-runner run test
+      - name: "@audit/ai-metrics typecheck and test"
+        run: pnpm --filter @audit/ai-metrics run typecheck && pnpm --filter @audit/ai-metrics run test
+      - name: Every rules/fix-templates/*.json loads (fix-templates.spec.ts)
+        run: pnpm --filter @audit/api exec jest --runInBand fix-templates
+
+  # ---------------------------------------------------------------------------
+  # AI context builder, redaction, injection screen and the hostile corpus (workers/audit-worker/src/ai/**,
+  # fixtures/injection-corpus/**). Keep this job name stable and make it a REQUIRED status check: any change
+  # under those paths, or to a prompt version, must pass it (integration note 3b). It always runs (it is cheap)
+  # so the check can be required without a path filter. No network, no LLM call.
+  # ---------------------------------------------------------------------------
+  ai-injection-corpus:
+    name: ai-injection-corpus
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @audit/shared --filter @audit/detector build
+      - name: audit-worker AI tests, injection corpus, verify-fix job and breadth runner
+        run: pnpm --filter @audit/audit-worker exec vitest run src/ai src/jobs/verify-fix.test.ts src/runners/breadth
+
+  # ---------------------------------------------------------------------------
+  # Builds (never runs) each scanner image. Manual dispatch only.
+  # ---------------------------------------------------------------------------
+  scanner-image-build:
+    name: scanner-image-build
+    if: github.event_name == 'workflow_dispatch' && inputs.build_scanner_images
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build every workers/scanners/*/Dockerfile (no push, no run)
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(workers/scanners/*/Dockerfile)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No scanner Dockerfiles found."; exit 0
+          fi
+          for f in "${files[@]}"; do
+            dir=$(dirname "$f")
+            name=$(basename "$dir")
+            echo "::group::build $name"
+            docker buildx build --load --tag "audit-scanner-$name:ci" --file "$f" "$dir"
+            echo "::endgroup::"
+          done
+      # Ingest sandbox images (build only). The sandbox needs the repo root as build context.
+      - name: ingest-image-build (audit-ingest-sandbox, audit-clamav; no push, no run)
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker buildx build --load --tag audit-ingest-sandbox:ci --file workers/ingest-sandbox/Dockerfile .
+          docker buildx build --load --tag audit-clamav:ci --file workers/clamav/Dockerfile workers/clamav
+      # Phase 2 images (build only, nothing is run): GitHub clone container, gitleaks git-history variant.
+      # The quality scanner (workers/scanners/quality) is already built by the loop above.
+      - name: phase2-image-build (audit-github-clone, audit-scanner-gitleaks-git; no push, no run)
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh -n workers/github-clone/clone.sh
+          sh -n workers/scanners/gitleaks/scan-git.sh
+          docker buildx build --load --tag audit-github-clone:ci --file workers/github-clone/Dockerfile workers/github-clone
+          docker buildx build --load --tag audit-scanner-gitleaks-git:ci --file workers/scanners/gitleaks/Dockerfile.git workers/scanners/gitleaks
+      # Phase 3-7 images (build only, nothing is run, no push). Manual dispatch only, like the rest of this job.
+      # The sandbox escape suite and any live tool are NOT run in CI (they need a gVisor host and a vetted
+      # egress network; see docs/sandbox-gate-G4.md and docs/live-gate-G5.md).
+      - name: phase37-image-build (audit-sandbox-run, audit-live-lighthouse/zap/axe/k6; no push, no run)
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Mode B sandbox image: build context is the repo root. The 'probe' (pen-test) target is not built here.
+          docker buildx build --load --tag audit-sandbox-run:ci --file infra/sandbox/image/Dockerfile --target run .
+          docker buildx build --load --tag audit-live-lighthouse:ci --file workers/live-runner/lighthouse/Dockerfile workers/live-runner/lighthouse
+          docker buildx build --load --tag audit-live-zap:ci --file workers/live-runner/zap/Dockerfile workers/live-runner/zap
+          docker buildx build --load --tag audit-live-axe:ci --file workers/live-runner/playwright-axe/Dockerfile workers/live-runner/playwright-axe
+          docker buildx build --load --tag audit-live-k6:ci --file workers/live-runner/k6/Dockerfile workers/live-runner/k6

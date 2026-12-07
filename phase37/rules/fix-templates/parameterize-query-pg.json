@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "parameterize-query-pg",
+  "title": "Turn a string-built SQL query into a parameterized one (node-postgres shape)",
+  "moduleIds": ["01"],
+  "ruleIds": ["sql-injection*", "*sqli*", "*sql-injection*"],
+  "limits": "Matches ONE exact shape on the reported line: x.query(`...${value}...`) with a single interpolation of a plain variable or property path, where the SQL text has no other quotes. Anything more complex (several values, dynamic table names, ORMs, other drivers) is not changed. Identifiers such as table or column names cannot be parameterized and are never touched. TODO(verify) rule ids against rules/semgrep.",
+  "params": {},
+  "target": { "file": "filePath", "line": "line" },
+  "operations": [
+    {
+      "op": "regex_replace_line",
+      "variants": [
+        {
+          "pattern": "([A-Za-z_$][\\w$.]*)\\.query\\(\\s*`([^`$'\\\\]*)'\\$\\{([A-Za-z_$][\\w$.]*)\\}'([^`$'\\\\]*)`\\s*\\)",
+          "replacement": "{{g1}}.query('{{g2}}$1{{g4}}', [{{g3}}])"
+        },
+        {
+          "pattern": "([A-Za-z_$][\\w$.]*)\\.query\\(\\s*`([^`$'\\\\]*)\\$\\{([A-Za-z_$][\\w$.]*)\\}([^`$'\\\\]*)`\\s*\\)",
+          "replacement": "{{g1}}.query('{{g2}}$1{{g4}}', [{{g3}}])"
+        }
+      ],
+      "failIfNoMatch": "The reported line does not match the one query shape this template can fix."
+    }
+  ],
+  "rationale": "The value is no longer pasted into the SQL text; the driver sends it separately as parameter $1, which removes the injection path for that value. Numeric columns may need an explicit cast (for example $1::int) if the value arrives as text."
+}

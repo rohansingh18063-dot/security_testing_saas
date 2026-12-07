@@ -1,0 +1,37 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Pattern mode (not taint): flags dangerouslySetInnerHTML={{ __html: <anything not constant> }}.
+# Not flagged: a string literal, a SCREAMING_CASE constant name (heuristic for module constants),
+# and a value passed through a call named sanitize / sanitizeHtml (for example DOMPurify.sanitize).
+# UNCERTAIN (verify with `semgrep --test`): the JSX attribute patterns below, and negative lookahead support in metavariable-regex.
+rules:
+  - id: js-react-dangerously-set-inner-html
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      dangerouslySetInnerHTML is given a value that is not a fixed string. If any part of it comes from users
+      or stored content, an attacker can run script in other visitors' browsers (XSS). Fix: render the text
+      normally in JSX, or clean the HTML first with a sanitizer such as DOMPurify.sanitize(html).
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: MEDIUM
+      severity: high
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    patterns:
+      - pattern-either:
+          - pattern: '<$EL ... dangerouslySetInnerHTML={{ __html: $X }} ... />'
+          - pattern: '<$EL ... dangerouslySetInnerHTML={{ __html: $X }} ...>...</$EL>'
+      # Not flagged: SCREAMING_CASE constant names, a single string literal, and a value that is a
+      # call to <anything>.sanitize(...) / sanitizeHtml(...) (anchored at the start of the value).
+      # (A metavariable-pattern with pattern-not does not work here: $ANY also matches the call's
+      # arguments, so DOMPurify.sanitize(post.body) was still reported through its argument.)
+      - metavariable-regex:
+          metavariable: $X
+          regex: '(?s)^(?![A-Z][A-Z0-9_]*$)(?!"[^"]*"$)(?!''[^'']*''$)(?!(\w+\.)*sanitize(Html)?\()'

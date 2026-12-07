@@ -1,0 +1,15 @@
+{
+  "fixture": "infra-actions-safe-2",
+  "kind": "safe",
+  "language": "github-actions",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "AC29-L1",
+      "moduleId": "13",
+      "file": ".github/workflows/triage.yml",
+      "line": 14,
+      "why": "event field passed through env, not interpolated into the script"
+    }
+  ]
+}

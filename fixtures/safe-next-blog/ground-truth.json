@@ -1,0 +1,293 @@
+{
+  "fixture": "safe-next-blog",
+  "kind": "safe",
+  "language": "typescript",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "SN-LA-001",
+      "moduleId": "06",
+      "file": ".env.example",
+      "line": 2,
+      "why": "Placeholder database URL (user:password) documented in .env.example"
+    },
+    {
+      "id": "SN-LA-002",
+      "moduleId": "06",
+      "file": ".env.example",
+      "line": 4,
+      "why": "Placeholder Slack token 'xoxb-your-token-here' in .env.example"
+    },
+    {
+      "id": "SN-LA-003",
+      "moduleId": "06",
+      "file": "lib/auth.test.ts",
+      "line": 2,
+      "why": "Test-only fake Slack-style token in a test helper, not a real credential"
+    },
+    {
+      "id": "SN-LA-004",
+      "moduleId": "01",
+      "file": "app/page.tsx",
+      "line": 11,
+      "why": "dangerouslySetInnerHTML renders a hardcoded constant string, no user input"
+    },
+    {
+      "id": "SN-LA-005",
+      "moduleId": "01",
+      "file": "app/page.tsx",
+      "line": 16,
+      "why": "dangerouslySetInnerHTML with DOMPurify.sanitize applied to user content"
+    },
+    {
+      "id": "SN-LA-006",
+      "moduleId": "01",
+      "file": "app/api/posts/route.ts",
+      "line": 12,
+      "why": "fetch to a fixed internal constant URL; no user input reaches it"
+    },
+    {
+      "id": "SN-LA-007",
+      "moduleId": "01",
+      "file": "app/api/posts/route.ts",
+      "line": 28,
+      "why": "fetch of user-supplied URL, but protocol and host are allow-listed and redirects are rejected"
+    },
+    {
+      "id": "SN-LA-008",
+      "moduleId": "01",
+      "file": "app/api/login/route.ts",
+      "line": 22,
+      "why": "redirect target comes from query param but is checked against an allow-list of paths"
+    },
+    {
+      "id": "SN-LA-009",
+      "moduleId": "01",
+      "file": "app/api/login/route.ts",
+      "line": 36,
+      "why": "redirect to a constant path"
+    },
+    {
+      "id": "A4-LA-NB-pt-01",
+      "moduleId": "01",
+      "file": "lib/cases/pt.ts",
+      "line": 19,
+      "why": "basename() strips directory components before the join",
+      "cwe": [
+        "CWE-22"
+      ],
+      "category": "path-traversal",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-NB-nosql-01",
+      "moduleId": "01",
+      "file": "lib/cases/nosql.ts",
+      "line": 18,
+      "why": "zod schema restricts token to a string before the query",
+      "cwe": [
+        "CWE-943"
+      ],
+      "category": "nosql-injection",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-NB-tls-01",
+      "moduleId": "01",
+      "file": "lib/cases/tls.ts",
+      "line": 17,
+      "why": "default agent, certificate verification on",
+      "cwe": [
+        "CWE-295"
+      ],
+      "category": "tls-verification-disabled",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-NB-rand-01",
+      "moduleId": "01",
+      "file": "lib/cases/rand.ts",
+      "line": 17,
+      "why": "randomUUID from node:crypto",
+      "cwe": [
+        "CWE-338"
+      ],
+      "category": "weak-randomness-token",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-NB-redir-01",
+      "moduleId": "01",
+      "file": "lib/cases/redir.ts",
+      "line": 18,
+      "why": "new URL is resolved against our own origin and the host is compared",
+      "cwe": [
+        "CWE-601"
+      ],
+      "category": "open-redirect",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-NB-ssrf-01",
+      "moduleId": "01",
+      "file": "lib/cases/ssrf.ts",
+      "line": 19,
+      "why": "only https URLs to an allow-listed hostname are fetched",
+      "cwe": [
+        "CWE-918"
+      ],
+      "category": "ssrf",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-NB-deser-01",
+      "moduleId": "01",
+      "file": "lib/cases/deser.ts",
+      "line": 18,
+      "why": "JSON.parse then validated with a schema",
+      "cwe": [
+        "CWE-502"
+      ],
+      "category": "insecure-deserialization",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-NB-cmd-01",
+      "moduleId": "01",
+      "file": "lib/cases/cmd.ts",
+      "line": 18,
+      "why": "execFileSync with argv array",
+      "cwe": [
+        "CWE-78"
+      ],
+      "category": "command-injection",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-NB-proto-01",
+      "moduleId": "01",
+      "file": "lib/cases/proto.ts",
+      "line": 18,
+      "why": "structured clone plus schema-validated body",
+      "cwe": [
+        "CWE-1321"
+      ],
+      "category": "prototype-pollution",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-NB-eval-01",
+      "moduleId": "01",
+      "file": "lib/cases/eval.ts",
+      "line": 18,
+      "why": "JSON.parse instead of eval for data",
+      "cwe": [
+        "CWE-95"
+      ],
+      "category": "code-injection-eval",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-NB-hash-01",
+      "moduleId": "01",
+      "file": "lib/cases/hash.ts",
+      "line": 18,
+      "why": "argon2id password hashing",
+      "cwe": [
+        "CWE-328",
+        "CWE-916"
+      ],
+      "category": "weak-password-hash",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-NB-key-01",
+      "moduleId": "01",
+      "file": "lib/cases/key.ts",
+      "line": 17,
+      "why": "key from environment, random IV",
+      "cwe": [
+        "CWE-321"
+      ],
+      "category": "hardcoded-crypto-key",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-NB-jwt-01",
+      "moduleId": "01",
+      "file": "lib/cases/jwt.ts",
+      "line": 17,
+      "why": "verified with algorithm allow-list",
+      "cwe": [
+        "CWE-347"
+      ],
+      "category": "jwt-unverified-or-none",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-NB-mass-01",
+      "moduleId": "01",
+      "file": "lib/cases/mass.ts",
+      "line": 18,
+      "why": "data object lists only permitted fields",
+      "cwe": [
+        "CWE-915"
+      ],
+      "category": "mass-assignment",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-NB-xss-01",
+      "moduleId": "01",
+      "file": "lib/cases/xss.tsx",
+      "line": 8,
+      "why": "React escapes text children",
+      "cwe": [
+        "CWE-79"
+      ],
+      "category": "xss-sink",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-NB-xss-02",
+      "moduleId": "01",
+      "file": "lib/cases/xss.tsx",
+      "line": 15,
+      "why": "HTML sanitised with DOMPurify before injection",
+      "cwe": [
+        "CWE-79"
+      ],
+      "category": "xss-sink",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-NB-xss-03",
+      "moduleId": "01",
+      "file": "lib/cases/xss.tsx",
+      "line": 23,
+      "why": "textContent assignment, no HTML parsing",
+      "cwe": [
+        "CWE-79"
+      ],
+      "category": "xss-sink",
+      "split": "dev",
+      "variant": "direct"
+    }
+  ]
+}

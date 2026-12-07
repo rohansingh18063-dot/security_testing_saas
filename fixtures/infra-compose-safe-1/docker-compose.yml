@@ -1,0 +1,14 @@
+services:
+  agent:
+    image: example/agent:1.4.2
+    privileged: false
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - internal
+networks:
+  internal: {}

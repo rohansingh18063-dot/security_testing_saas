@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "express-security-headers",
+  "title": "Add basic security headers to an Express app",
+  "moduleIds": ["01", "07"],
+  "ruleIds": ["missing-security-headers*", "express-missing-helmet*", "headers.*"],
+  "limits": "Sets a small fixed header set (nosniff, frame deny, referrer policy) with plain Node code, so no new package is needed. It does not set Content-Security-Policy or HSTS: those can break a working site and need a person to choose the values. Only Express apps created with `const app = express();` are matched. TODO(verify) rule ids against rules/semgrep.",
+  "params": {},
+  "target": { "file": "filePath" },
+  "operations": [
+    {
+      "op": "insert_after_regex",
+      "pattern": "^(\\s*)(?:const|let|var)\\s+app\\s*=\\s*express\\(\\)\\s*;?\\s*$",
+      "insert": [
+        "",
+        "{{g1}}// Basic response headers (added by an audit fix; review before merging).",
+        "{{g1}}app.disable('x-powered-by');",
+        "{{g1}}app.use((_req, res, next) => {",
+        "{{g1}}  res.setHeader('X-Content-Type-Options', 'nosniff');",
+        "{{g1}}  res.setHeader('X-Frame-Options', 'DENY');",
+        "{{g1}}  res.setHeader('Referrer-Policy', 'no-referrer');",
+        "{{g1}}  next();",
+        "{{g1}}});"
+      ],
+      "onlyOnce": true,
+      "failIfAbsent": "The file does not contain `const app = express();`, so this template cannot place the headers."
+    }
+  ],
+  "rationale": "Adds three response headers every page benefits from and removes the framework banner. Written with plain Node so no dependency is added. Content-Security-Policy is intentionally not included."
+}

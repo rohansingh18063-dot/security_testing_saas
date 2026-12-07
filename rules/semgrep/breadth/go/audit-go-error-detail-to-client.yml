@@ -1,0 +1,31 @@
+# Original rule written by us. Module 11 (Error handling & logging). NOT RUN yet (see ../README.md).
+# err.Error() written straight into the HTTP response (net/http http.Error / ResponseWriter.Write, gin/echo JSON).
+# Only variables named like errors are treated as errors (regex on $E), to avoid matching unrelated .Error() methods.
+# TODO(pin on first install): the gin/echo patterns depend on the usual receiver shape (c.JSON(code, gin.H{...})).
+rules:
+  - id: audit-go-error-detail-to-client
+    languages: [go]
+    severity: WARNING
+    message: >-
+      The text of an internal error is sent back to the caller. Error text often contains SQL, file paths, host
+      names or other users' data, which helps an attacker and leaks private information. Fix: log the error on
+      the server and return a generic message with a request id.
+    metadata:
+      category: security
+      source: first-party
+      module: "11"
+      cwe: ["CWE-209: Generation of Error Message Containing Sensitive Information"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: MEDIUM
+      technology: [go, net-http, gin, echo]
+    paths:
+      exclude: ["*_test.go", "**/testdata/**"]
+    patterns:
+      - pattern-either:
+          - pattern: http.Error($W, $E.Error(), ...)
+          - pattern: $W.Write([]byte($E.Error()))
+          - pattern: '$C.JSON($CODE, gin.H{..., "...": $E.Error(), ...})'
+          - pattern: '$C.JSON($CODE, map[string]string{..., "...": $E.Error(), ...})'
+      - metavariable-regex:
+          metavariable: $E
+          regex: '^(?i:err|e|error|[a-z0-9]*err)$'

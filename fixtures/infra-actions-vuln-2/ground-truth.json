@@ -1,0 +1,28 @@
+{
+  "fixture": "infra-actions-vuln-2",
+  "kind": "vulnerable",
+  "language": "github-actions",
+  "issues": [
+    {
+      "id": "AC26-001",
+      "moduleId": "13",
+      "category": "gha-unpinned-third-party-action",
+      "file": ".github/workflows/triage.yml",
+      "line": 11,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "third-party action on a moving branch ref"
+    },
+    {
+      "id": "AC26-002",
+      "moduleId": "13",
+      "category": "gha-script-injection",
+      "file": ".github/workflows/triage.yml",
+      "line": 13,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "github.event.issue.title interpolated into run"
+    }
+  ],
+  "lookAlikes": []
+}

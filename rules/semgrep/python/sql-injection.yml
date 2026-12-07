@@ -1,0 +1,42 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-sql-injection-formatted
+    languages: [python]
+    severity: ERROR
+    message: >-
+      An SQL string is built with an f-string, str.format, % formatting or + concatenation and then passed
+      to execute(). If any part comes from a user, this is SQL injection. Pass values as bound parameters
+      instead, for example execute("... WHERE owner = ?", (owner,)).
+    metadata:
+      cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: HIGH
+      category: security
+      technology: [python, sql]
+    # Taint mode so the common two-step form (query = f"..."; conn.execute(query)) is caught.
+    # The finding is reported on the execute() line, not on the line that builds the string.
+    # Only the FIRST argument of execute() is a sink, so f"%{term}%" passed as a bound parameter is fine.
+    mode: taint
+    pattern-sources:
+      # SCREAMING_CASE names are treated as module-level constants, not user input.
+      - patterns:
+          - pattern: f"...{$X}..."
+          - metavariable-regex:
+              metavariable: $X
+              regex: '^(?![A-Z][A-Z0-9_]*$)'
+      - pattern: '"...".format(...)'
+      - pattern: '"..." % $X'
+      - patterns:
+          - pattern: '"..." + $X'
+          # Also not a plain string literal: semgrep constant-folds "a" + CONST, so the outer + of a
+          # chain of constants would otherwise look like "literal" + "literal".
+          - metavariable-regex:
+              metavariable: $X
+              regex: '^(?![A-Z][A-Z0-9_]*$)(?!"[^"]*"$)(?!''[^'']*''$)'
+    pattern-sinks:
+      - patterns:
+          - pattern: $C.$EX($Q, ...)
+          - metavariable-regex:
+              metavariable: $EX
+              regex: ^(execute|executemany|executescript)$
+          - focus-metavariable: $Q

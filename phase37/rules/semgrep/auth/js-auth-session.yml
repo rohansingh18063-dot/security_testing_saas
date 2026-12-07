@@ -1,0 +1,105 @@
+# Module 02 (AuthN/Z), weak session / password / CORS-credential configuration in JS/TS. Written by us from scratch.
+# STATUS: written, NOT yet run. TODO(verify on first run).
+# Not duplicated here: insecure cookie flags (module 01 js-insecure-cookie-flags), hardcoded JWT secret (module 01).
+rules:
+  - id: t2-auth-session-secret-literal
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      The session secret is a string written in the code. Anyone who can read the code can forge session cookies.
+      Fix: read it from an environment variable or secret manager and rotate the committed value.
+    metadata:
+      title: Session signing secret is written in the code
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-798: Use of Hard-coded Credentials"]
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
+      confidence: HIGH
+      hypothesis: false
+    options:
+      constant_propagation: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    pattern-either:
+      - pattern: session({ ..., secret: "...", ... })
+      - pattern: session({ ..., secret: ["...", ...], ... })
+      - pattern: cookieSession({ ..., keys: ["...", ...], ... })
+      - pattern: cookieSession({ ..., secret: "...", ... })
+
+  - id: t2-auth-session-samesite-none
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      The session cookie is sent on cross-site requests (SameSite=None). That removes the browser's built-in
+      protection against cross-site request forgery. Use "lax" or "strict" unless a cross-site login is really needed
+      and CSRF tokens are checked.
+    metadata:
+      title: Session cookie allows cross-site sending (SameSite=None)
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-1275: Sensitive Cookie with Improper SameSite Attribute"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: session({ ..., cookie: { ..., sameSite: "none", ... }, ... })
+          - pattern: session({ ..., cookie: { ..., sameSite: false, ... }, ... })
+          - pattern: cookieSession({ ..., sameSite: "none", ... })
+
+  - id: t2-auth-bcrypt-low-cost
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      bcrypt is used with a cost factor below 10, which makes stolen password hashes fast to crack. Use 12 or
+      higher (check the time per hash on your servers).
+    metadata:
+      title: Password hashing cost is too low
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-916: Use of Password Hash With Insufficient Computational Effort"]
+      owasp: ["A02:2021 - Cryptographic Failures"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $B.hash($PW, $ROUNDS, ...)
+          - pattern: $B.hashSync($PW, $ROUNDS)
+          - pattern: $B.genSalt($ROUNDS, ...)
+          - pattern: $B.genSaltSync($ROUNDS)
+      - metavariable-regex:
+          metavariable: $B
+          regex: '^(bcrypt|bcryptjs)$'
+      - metavariable-comparison:
+          metavariable: $ROUNDS
+          comparison: $ROUNDS < 10
+
+  - id: t2-auth-cors-credentials-any-origin
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      CORS is set to allow credentials (cookies) for ANY origin. Any website a user visits could then read their
+      logged-in data from this API. Fix: list the exact allowed origins.
+    metadata:
+      title: CORS lets any website use the visitor's login (credentials with any origin)
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-942: Permissive Cross-domain Policy with Untrusted Domains"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    pattern-either:
+      - pattern: cors({ ..., origin: true, ..., credentials: true, ... })
+      - pattern: cors({ ..., credentials: true, ..., origin: true, ... })
+      - pattern: cors({ ..., origin: "*", ..., credentials: true, ... })
+      - pattern: cors({ ..., credentials: true, ..., origin: "*", ... })

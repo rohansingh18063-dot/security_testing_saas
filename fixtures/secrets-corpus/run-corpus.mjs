@@ -1,0 +1,92 @@
+// Runs the secrets corpus through gitleaks (same sandboxed image and flags as scripts/run-scanner.sh, with the
+// repo gitleaks.toml mounted over the baked one so config edits are measured without rebuilding the image),
+// scores per case and per shape, with Wilson 95% intervals computed here (marked "computed").
+// Usage: node run-corpus.mjs [--write-report] [--label <text>]
+// Outputs (ignored dir): .cache/secrets-corpus/{files,out,results.json}. --write-report refreshes the
+// corpus block of docs/accuracy/secrets-baseline.md. No secret values are written anywhere: gitleaks runs --redact=100.
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, chmodSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { synthesize } from './synthesize.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, '..', '..');
+const cache = join(root, '.cache', 'secrets-corpus');
+const files = join(cache, 'files'), out = join(cache, 'out');
+const toml = join(root, 'workers', 'scanners', 'gitleaks', 'gitleaks.toml');
+const image = process.env.SCANNER_IMAGE ?? 'audit-scanner-gitleaks:local';
+const label = process.argv.includes('--label') ? process.argv[process.argv.indexOf('--label') + 1] : 'run';
+
+export function wilson(k, n, z = 1.959964) {
+  if (n === 0) return null;
+  const p = k / n, d = 1 + (z * z) / n;
+  const c = (p + (z * z) / (2 * n)) / d, h = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / d;
+  return [Math.max(0, c - h), Math.min(1, c + h)];
+}
+const f2 = (x) => x.toFixed(2);
+const fmt = (k, n) => (n === 0 ? 'n/a (0/0)' : `${f2(k / n)} [${f2(wilson(k, n)[0])}, ${f2(wilson(k, n)[1])}] (${k}/${n})`);
+
+const m = synthesize(files);
+rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
+const args = ['run', '--rm', '--network', 'none', '--read-only', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
+  '--pids-limit', '256', '--memory', '1g', '--cpus', '1', '--user', '65532:65532', '--tmpfs', '/tmp:rw,nosuid,size=256m',
+  '-v', `${files}:/scan:ro`, '-v', `${out}:/out`, '-v', `${toml}:/config/gitleaks.toml:ro`, image];
+try { chmodSync(out, 0o777); } catch {}
+const r = spawnSync('docker', args, { encoding: 'utf8' });
+if (r.status !== 0 || !existsSync(join(out, 'gitleaks.json'))) { console.error('scanner failed', r.status, r.stderr); process.exit(2); }
+const raw = JSON.parse(readFileSync(join(out, 'gitleaks.json'), 'utf8'));
+const hits = new Map(); // case id -> Set(ruleId)
+for (const f of raw) {
+  const rel = String(f.File).replace(/\\/g, '/').replace(/^\/scan\//, '');
+  const id = rel.split('/')[0];
+  (hits.get(id) ?? hits.set(id, new Set()).get(id)).add(f.RuleID);
+}
+const rows = m.cases.map((c) => ({ id: c.id, shape: c.shape, kind: c.kind, label: c.label, split: c.split, flagged: hits.has(c.id), rules: [...(hits.get(c.id) ?? [])] }));
+
+function score(rs) {
+  const tp = rs.filter((x) => x.label === 'positive' && x.flagged).length;
+  const fn = rs.filter((x) => x.label === 'positive' && !x.flagged).length;
+  const fp = rs.filter((x) => x.label === 'negative' && x.flagged).length;
+  const tn = rs.filter((x) => x.label === 'negative' && !x.flagged).length;
+  return { n: rs.length, tp, fn, fp, tn };
+}
+const sets = { all: rows, dev: rows.filter((x) => x.split === 'dev'), holdout: rows.filter((x) => x.split === 'holdout') };
+const result = { label, gitleaksFindings: raw.length, sets: {}, byShape: {}, byKind: {}, misses: [], falsePositives: [] };
+for (const [k, v] of Object.entries(sets)) result.sets[k] = score(v);
+for (const s of ['dev', 'holdout']) {
+  result.byShape[s] = {}; result.byKind[s] = {};
+  for (const sh of [...new Set(rows.map((x) => x.shape))]) result.byShape[s][sh] = score(sets[s].filter((x) => x.shape === sh));
+  for (const kd of ['plain', 'obfuscated', 'lookalike']) result.byKind[s][kd] = score(sets[s].filter((x) => x.kind === kd));
+}
+result.misses = rows.filter((x) => x.label === 'positive' && !x.flagged).map((x) => `${x.id} [${x.split}]`);
+result.falsePositives = rows.filter((x) => x.label === 'negative' && x.flagged).map((x) => `${x.id} [${x.split}] by ${x.rules.join(',')}`);
+writeFileSync(join(cache, `results-${label}.json`), JSON.stringify({ result, rows }, null, 1));
+writeFileSync(join(cache, 'results.json'), JSON.stringify({ result, rows }, null, 1));
+
+const line = (name, s) => `| ${name} | ${s.n} | ${s.tp} | ${s.fp} | ${s.fn} | ${s.tn} | ${s.tp + s.fp ? fmt(s.tp, s.tp + s.fp) : 'n/a (nothing flagged)'} | ${s.tp + s.fn ? fmt(s.tp, s.tp + s.fn) : 'n/a (no positives)'} |`;
+const head = '| Group | N | TP | FP | FN | TN | Precision [Wilson 95% CI] | Recall [Wilson 95% CI] |\n|---|---|---|---|---|---|---|---|';
+let md = `<!-- corpus:start -->\n# Secrets (module 06) accuracy baseline: synthesized corpus\n\n`;
+md += `Generated by fixtures/secrets-corpus/run-corpus.mjs on ${new Date().toISOString()} (run label: ${label}). Do not hand-edit this block.\n\n`;
+md += `Method: ${m.cases.length} cases (${sets.all.filter((x) => x.label === 'positive').length} positive, ${sets.all.filter((x) => x.label === 'negative').length} negative), one file per case, ground truth in fixtures/secrets-corpus/manifest.json. `;
+md += `Provider-shaped tokens are synthesized at run time by fixtures/secrets-corpus/synthesize.mjs (seeded; checksum-valid for GitHub/npm formats) into a git-ignored directory, because GitHub push protection blocks committed realistic tokens; none is stored in the repo. `;
+md += `Scanner: gitleaks image ${image} run with the same sandbox flags as scripts/run-scanner.sh (no network, read-only, --redact=100) and workers/scanners/gitleaks/gitleaks.toml mounted over the baked config. `;
+md += `Scoring is per case (a positive is a TP if gitleaks reports at least one finding in its file, whichever rule; a negative is an FP if it reports any). Intervals are Wilson 95% scores computed by run-corpus.mjs (computed, not from the A1 harness). `;
+md += `Splits: dev (${sets.dev.length}) is the set the config may be tuned against; holdout (${sets.holdout.length}) was never used to tune gitleaks.toml. Cases are synthetic, so results measure shape coverage of this corpus, not the false-positive rate on real repositories. N per row is small; read the intervals.\n\n`;
+md += `## Overall\n\n${head}\n${line('dev', result.sets.dev)}\n${line('holdout', result.sets.holdout)}\n${line('all', result.sets.all)}\n\n`;
+for (const s of ['dev', 'holdout']) {
+  md += `## ${s}: by case kind\n\n${head}\n${Object.entries(result.byKind[s]).map(([k, v]) => line(k, v)).join('\n')}\n\n`;
+  md += `## ${s}: by shape\n\n${head}\n${Object.entries(result.byShape[s]).filter(([, v]) => v.n).map(([k, v]) => line(k, v)).join('\n')}\n\n`;
+}
+md += `## Missed positives (false negatives)\n\n${result.misses.length ? result.misses.map((x) => `- ${x}`).join('\n') : 'None.'}\n\n`;
+md += `## False positives\n\n${result.falsePositives.length ? result.falsePositives.map((x) => `- ${x}`).join('\n') : 'None.'}\n\n`;
+md += `<!-- corpus:end -->\n`;
+writeFileSync(join(cache, 'report-block.md'), md);
+if (process.argv.includes('--write-report')) {
+  const p = join(root, 'docs', 'accuracy', 'secrets-baseline.md');
+  let cur = existsSync(p) ? readFileSync(p, 'utf8').replace(/^﻿/, '') : '';
+  if (cur.includes('<!-- corpus:start -->')) cur = cur.replace(/<!-- corpus:start -->[\s\S]*<!-- corpus:end -->\n?/, md);
+  else cur = md + '\n---\n\n## Fixture-level baseline (scripts/accuracy-secrets, previous run, not regenerated here)\n\n' + cur.replace(/^# .*\n/, '');
+  writeFileSync(p, cur);
+}
+console.log(JSON.stringify({ sets: result.sets, misses: result.misses.length, fps: result.falsePositives.length }));

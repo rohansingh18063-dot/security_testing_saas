@@ -1,0 +1,3 @@
+# Intentionally empty: the two Sprint-0 starter rules were removed (duplicates of js-jwt-hardcoded-secret and audit-py-flask-debug-enabled).
+# Semgrep rejects a config file with no "rules" key, so the empty list is required.
+rules: []

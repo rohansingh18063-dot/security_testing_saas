@@ -1,0 +1,28 @@
+{
+  "fixture": "infra-terraform-vuln-2",
+  "kind": "vulnerable",
+  "language": "terraform",
+  "issues": [
+    {
+      "id": "TE20-001",
+      "moduleId": "13",
+      "category": "tf-open-sg",
+      "file": "main.tf",
+      "line": 10,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "0.0.0.0/0 on port 22"
+    },
+    {
+      "id": "TE20-002",
+      "moduleId": "13",
+      "category": "tf-open-sg",
+      "file": "main.tf",
+      "line": 18,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "0.0.0.0/0 on port 3389"
+    }
+  ],
+  "lookAlikes": []
+}

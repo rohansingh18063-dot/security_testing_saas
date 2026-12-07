@@ -1,0 +1,31 @@
+# Original rule written by us (not copied from any vendor or community pack). Module 02 (AuthN/Z).
+# NOT RUN yet: TODO(pin on first install) validate with `semgrep --validate` and `semgrep --test` (see ../README.md).
+# CSRF protection turned off in a Spring Security configuration. Legitimate for a pure token-authenticated API,
+# so confidence is MEDIUM and the message tells the reader how to decide.
+rules:
+  - id: audit-java-spring-csrf-disabled
+    languages: [java]
+    severity: WARNING
+    message: >-
+      CSRF protection is switched off in the Spring Security configuration. If this application authenticates
+      browsers with cookies or HTTP sessions, other websites can make a signed-in user's browser perform actions.
+      This is fine only for an API that never uses cookie-based login (for example bearer tokens only). Fix: keep
+      CSRF enabled, or document that the API is stateless and token-only.
+    metadata:
+      category: security
+      source: first-party
+      module: "02"
+      cwe: ["CWE-352: Cross-Site Request Forgery (CSRF)"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      confidence: MEDIUM
+      technology: [java, spring-security]
+    paths:
+      exclude: ["**/src/test/**", "*Test.java", "*Tests.java", "*IT.java"]
+    pattern-either:
+      - pattern: $HTTP.csrf().disable()
+      - patterns:
+          - pattern: $HTTP.csrf($REF)
+          - metavariable-regex:
+              metavariable: $REF
+              regex: '(?s)^.*::\s*disable$'
+      - pattern: $HTTP.csrf($C -> $C.disable())

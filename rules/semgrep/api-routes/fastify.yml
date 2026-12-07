@@ -1,0 +1,73 @@
+# Original rules written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# ROUTE INVENTORY for module 03 (see express.yml header). Fastify shorthand routes (fastify.get("/x", opts, handler))
+# are matched by the Express-style rules in express.yml; only the Fastify-specific shapes live here.
+#
+# UNCERTAIN (verify with `semgrep --test`): object patterns (a bare object pattern is written in parentheses so it parses as an expression, not a block). Semgrep may or may not match object properties in any
+# order, so both orders (method before url, url before method) are written out.
+rules:
+  # fastify.route({ method: "POST", url: "/x", handler }). $METHOD is a string literal or an array text; the adapter
+  # extracts every HTTP verb it finds in it. `path` is accepted as an alias of `url`.
+  - id: api-route-fastify-route-object
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): Fastify route declared with an options object."
+    metadata:
+      purpose: inventory
+      framework: fastify
+      shape: route-object
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: '$F.route({..., method: $METHOD, ..., url: $PATH, ...})'
+          - pattern: '$F.route({..., url: $PATH, ..., method: $METHOD, ...})'
+          - pattern: '$F.route({..., method: $METHOD, ..., path: $PATH, ...})'
+          - pattern: '$F.route({..., path: $PATH, ..., method: $METHOD, ...})'
+      - metavariable-regex:
+          metavariable: $F
+          regex: '^(app|server|fastify|instance|[A-Za-z0-9_$]*(Router|App|Server))$'
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '^(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*"|\x60([^\x60\\]|\\.)*\x60)$'
+
+  # Auth-looking hook inside a route object: preHandler / onRequest / preValidation mentioning an auth-like name.
+  # The adapter marks a route "middleware_detected" when this match lies inside the route object's line range.
+  - id: api-route-fastify-auth-hook
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): auth-looking hook on a Fastify route."
+    metadata:
+      purpose: inventory
+      framework: fastify
+      shape: auth-hint
+      confidence: LOW
+    patterns:
+      - pattern-either:
+          - pattern: "({..., preHandler: $HOOK, ...})"
+          - pattern: "({..., onRequest: $HOOK, ...})"
+          - pattern: "({..., preValidation: $HOOK, ...})"
+      - metavariable-regex:
+          metavariable: $HOOK
+          regex: '(?i).*(auth|jwt|session|guard|login|bearer|token|verify)'
+
+  # fastify.register(usersPlugin, { prefix: "/v1" }): the prefix applies to the routes of that plugin file.
+  # Linked to a file through the import rules in express.yml, like an Express mount.
+  - id: api-route-fastify-register-prefix
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): Fastify plugin registered under a path prefix."
+    metadata:
+      purpose: inventory
+      framework: fastify
+      shape: mount
+      confidence: MEDIUM
+    patterns:
+      - pattern: '$F.register($PLUGIN, {..., prefix: $PREFIX, ...})'
+      - metavariable-regex:
+          metavariable: $F
+          regex: '^(app|server|fastify|instance|[A-Za-z0-9_$]*(Router|App|Server))$'
+      - metavariable-regex:
+          metavariable: $PLUGIN
+          regex: '^[A-Za-z_$][A-Za-z0-9_$]*$'
+      - metavariable-regex:
+          metavariable: $PREFIX
+          regex: '^(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*"|\x60([^\x60\\]|\\.)*\x60)$'

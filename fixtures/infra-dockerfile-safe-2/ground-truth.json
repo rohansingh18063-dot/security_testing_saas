@@ -1,0 +1,15 @@
+{
+  "fixture": "infra-dockerfile-safe-2",
+  "kind": "safe",
+  "language": "dockerfile",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "DO05-L1",
+      "moduleId": "13",
+      "file": "Dockerfile",
+      "line": 3,
+      "why": "ARG without default and no secret"
+    }
+  ]
+}

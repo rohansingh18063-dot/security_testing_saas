@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # Scanner images are pinned by tag/digest; Dependabot proposes bumps.
+  - package-ecosystem: docker
+    directory: "/workers/scanners/gitleaks"
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: "/workers/scanners/trivy"
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: "/workers/scanners/semgrep"
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

@@ -1,0 +1,12 @@
+import { Controller, Get } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+
+/** Liveness only. Must never expose config, versions or secrets. */
+@ApiTags('health')
+@Controller('health')
+export class HealthController {
+  @Get()
+  check(): { status: 'ok' } {
+    return { status: 'ok' };
+  }
+}

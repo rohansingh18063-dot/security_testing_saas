@@ -1,0 +1,158 @@
+name: Dogfood audit
+
+# Audits THIS repository with the platform itself (docs/14 Sprint 12). Nightly and on demand only:
+# it builds scanner images and downloads vulnerability/AV databases, so it is far too heavy for PRs.
+#
+# Docker-in-runner: the ingest-worker and audit-worker run directly on the runner (not in containers)
+# and start sandbox/scanner containers through the runner's own Docker daemon (DOCKER_BIN=docker).
+# Bind-mount paths are therefore real runner paths; the temp dirs below are absolute for that reason.
+# This works on GitHub-hosted ubuntu-latest. A self-hosted runner needs Docker access for the runner
+# user, and a runner that is itself a container needs the host socket and host-visible paths
+# (unverified here).
+#
+# Written, not yet run. Pins marked TODO come from the project's "pin on first install" list.
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Audit profile"
+        type: string
+        default: standard
+  schedule:
+    - cron: "17 3 * * *" # nightly, 03:17 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dogfood
+  cancel-in-progress: false
+
+jobs:
+  dogfood:
+    name: dogfood-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # ---- Obviously fake, CI-only values. They match infra/postgres/init/00-roles.sql and the compose defaults. ----
+      NODE_ENV: development
+      API_PORT: "4000"
+      API_URL: http://localhost:4000
+      API_INTERNAL_URL: http://localhost:4000
+      WEB_ORIGIN: http://localhost:3000
+      COOKIE_SECURE: "false" # plain http on localhost
+      POSTGRES_PASSWORD: audit_dev_password
+      DATABASE_URL: postgresql://audit_app:app_dev_password@localhost:5432/audit
+      DATABASE_MIGRATION_URL: postgresql://audit_migrator:migrator_dev_password@localhost:5432/audit
+      REDIS_URL: redis://localhost:6379
+      S3_ENDPOINT: http://localhost:9000
+      S3_ACCESS_KEY: ci-fake-minio-access
+      S3_SECRET_KEY: ci-fake-minio-secret-0001
+      S3_BUCKET_UPLOADS: uploads
+      S3_BUCKET_WORKSPACES: workspaces
+      S3_BUCKET_REPORTS: reports
+      SESSION_SECRET: ci-fake-session-secret-not-for-real-use-0001
+      INGEST_JOB_SECRET: ci-fake-ingest-job-secret-not-for-real-use-0001
+      WORKER_TOKEN_SECRET: ci-fake-worker-token-secret-not-for-real-use-0001
+      # Verified against apps/api/src/config/env.schema.ts and .env.example (Sprints 6-12 wave): REPORT_URL_SECRET
+      # (min 32, must differ from SESSION_SECRET, INGEST_JOB_SECRET and WORKER_TOKEN_SECRET) and MFA_ENCRYPTION_KEY
+      # (base64 of 32 bytes) use these exact names. If they are renamed there, edit this block.
+      REPORT_URL_SECRET: ci-fake-report-url-secret-not-for-real-use-0001
+      # MFA_ENCRYPTION_KEY (base64, 32 bytes) is generated per run in a step below; nothing real is stored.
+      SCANNER_IMAGE_GITLEAKS: audit-scanner-gitleaks:local
+      SCANNER_IMAGE_TRIVY: audit-scanner-trivy:local
+      SCANNER_IMAGE_SEMGREP: audit-scanner-semgrep:local
+      SANDBOX_IMAGE: audit-ingest-sandbox:local
+      CLAMAV_IMAGE: audit-clamav:local
+      DOCKER_BIN: docker
+      # Absolute paths on the runner (see the Docker-in-runner note above).
+      INGEST_TMP_DIR: ${{ github.workspace }}/.cache/ingest
+      AUDIT_TMP_DIR: ${{ github.workspace }}/.cache/audit
+      CLAMAV_DB_DIR: ${{ github.workspace }}/.cache/clamav-db
+      TRIVY_CACHE_DIR: ${{ github.workspace }}/.cache/trivy
+      RULES_DIR: ${{ github.workspace }}/rules/semgrep
+      DOGFOOD_REPORT_DIR: ${{ github.workspace }}/.cache/dogfood
+      DOGFOOD_PROFILE: ${{ inputs.profile || 'standard' }}
+    steps:
+      - uses: actions/checkout@v4 # full tree is enough: the script archives HEAD, no history needed
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile # TODO(pin on first install): commit pnpm-lock.yaml
+
+      - name: Generate per-run MFA key (fake, never stored)
+        run: echo "MFA_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+
+      - name: Write .env for docker compose (fake values only)
+        run: |
+          {
+            echo "POSTGRES_PASSWORD=${POSTGRES_PASSWORD}"
+            echo "S3_ACCESS_KEY=${S3_ACCESS_KEY}"
+            echo "S3_SECRET_KEY=${S3_SECRET_KEY}"
+          } > .env
+          mkdir -p .cache/ingest .cache/audit .cache/clamav-db .cache/trivy .cache/dogfood
+
+      - name: Start postgres, redis, minio and create buckets
+        run: |
+          docker compose -f infra/docker-compose.yml --env-file .env up -d --wait postgres redis minio
+          docker compose -f infra/docker-compose.yml --env-file .env up minio-init
+
+      - name: Build shared packages, then the API
+        run: |
+          pnpm --filter @audit/shared --filter @audit/detector build
+          pnpm --filter @audit/api build
+
+      - name: Build scanner, validator and ClamAV images (build only here, run later by the workers)
+        run: |
+          set -euo pipefail
+          bash scripts/build-scanner-images.sh gitleaks trivy semgrep
+          docker build -t "$SANDBOX_IMAGE" -f workers/ingest-sandbox/Dockerfile .
+          docker build -t "$CLAMAV_IMAGE" -f workers/clamav/Dockerfile workers/clamav
+
+      - name: Download Trivy DB and ClamAV signatures (the only steps with network for scanners)
+        run: |
+          bash scripts/trivy-update-db.sh "$TRIVY_CACHE_DIR"
+          bash scripts/clamav-update-db.sh "$CLAMAV_DB_DIR"
+
+      - name: Run migrations (as audit_migrator)
+        run: pnpm --dir apps/api exec tsx db/migrate.ts
+
+      - name: Start API, ingest-worker and audit-worker in the background
+        run: |
+          mkdir -p .cache/logs
+          nohup pnpm --filter @audit/api start > .cache/logs/api.log 2>&1 &
+          nohup pnpm --filter @audit/ingest-worker start > .cache/logs/ingest-worker.log 2>&1 &
+          nohup pnpm --filter @audit/audit-worker start > .cache/logs/audit-worker.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:4000/v1/health > /dev/null; then echo "API is up"; exit 0; fi
+            sleep 2
+          done
+          echo "API did not become healthy"; tail -n 50 .cache/logs/api.log; exit 1
+
+      - name: Run the dogfood audit
+        run: node scripts/dogfood-audit.mjs
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dogfood-report
+          path: .cache/dogfood/dogfood-report.html
+          if-no-files-found: warn
+          retention-days: 14
+
+      # Service logs may contain scanned file names; kept only on failure and for a short time.
+      - name: Upload service logs (failure only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dogfood-service-logs
+          path: .cache/logs
+          retention-days: 3
+
+      - name: Stop services
+        if: always()
+        run: docker compose -f infra/docker-compose.yml --env-file .env down -v

@@ -1,0 +1,48 @@
+{
+  "fixture": "infra-k8s-vuln-1",
+  "kind": "vulnerable",
+  "language": "kubernetes",
+  "issues": [
+    {
+      "id": "K813-001",
+      "moduleId": "13",
+      "category": "k8s-latest-tag",
+      "file": "deployment.yaml",
+      "line": 18,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "image tag latest"
+    },
+    {
+      "id": "K813-002",
+      "moduleId": "13",
+      "category": "k8s-privileged",
+      "file": "deployment.yaml",
+      "line": 20,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "privileged: true"
+    },
+    {
+      "id": "K813-003",
+      "moduleId": "13",
+      "category": "k8s-hostpath",
+      "file": "deployment.yaml",
+      "line": 27,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "hostPath of docker.sock"
+    },
+    {
+      "id": "K813-004",
+      "moduleId": "13",
+      "category": "k8s-no-resource-limits",
+      "file": "deployment.yaml",
+      "line": 17,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "no resources.limits on the container"
+    }
+  ],
+  "lookAlikes": []
+}

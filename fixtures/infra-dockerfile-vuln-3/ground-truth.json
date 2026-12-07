@@ -1,0 +1,58 @@
+{
+  "fixture": "infra-dockerfile-vuln-3",
+  "kind": "vulnerable",
+  "language": "dockerfile",
+  "issues": [
+    {
+      "id": "DO03-001",
+      "moduleId": "13",
+      "category": "docker-unpinned-base-image",
+      "file": "Dockerfile",
+      "line": 1,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "FROM ubuntu:latest"
+    },
+    {
+      "id": "DO03-002",
+      "moduleId": "13",
+      "category": "docker-add-remote-url",
+      "file": "Dockerfile",
+      "line": 3,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "ADD from a remote http URL"
+    },
+    {
+      "id": "DO03-003",
+      "moduleId": "13",
+      "category": "docker-secret-in-env",
+      "file": "Dockerfile",
+      "line": 4,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Literal secret in ENV (placeholder value)"
+    },
+    {
+      "id": "DO03-004",
+      "moduleId": "13",
+      "category": "docker-runs-as-root",
+      "file": "Dockerfile",
+      "line": 7,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "No USER instruction (anchored at CMD)"
+    },
+    {
+      "id": "DO03-005",
+      "moduleId": "13",
+      "category": "docker-no-healthcheck",
+      "file": "Dockerfile",
+      "line": 7,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "No HEALTHCHECK (anchored at CMD)"
+    }
+  ],
+  "lookAlikes": []
+}

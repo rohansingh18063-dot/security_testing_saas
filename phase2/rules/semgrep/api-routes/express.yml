@@ -1,0 +1,238 @@
+# Original rules written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+#
+# PURPOSE: ROUTE INVENTORY for module 03 (API discovery). These rules do NOT report vulnerabilities. A match is an
+# "inventory record": the adapter (workers/scanners/src/api-routes-adapter.ts) reads the matched METAVARIABLES from
+# the semgrep JSON (extra.metavars.$METHOD / $PATH ... .abstract_content), never the message text.
+# The rules are mounted/used on their own (see rules/semgrep/api-routes/README.md); the AppSec scan must NOT run them.
+#
+# Covers Express-style call syntax:  <receiver>.<verb>("<path>", [middleware...,] handler).  Fastify and Koa-router use
+# the same call shape, so the same rules match them; the framework label comes from the import rule at the bottom.
+#
+# HEURISTICS (state in the docs, verify with `semgrep --test`):
+#  - The receiver name must look like a router/app (regex on $APP). `map.get("k", d)` or `axios.get(url, cfg)` are
+#    therefore not matched, but an app object with an unusual name is missed (best-effort).
+#  - Regexes on $PATH / $PREFIX (all files in this folder): the long form is "exactly one string literal" (quoted with
+#    ' " or backtick, escapes allowed), so `"/a" + b` is NOT literal. Dynamic rules use the negation (lookahead;
+#    UNCERTAIN whether the pinned semgrep regex engine supports lookahead: check with `semgrep --test`).
+#  - A path that is not a plain string literal is reported by the *-dynamic rule and shown as "(dynamic path)".
+#  - UNCERTAIN: whether `$APP.$METHOD(...)` with a metavariable in the method position and a metavariable-regex on it
+#    behaves as expected on the pinned semgrep (1.95.0); `$METHOD` abstract_content is expected to be e.g. "get".
+rules:
+  # Handler only: app.get("/x", handler). Exactly two arguments, so no middleware in between.
+  - id: api-route-express-plain
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): Express-style route, no middleware before the handler."
+    metadata:
+      purpose: inventory
+      framework: express
+      shape: plain
+      confidence: MEDIUM
+    patterns:
+      - pattern: $APP.$METHOD($PATH, $H)
+      - metavariable-regex:
+          metavariable: $APP
+          regex: '^(app|router|server|fastify|instance|routes?|[A-Za-z0-9_$]*(Router|App|Server))$'
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: '^(get|post|put|patch|delete|head|options|all)$'
+      # Literal path only (quote or backtick first). Interpolated template strings are classified in the adapter.
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '^(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*"|\x60([^\x60\\]|\\.)*\x60)$'
+
+  # One or more middleware before the handler: app.post("/x", requireAuth, handler). $MW is the FIRST middleware (or
+  # a Fastify options object); the adapter tests it against an auth-looking name list. Three or more arguments.
+  - id: api-route-express-middleware
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): Express-style route with middleware before the handler."
+    metadata:
+      purpose: inventory
+      framework: express
+      shape: middleware
+      confidence: MEDIUM
+    patterns:
+      - pattern: $APP.$METHOD($PATH, $MW, $H, ...)
+      - metavariable-regex:
+          metavariable: $APP
+          regex: '^(app|router|server|fastify|instance|routes?|[A-Za-z0-9_$]*(Router|App|Server))$'
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: '^(get|post|put|patch|delete|head|options|all)$'
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '^(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*"|\x60([^\x60\\]|\\.)*\x60)$'
+
+  # Path is NOT a literal (variable, array, regex, concatenation). Reported as dynamic. To limit noise the last
+  # argument must be an inline function, which a generic `x.get(url, cfg)` HTTP-client call never has.
+  - id: api-route-express-dynamic
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): route registered with a path that is computed at run time."
+    metadata:
+      purpose: inventory
+      framework: express
+      shape: dynamic
+      confidence: LOW
+    patterns:
+      - pattern-either:
+          - pattern: $APP.$METHOD($PATH, ..., ($REQ, $RES) => $BODY)
+          - pattern: $APP.$METHOD($PATH, ..., async ($REQ, $RES) => $BODY)
+          - pattern: $APP.$METHOD($PATH, ..., function ($REQ, $RES) { ... })
+          - pattern: $APP.$METHOD($PATH, ..., async function ($REQ, $RES) { ... })
+      - metavariable-regex:
+          metavariable: $APP
+          regex: '^(app|router|server|fastify|instance|routes?|[A-Za-z0-9_$]*(Router|App|Server))$'
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: '^(get|post|put|patch|delete|head|options|all)$'
+      # First character is not a quote/backtick: identifier, array, regex literal, concatenation.
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '^(?!(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*"|\x60([^\x60\\]|\\.)*\x60)$)'
+
+  # router.route("/x").get(h).post(h)  (up to three chained verbs; a deeper chain is missed, best-effort).
+  # The same route line can match more than once; the adapter de-duplicates by file, line, method and path.
+  - id: api-route-express-chain
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): route declared with route(path).verb() chaining."
+    metadata:
+      purpose: inventory
+      framework: express
+      shape: chain
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: $APP.route($PATH).$METHOD(...)
+          - pattern: $APP.route($PATH).$M1(...).$METHOD(...)
+          - pattern: $APP.route($PATH).$M1(...).$M2(...).$METHOD(...)
+      - metavariable-regex:
+          metavariable: $APP
+          regex: '^(app|router|server|fastify|instance|routes?|[A-Za-z0-9_$]*(Router|App|Server))$'
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: '^(get|post|put|patch|delete|head|options|all)$'
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '^(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*"|\x60([^\x60\\]|\\.)*\x60)$'
+
+  # Router mounting: app.use("/products", productsRouter). Gives the prefix for the routes of that router. The
+  # adapter links the identifier to a file through the import rules below (same repo, relative imports only).
+  - id: api-route-express-mount
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): router mounted under a path prefix."
+    metadata:
+      purpose: inventory
+      framework: express
+      shape: mount
+      confidence: MEDIUM
+    patterns:
+      - pattern: $APP.use($PREFIX, $ROUTER)
+      - metavariable-regex:
+          metavariable: $APP
+          regex: '^(app|router|server|instance|[A-Za-z0-9_$]*(Router|App|Server))$'
+      - metavariable-regex:
+          metavariable: $PREFIX
+          regex: '^(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*"|\x60([^\x60\\]|\\.)*\x60)$'
+      - metavariable-regex:
+          metavariable: $ROUTER
+          regex: '^[A-Za-z_$][A-Za-z0-9_$]*$'
+
+  # Mount with middleware: app.use("/admin", requireAuth, adminRouter). $MW (first middleware) is tested for an
+  # auth-looking name; a match makes every route of the mounted router "middleware_detected".
+  - id: api-route-express-mount-middleware
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): router mounted under a path prefix behind middleware."
+    metadata:
+      purpose: inventory
+      framework: express
+      shape: mount-middleware
+      confidence: MEDIUM
+    patterns:
+      - pattern: $APP.use($PREFIX, $MW, $ROUTER)
+      - metavariable-regex:
+          metavariable: $APP
+          regex: '^(app|router|server|instance|[A-Za-z0-9_$]*(Router|App|Server))$'
+      - metavariable-regex:
+          metavariable: $PREFIX
+          regex: '^(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*"|\x60([^\x60\\]|\\.)*\x60)$'
+      - metavariable-regex:
+          metavariable: $ROUTER
+          regex: '^[A-Za-z_$][A-Za-z0-9_$]*$'
+
+  # Auth-looking middleware applied to a whole app/router: app.use(requireAuth) or app.use(passport.authenticate(...)).
+  # The adapter treats routes declared AFTER this line in the same file (and routers mounted after it) as covered.
+  - id: api-route-express-use-auth
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): auth-looking middleware applied to a whole router or app."
+    metadata:
+      purpose: inventory
+      framework: express
+      shape: auth-hint
+      confidence: LOW
+    patterns:
+      - pattern-either:
+          - pattern: $APP.use($MW)
+          - pattern: $APP.use($PATH, $MW)
+      - metavariable-regex:
+          metavariable: $APP
+          regex: '^(app|router|server|fastify|instance|[A-Za-z0-9_$]*(Router|App|Server))$'
+      - metavariable-regex:
+          metavariable: $MW
+          regex: '(?i)(auth|jwt|passport|session|protect|guard|login|bearer|token)'
+
+  # Relative CommonJS import: const productsRouter = require("./src/routes/products");
+  - id: api-route-js-import-require
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): relative module import, used to link routers to files."
+    metadata:
+      purpose: inventory
+      framework: express
+      shape: import
+      confidence: MEDIUM
+    patterns:
+      - pattern: const $NAME = require($MOD)
+      - metavariable-regex:
+          metavariable: $MOD
+          regex: '^[\x27"]\.'
+
+  # Relative ES import: import productsRouter from "./routes/products.js";
+  - id: api-route-js-import-es
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): relative module import, used to link routers to files."
+    metadata:
+      purpose: inventory
+      framework: express
+      shape: import
+      confidence: MEDIUM
+    patterns:
+      - pattern: import $NAME from $MOD
+      - metavariable-regex:
+          metavariable: $MOD
+          regex: '^[\x27"]\.'
+
+  # Which framework does this file import? (Express and Fastify share the call syntax above.)
+  # UNCERTAIN: `import ... from $PKG` with the "..." import-clause wildcard; the require() form is the safer one.
+  - id: api-route-js-framework-import
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): the file imports a web framework."
+    metadata:
+      purpose: inventory
+      framework: express
+      shape: framework-import
+      confidence: HIGH
+    patterns:
+      - pattern-either:
+          - pattern: require($PKG)
+          - pattern: import ... from $PKG
+      - metavariable-regex:
+          metavariable: $PKG
+          regex: '^[\x27"](express|fastify|koa|@koa/router|koa-router|hono|restify)[\x27"]$'

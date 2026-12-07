@@ -1,0 +1,154 @@
+# Module 19 (Reliability), JS/TS. Written by us from scratch.
+# STATUS: written, NOT yet run. TODO(verify on first run).
+# Most rules here are hypotheses: a timeout or idempotency key may be added by a wrapper, an agent, a gateway or a
+# global default that a per-call pattern cannot see. Hypotheses are reported as "Possible: ..." with 'potential'
+# confidence and low severity by the T2 runner. Browser code is excluded (fetch without a timeout in the browser is
+# a different, much smaller problem).
+rules:
+  - id: t2-rel-fetch-no-timeout
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      A server-side fetch() call has no abort signal, so a slow or hung remote service can hold this request (and its
+      memory) forever. Pass signal: AbortSignal.timeout(ms) (Node 17.3+) or use a client with a default timeout. If a
+      wrapper already adds one, this is a false alarm.
+    metadata:
+      title: Possible: outbound fetch call has no timeout
+      module: "19"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-400: Uncontrolled Resource Consumption", "CWE-1088: Synchronous Access of Remote Resource without Timeout"]
+      owasp: ["A04:2021 - Insecure Design"]
+      confidence: MEDIUM
+      hypothesis: true
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+        - "*.tsx"
+        - "*.jsx"
+        - "**/components/**"
+        - "**/client/**"
+        - "**/frontend/**"
+        - "**/public/**"
+    patterns:
+      - pattern-either:
+          - pattern: fetch($URL)
+          - pattern: fetch($URL, $OPTS)
+      - pattern-not: fetch($URL, { ..., signal: $S, ... })
+
+  - id: t2-rel-axios-no-timeout
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      axios has NO timeout by default (0 means wait forever). A hung remote service can pile up requests until this
+      service runs out of memory or connections. Pass timeout: <milliseconds>, or create a shared instance with
+      axios.create({ timeout }). If axios.defaults.timeout is set elsewhere, this is a false alarm.
+    metadata:
+      title: Possible: outbound axios call has no timeout
+      module: "19"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-1088: Synchronous Access of Remote Resource without Timeout"]
+      owasp: ["A04:2021 - Insecure Design"]
+      confidence: MEDIUM
+      hypothesis: true
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**", "*.tsx", "*.jsx", "**/components/**", "**/client/**", "**/frontend/**"]
+    patterns:
+      # Two separate branches: a metavariable-regex on an unbound $M would drop the axios.create branch.
+      - pattern-either:
+          - patterns:
+              - pattern: axios.$M(...)
+              - metavariable-regex:
+                  metavariable: $M
+                  regex: '^(get|delete|head|options|post|put|patch|request)$'
+              - pattern-not: axios.$M(..., { ..., timeout: $T, ... })
+          - patterns:
+              - pattern: axios.create(...)
+              - pattern-not: axios.create({ ..., timeout: $T, ... })
+              - pattern-not: axios.create({ ..., ...$SPREAD, ... })
+
+  - id: t2-rel-stripe-no-idempotency-key
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A Stripe call that moves money is made without an idempotency key. If the request is retried (network error,
+      double click, queue redelivery) the customer can be charged or refunded twice. Pass { idempotencyKey } as the
+      second argument, derived from your own order or attempt id.
+    metadata:
+      title: Possible: payment call has no idempotency key (retry may charge twice)
+      module: "19"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-841: Improper Enforcement of Behavioral Workflow"]
+      owasp: ["A04:2021 - Insecure Design"]
+      confidence: MEDIUM
+      hypothesis: true
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $S.$R.create($P)
+          - pattern: $S.$R.create($P, $OPTS)
+      - metavariable-regex:
+          metavariable: $S
+          regex: '(?i)stripe'
+      - metavariable-regex:
+          metavariable: $R
+          regex: '^(paymentIntents|charges|refunds|transfers|payouts)$'
+      - pattern-not: $S.$R.create($P, { ..., idempotencyKey: $K, ... })
+
+  - id: t2-rel-unbounded-loop
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      A loop that never ends by itself (while (true) or for (;;)) has no break, return or throw in its body. If it
+      is a worker loop, make sure it can be stopped on shutdown and that it waits or backs off between rounds; a loop
+      that retries without a limit or delay can overload a dependency or spin the CPU.
+    metadata:
+      title: Possible: loop has no exit condition
+      module: "19"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-835: Loop with Unreachable Exit Condition ('Infinite Loop')"]
+      owasp: ["A04:2021 - Insecure Design"]
+      confidence: LOW
+      hypothesis: true
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: |
+              while (true) { ... }
+          - pattern: |
+              for (;;) { ... }
+      # Whole-match text filter: any break, return or throw anywhere in the body (also nested) counts as an exit.
+      - pattern-not-regex: '(?s)\b(break|return|throw)\b'
+
+  - id: t2-rel-process-error-handler-swallows
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A process-level error handler (uncaughtException / unhandledRejection) logs or ignores the error and keeps the
+      process running. After an uncaught exception the process state is unknown; the safe pattern is to log, flush
+      and exit so the supervisor restarts a clean process.
+    metadata:
+      title: Crash handler keeps the process running in an unknown state
+      module: "19"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-248: Uncaught Exception"]
+      owasp: ["A04:2021 - Insecure Design"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: process.on("uncaughtException", ...)
+          - pattern: process.on("unhandledRejection", ...)
+      - pattern-not-regex: '(?s)\bexit\s*\('
+      - pattern-not-regex: '(?s)\bthrow\b'

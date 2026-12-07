@@ -1,0 +1,144 @@
+# Original rules written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# ROUTE INVENTORY for module 03 (see express.yml header). FastAPI routes. The decorator shape @<obj>.<verb>("<path>")
+# is identical in Flask 2+, so these rules also report Flask shortcut routes; the adapter picks Flask or FastAPI from
+# the import rules in flask.yml (api-route-py-import-flask / -fastapi).
+#
+# How the adapter combines them:
+#  - APIRouter(prefix="/items") (same file) and app.include_router(router, prefix="/v1") are added in front of the
+#    path. A router imported from another file is linked through the import rules in flask.yml.
+#  - Auth: a Depends(<auth-looking name>) inside the route's range (function parameters or decorator
+#    dependencies=[...]), or an APIRouter(dependencies=[Depends(<auth-looking>)]) on the route's router, gives
+#    "middleware_detected"; otherwise "none_detected" (heuristic; a global app dependency is not visible).
+#
+# UNCERTAIN (verify with `semgrep --test`, none of this has been run): decorator patterns with additional decorators
+# or a multi-line signature; the reported range start (decorator line expected).
+rules:
+  - id: api-route-fastapi-route
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): FastAPI/Flask shortcut-decorator route."
+    metadata:
+      purpose: inventory
+      framework: fastapi
+      shape: route
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: |
+              @$APP.$METHOD($PATH, ...)
+              def $F(...):
+                  ...
+          - pattern: |
+              @$APP.$METHOD($PATH, ...)
+              async def $F(...):
+                  ...
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: '^(get|post|put|patch|delete|head|options|trace)$'
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '^[rRbBuU]?(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*")$'
+
+  # Path is an f-string or a variable.
+  - id: api-route-fastapi-route-dynamic
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): shortcut-decorator route whose path is computed at run time."
+    metadata:
+      purpose: inventory
+      framework: fastapi
+      shape: route-dynamic
+      confidence: LOW
+    patterns:
+      - pattern-either:
+          - pattern: |
+              @$APP.$METHOD($PATH, ...)
+              def $F(...):
+                  ...
+          - pattern: |
+              @$APP.$METHOD($PATH, ...)
+              async def $F(...):
+                  ...
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: '^(get|post|put|patch|delete|head|options|trace)$'
+      - metavariable-regex:
+          metavariable: $PATH
+          # Not a (prefixed) plain string literal: f-strings, variables, concatenations. UNCERTAIN: lookahead support.
+          regex: '^(?![rRbBuU]?(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*")$)'
+
+  # router = APIRouter(prefix="/items", ...)
+  - id: api-route-fastapi-router-prefix
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): FastAPI router with a prefix."
+    metadata:
+      purpose: inventory
+      framework: fastapi
+      shape: mount
+      confidence: MEDIUM
+    patterns:
+      - pattern: $R = APIRouter(..., prefix=$PREFIX, ...)
+      - metavariable-regex:
+          metavariable: $PREFIX
+          regex: '^(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*")$'
+
+  # app.include_router(items_router, prefix="/v1")
+  - id: api-route-fastapi-include-prefix
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): FastAPI router included under a prefix."
+    metadata:
+      purpose: inventory
+      framework: fastapi
+      shape: mount
+      confidence: MEDIUM
+    patterns:
+      - pattern: $APP.include_router($R, ..., prefix=$PREFIX, ...)
+      - metavariable-regex:
+          metavariable: $PREFIX
+          regex: '^(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*")$'
+
+  # app.include_router(items_router)  (no prefix; needed to link an imported router to its file)
+  - id: api-route-fastapi-include
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): FastAPI router included."
+    metadata:
+      purpose: inventory
+      framework: fastapi
+      shape: mount
+      confidence: MEDIUM
+    pattern: $APP.include_router($R)
+
+  # Depends(get_current_user) anywhere; the adapter checks it lies inside a route's range.
+  - id: api-route-fastapi-depends-auth
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): Depends() with an authentication-looking name."
+    metadata:
+      purpose: inventory
+      framework: fastapi
+      shape: auth-hint
+      confidence: LOW
+    patterns:
+      - pattern: Depends($DEP)
+      - metavariable-regex:
+          metavariable: $DEP
+          regex: '(?i).*(auth|current_user|get_user|token|jwt|login|session|verify|oauth2|security)'
+
+  # router = APIRouter(dependencies=[Depends(get_current_user)]): every route of that router is covered.
+  - id: api-route-fastapi-router-auth
+    languages: [python]
+    severity: INFO
+    message: "API route inventory record (not a finding): router-wide dependency with an authentication-looking name."
+    metadata:
+      purpose: inventory
+      framework: fastapi
+      shape: receiver-auth-hint
+      confidence: LOW
+    patterns:
+      - pattern: $R = APIRouter(..., dependencies=$DEPS, ...)
+      - metavariable-regex:
+          metavariable: $DEPS
+          regex: '(?i).*(auth|current_user|get_user|token|jwt|login|session|verify|oauth2|security)'

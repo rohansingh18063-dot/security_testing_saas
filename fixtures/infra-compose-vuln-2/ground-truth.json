@@ -1,0 +1,38 @@
+{
+  "fixture": "infra-compose-vuln-2",
+  "kind": "vulnerable",
+  "language": "compose",
+  "issues": [
+    {
+      "id": "CO08-001",
+      "moduleId": "13",
+      "category": "compose-host-network",
+      "file": "docker-compose.yml",
+      "line": 4,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "network_mode: host"
+    },
+    {
+      "id": "CO08-002",
+      "moduleId": "13",
+      "category": "compose-secret-in-env",
+      "file": "docker-compose.yml",
+      "line": 6,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Literal password in environment (placeholder)"
+    },
+    {
+      "id": "CO08-003",
+      "moduleId": "13",
+      "category": "compose-secret-in-env",
+      "file": "docker-compose.yml",
+      "line": 11,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Literal password in environment (placeholder)"
+    }
+  ],
+  "lookAlikes": []
+}

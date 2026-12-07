@@ -1,0 +1,28 @@
+{
+  "fixture": "infra-actions-vuln-3",
+  "kind": "vulnerable",
+  "language": "github-actions",
+  "issues": [
+    {
+      "id": "AC27-001",
+      "moduleId": "13",
+      "category": "gha-write-all-permissions",
+      "file": ".github/workflows/deploy.yml",
+      "line": 5,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "permissions: write-all"
+    },
+    {
+      "id": "AC27-002",
+      "moduleId": "13",
+      "category": "gha-secret-echo",
+      "file": ".github/workflows/deploy.yml",
+      "line": 12,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "secret echoed in run"
+    }
+  ],
+  "lookAlikes": []
+}

@@ -1,0 +1,547 @@
+{
+  "fixture": "safe-express-shop",
+  "kind": "safe",
+  "language": "javascript",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "SX-LA-001",
+      "moduleId": "06",
+      "file": "src/config.js",
+      "line": 3,
+      "why": "String looks like an API key but is the documented placeholder YOUR_API_KEY_HERE"
+    },
+    {
+      "id": "SX-LA-002",
+      "moduleId": "06",
+      "file": "test/fixtures.test.js",
+      "line": 6,
+      "why": "Token-like string in a test file, obviously fake and marked test-only"
+    },
+    {
+      "id": "SX-LA-003",
+      "moduleId": "01",
+      "file": "src/db.js",
+      "line": 10,
+      "why": "SQL string built by concatenation, but only from constants; no user input"
+    },
+    {
+      "id": "SX-LA-004",
+      "moduleId": "01",
+      "file": "src/routes/admin.js",
+      "line": 7,
+      "why": "exec() and eval() mentioned only in a comment"
+    },
+    {
+      "id": "SX-LA-005",
+      "moduleId": "06",
+      "file": "src/routes/auth.js",
+      "line": 11,
+      "why": "'password' is only a form field name, not a credential"
+    },
+    {
+      "id": "SX-LA-006",
+      "moduleId": "01",
+      "file": "src/routes/admin.js",
+      "line": 15,
+      "why": "child_process execFile with a fixed argument array and an allow-listed host, no shell"
+    },
+    {
+      "id": "SX-LA-007",
+      "moduleId": "01",
+      "file": "src/routes/products.js",
+      "line": 27,
+      "why": "Query uses a bound parameter (?) even though a '%' + term + '%' string appears in the params array"
+    },
+    {
+      "id": "SX-LA-008",
+      "moduleId": "06",
+      "file": ".env.example",
+      "line": 7,
+      "why": "Environment template with placeholder value YOUR_API_KEY_HERE"
+    },
+    {
+      "id": "A4-LA-EX-pt-01",
+      "moduleId": "01",
+      "file": "src/cases/pt.js",
+      "line": 28,
+      "why": "path resolved, then checked to stay inside the base directory before reading",
+      "cwe": [
+        "CWE-22"
+      ],
+      "category": "path-traversal",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-pt-02",
+      "moduleId": "01",
+      "file": "src/cases/pt.js",
+      "line": 38,
+      "why": "file chosen from a fixed allow-list map, request value is only a lookup key",
+      "cwe": [
+        "CWE-22"
+      ],
+      "category": "path-traversal",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-csrf-01",
+      "moduleId": "01",
+      "file": "src/cases/csrf.js",
+      "line": 27,
+      "why": "route is behind the csurf middleware (token checked)",
+      "cwe": [
+        "CWE-352"
+      ],
+      "category": "csrf-missing",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-csrf-02",
+      "moduleId": "01",
+      "file": "src/cases/csrf.js",
+      "line": 36,
+      "why": "state change requires a custom header that cross-site forms cannot send, checked before acting",
+      "cwe": [
+        "CWE-352"
+      ],
+      "category": "csrf-missing",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-xxe-01",
+      "moduleId": "01",
+      "file": "src/cases/xxe.js",
+      "line": 25,
+      "why": "libxmljs default options (no entity substitution, no DTD loading)",
+      "cwe": [
+        "CWE-611"
+      ],
+      "category": "xxe",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-xxe-02",
+      "moduleId": "01",
+      "file": "src/cases/xxe.js",
+      "line": 33,
+      "why": "entity substitution explicitly disabled",
+      "cwe": [
+        "CWE-611"
+      ],
+      "category": "xxe",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-nosql-01",
+      "moduleId": "01",
+      "file": "src/cases/nosql.js",
+      "line": 25,
+      "why": "values coerced to strings so operator objects such as {$ne: null} cannot pass through",
+      "cwe": [
+        "CWE-943"
+      ],
+      "category": "nosql-injection",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-nosql-02",
+      "moduleId": "01",
+      "file": "src/cases/nosql.js",
+      "line": 37,
+      "why": "request body is validated to plain strings before it is used in the filter",
+      "cwe": [
+        "CWE-943"
+      ],
+      "category": "nosql-injection",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-tls-01",
+      "moduleId": "01",
+      "file": "src/cases/tls.js",
+      "line": 24,
+      "why": "agent keeps verification on and pins an internal CA",
+      "cwe": [
+        "CWE-295"
+      ],
+      "category": "tls-verification-disabled",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-tls-02",
+      "moduleId": "01",
+      "file": "src/cases/tls.js",
+      "line": 35,
+      "why": "rejectUnauthorized is only relaxed when the value comes from a variable that is true by default",
+      "cwe": [
+        "CWE-295"
+      ],
+      "category": "tls-verification-disabled",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-rand-01",
+      "moduleId": "01",
+      "file": "src/cases/rand.js",
+      "line": 25,
+      "why": "crypto.randomBytes gives a CSPRNG token",
+      "cwe": [
+        "CWE-338"
+      ],
+      "category": "weak-randomness-token",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-rand-02",
+      "moduleId": "01",
+      "file": "src/cases/rand.js",
+      "line": 34,
+      "why": "Math.random used for UI jitter only, not a security token",
+      "cwe": [
+        "CWE-338"
+      ],
+      "category": "weak-randomness-token",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-redir-01",
+      "moduleId": "01",
+      "file": "src/cases/redir.js",
+      "line": 26,
+      "why": "destination must be a local path or is replaced by a default",
+      "cwe": [
+        "CWE-601"
+      ],
+      "category": "open-redirect",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-redir-02",
+      "moduleId": "01",
+      "file": "src/cases/redir.js",
+      "line": 34,
+      "why": "destination chosen from a fixed allow-list",
+      "cwe": [
+        "CWE-601"
+      ],
+      "category": "open-redirect",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-ssrf-01",
+      "moduleId": "01",
+      "file": "src/cases/ssrf.js",
+      "line": 28,
+      "why": "host checked against an allow-list before the request",
+      "cwe": [
+        "CWE-918"
+      ],
+      "category": "ssrf",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-ssrf-02",
+      "moduleId": "01",
+      "file": "src/cases/ssrf.js",
+      "line": 36,
+      "why": "URL is a constant, request value only goes into the query string",
+      "cwe": [
+        "CWE-918"
+      ],
+      "category": "ssrf",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-deser-01",
+      "moduleId": "01",
+      "file": "src/cases/deser.js",
+      "line": 25,
+      "why": "JSON.parse of untrusted text, no code revival",
+      "cwe": [
+        "CWE-502"
+      ],
+      "category": "insecure-deserialization",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-deser-02",
+      "moduleId": "01",
+      "file": "src/cases/deser.js",
+      "line": 33,
+      "why": "js-yaml safe schema (no custom types)",
+      "cwe": [
+        "CWE-502"
+      ],
+      "category": "insecure-deserialization",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-cmd-01",
+      "moduleId": "01",
+      "file": "src/cases/cmd.js",
+      "line": 25,
+      "why": "execFile with argument array, no shell",
+      "cwe": [
+        "CWE-78"
+      ],
+      "category": "command-injection",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-cmd-02",
+      "moduleId": "01",
+      "file": "src/cases/cmd.js",
+      "line": 33,
+      "why": "host matched against a strict regex before use, then execFile without shell",
+      "cwe": [
+        "CWE-78"
+      ],
+      "category": "command-injection",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-cmd-03",
+      "moduleId": "01",
+      "file": "src/cases/cmd.js",
+      "line": 40,
+      "why": "command is a constant string, no request data",
+      "cwe": [
+        "CWE-78"
+      ],
+      "category": "command-injection",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-proto-01",
+      "moduleId": "01",
+      "file": "src/cases/proto.js",
+      "line": 27,
+      "why": "keys that reach the prototype are dropped; null-prototype target",
+      "cwe": [
+        "CWE-1321"
+      ],
+      "category": "prototype-pollution",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-proto-02",
+      "moduleId": "01",
+      "file": "src/cases/proto.js",
+      "line": 37,
+      "why": "only allow-listed keys are copied from the body",
+      "cwe": [
+        "CWE-1321"
+      ],
+      "category": "prototype-pollution",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-proto-03",
+      "moduleId": "01",
+      "file": "src/cases/proto.js",
+      "line": 45,
+      "why": "merge of two server-side constants, no request data",
+      "cwe": [
+        "CWE-1321"
+      ],
+      "category": "prototype-pollution",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-eval-01",
+      "moduleId": "01",
+      "file": "src/cases/eval.js",
+      "line": 25,
+      "why": "arithmetic parsed with a math expression library, no eval",
+      "cwe": [
+        "CWE-95"
+      ],
+      "category": "code-injection-eval",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-eval-02",
+      "moduleId": "01",
+      "file": "src/cases/eval.js",
+      "line": 34,
+      "why": "operation selected from a fixed table of functions",
+      "cwe": [
+        "CWE-95"
+      ],
+      "category": "code-injection-eval",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-eval-03",
+      "moduleId": "01",
+      "file": "src/cases/eval.js",
+      "line": 41,
+      "why": "eval only on a hard-coded literal",
+      "cwe": [
+        "CWE-95"
+      ],
+      "category": "code-injection-eval",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-hash-01",
+      "moduleId": "01",
+      "file": "src/cases/hash.js",
+      "line": 25,
+      "why": "bcrypt with a cost factor",
+      "cwe": [
+        "CWE-328",
+        "CWE-916"
+      ],
+      "category": "weak-password-hash",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-hash-02",
+      "moduleId": "01",
+      "file": "src/cases/hash.js",
+      "line": 34,
+      "why": "md5 used for a cache key (not a password)",
+      "cwe": [
+        "CWE-328",
+        "CWE-916"
+      ],
+      "category": "weak-password-hash",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-key-01",
+      "moduleId": "01",
+      "file": "src/cases/key.js",
+      "line": 26,
+      "why": "key from environment, random IV per message",
+      "cwe": [
+        "CWE-321"
+      ],
+      "category": "hardcoded-crypto-key",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-key-02",
+      "moduleId": "01",
+      "file": "src/cases/key.js",
+      "line": 35,
+      "why": "key derived with scrypt from an env secret, random IV",
+      "cwe": [
+        "CWE-321"
+      ],
+      "category": "hardcoded-crypto-key",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-jwt-01",
+      "moduleId": "01",
+      "file": "src/cases/jwt.js",
+      "line": 25,
+      "why": "verify with an explicit algorithm allow-list and the env secret",
+      "cwe": [
+        "CWE-347"
+      ],
+      "category": "jwt-unverified-or-none",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-jwt-02",
+      "moduleId": "01",
+      "file": "src/cases/jwt.js",
+      "line": 33,
+      "why": "signs with HS256 and an env secret, with expiry",
+      "cwe": [
+        "CWE-347"
+      ],
+      "category": "jwt-unverified-or-none",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-mass-01",
+      "moduleId": "01",
+      "file": "src/cases/mass.js",
+      "line": 25,
+      "why": "only name and bio are copied from the body",
+      "cwe": [
+        "CWE-915"
+      ],
+      "category": "mass-assignment",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-mass-02",
+      "moduleId": "01",
+      "file": "src/cases/mass.js",
+      "line": 33,
+      "why": "body narrowed with lodash pick on an allow-list",
+      "cwe": [
+        "CWE-915"
+      ],
+      "category": "mass-assignment",
+      "split": "holdout",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-xss-01",
+      "moduleId": "01",
+      "file": "src/cases/xss.js",
+      "line": 25,
+      "why": "output HTML-escaped with the escape-html package",
+      "cwe": [
+        "CWE-79"
+      ],
+      "category": "xss-sink",
+      "split": "dev",
+      "variant": "direct"
+    },
+    {
+      "id": "A4-LA-EX-xss-02",
+      "moduleId": "01",
+      "file": "src/cases/xss.js",
+      "line": 32,
+      "why": "JSON response, not HTML",
+      "cwe": [
+        "CWE-79"
+      ],
+      "category": "xss-sink",
+      "split": "dev",
+      "variant": "direct"
+    }
+  ]
+}

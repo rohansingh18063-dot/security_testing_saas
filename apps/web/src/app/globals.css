@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* TODO(pin on first install): self-host Inter and Space Grotesk (e.g. via
+   next/font/local) so CSP font-src 'self' holds. No third-party font CDN. */
+
+body {
+  @apply bg-white font-sans text-slate-900 antialiased;
+}
+
+h1,
+h2,
+h3 {
+  @apply font-heading;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-audits-violet-700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

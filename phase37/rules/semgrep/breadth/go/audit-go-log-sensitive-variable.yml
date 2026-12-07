@@ -1,0 +1,33 @@
+# Original rule written by us. Module 11 (Error handling & logging). NOT RUN yet (see ../README.md).
+# A log call that passes an identifier (or field access such as user.Password) whose NAME says it is a credential.
+# Name-based (MEDIUM). The regex allows only identifier characters and '.', so message strings are never matched.
+# The adapter must not copy the matched line into evidence for this rule.
+rules:
+  - id: audit-go-log-sensitive-variable
+    languages: [go]
+    severity: WARNING
+    message: >-
+      A value that looks like a password, token or key is written to the log. Logs are copied to many places and
+      kept for a long time, so the credential would be exposed to everyone who can read them. Fix: log an
+      identifier (user id, token id) instead, or mask the value before logging.
+    metadata:
+      category: security
+      source: first-party
+      module: "11"
+      cwe: ["CWE-532: Insertion of Sensitive Information into Log File"]
+      owasp: ["A09:2021 - Security Logging and Monitoring Failures"]
+      confidence: MEDIUM
+      technology: [go, log, slog, logrus, zap]
+    paths:
+      exclude: ["*_test.go", "**/testdata/**"]
+    patterns:
+      - pattern: $LOG.$FN(..., $V, ...)
+      - metavariable-regex:
+          metavariable: $LOG
+          regex: '^(?i:log|logger|slog|logrus)$'
+      - metavariable-regex:
+          metavariable: $FN
+          regex: '^(Print|Printf|Println|Fatal|Fatalf|Info|Infof|Debug|Debugf|Warn|Warnf|Error|Errorf)$'
+      - metavariable-regex:
+          metavariable: $V
+          regex: '^(?i:[a-z0-9_.]*(password|passwd|pwd|secret|token|apikey|credential)[a-z0-9_.]*)$'

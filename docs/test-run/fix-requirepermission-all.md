@@ -1,0 +1,12 @@
+- step1: read docs; permission ids are NOT DB-validated (org_roles.permissions text[] with only cardinality check) so no migration 0037 needed
+- step1 done: catalogue +3 grantable (remediation.read[default member], monitoring.manage, notifications.manage) +9 ownerOnly (keys.manage, ai.settings.manage, residency.manage, sandbox.manage, live.manage, support_access.manage, github_write.manage, remediation.approve, remediation.apply); billing reuses existing org.billing
+- step2 done: @Roles('owner') replaced in 9 controllers (RolesGuard removed); @RequirePermission added to remediation, github-write, live-targets, ai, advisory, readiness, reports-pdf, t2, security-modules, sandbox/live-results reads; unguarded plain reads in billing/monitoring/notifications/residency/ai-usage/org reads left as before; github.controller, sso (already decorated), compliance (staff token/public), orgs untouched
+- step3a: api tsc 0 errors
+- step2b: web monitoring+notifications pages now use useMyPermissions/hasPermission (monitoring.manage, notifications.manage); web tsc 0 errors
+- step3/4: shared dist rebuilt (jest resolves @audit/shared to dist); new apps/api/src/rbac/route-permissions.spec.ts (100 tests: owner/default member/custom role matrix over 18 controllers, real SessionGuard); support-access spec updated to PERMISSIONS_KEY; touched-dir jest 96 suites 1567+ tests green after fix
+- step3c: docs/sso.md and CONTRACT-CHANGES.md updated; full api jest started in background (docs/test-run/_api-jest.log)
+- step5a: api jest 170 suites / 2575 tests pass
+- step5b: shared 634, web 623 pass
+- step5c: tenant-isolation 20 files 1067/1067 pass
+- step6: api dist rebuilt; e2e driver .cache/p37/run-rbac-all.sh (smoke then phase37 on) launched in background, logs .cache/logs/rbac-*.log
+- step6 done: e2e-smoke 85/85 (first run aborted with 'fetch failed' while polling an audit, same transient as before; clean rerun passed), phase37 STAGE=on 241/241; all started processes stopped

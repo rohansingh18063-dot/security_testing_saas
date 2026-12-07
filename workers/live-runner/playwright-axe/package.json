@@ -1,0 +1,11 @@
+{
+  "name": "audit-live-playwright-axe",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Container-only package for the browser/axe live runner. Not a workspace member; installed inside the image.",
+  "dependencies": {
+    "playwright": "1.49.0",
+    "@axe-core/playwright": "4.10.0"
+  }
+}

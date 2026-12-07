@@ -1,0 +1,170 @@
+# Original rules written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# ROUTE INVENTORY for module 03 (see express.yml header). NestJS controller decorators.
+#
+# How the adapter combines them: a method hit (@Get("x")) is placed under the controller hit (@Controller("users"))
+# whose line range contains it; the global prefix (app.setGlobalPrefix) is added in front. Auth: a @UseGuards(...)
+# hit on the class (range contains the route) or on the same method (same end line) gives "middleware_detected";
+# otherwise "unknown", because guards can also be registered globally (APP_GUARD) and we cannot see that here.
+#
+# UNCERTAIN (verify with `semgrep --test`, none of this has been run):
+#  - decorator patterns: whether `@Get($P) $FN(...) {...}` still matches a method that carries OTHER decorators
+#    as well (for example @UseGuards before @Get), and which line the reported range starts on (decorator or name).
+#  - whether `class $C {...}` matches an `export class` / `export default class` carrying decorators.
+# If a pattern does not match in the real run, the endpoint is simply missing from the inventory; the module then
+# reports what it found and never claims completeness (README: "best-effort").
+rules:
+  # @Controller("users") class UsersController { ... }
+  - id: api-route-nest-controller
+    languages: [typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): NestJS controller with a path prefix."
+    metadata:
+      purpose: inventory
+      framework: nestjs
+      shape: controller
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: |
+              @Controller($PREFIX)
+              class $C { ... }
+          - pattern: |
+              @Controller({..., path: $PREFIX, ...})
+              class $C { ... }
+      - metavariable-regex:
+          metavariable: $PREFIX
+          regex: '^(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*"|\x60([^\x60\\]|\\.)*\x60)$'
+
+  # @Controller() class X { ... }: controller without a prefix (still needed to know a route lives in a controller).
+  - id: api-route-nest-controller-bare
+    languages: [typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): NestJS controller without a path prefix."
+    metadata:
+      purpose: inventory
+      framework: nestjs
+      shape: controller-bare
+      confidence: MEDIUM
+    pattern: |
+      @Controller()
+      class $C { ... }
+
+  # @Get("profile") handler() { ... }  (with a literal path)
+  - id: api-route-nest-method
+    languages: [typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): NestJS route method with a path."
+    metadata:
+      purpose: inventory
+      framework: nestjs
+      shape: method
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: |
+              @$VERB($PATH)
+              $FN(...) { ... }
+          - pattern: |
+              @$VERB($PATH)
+              async $FN(...) { ... }
+      - metavariable-regex:
+          metavariable: $VERB
+          regex: '^(Get|Post|Put|Patch|Delete|Head|Options|All)$'
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '^(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*"|\x60([^\x60\\]|\\.)*\x60)$'
+
+  # @Get() handler() { ... }  (route is the controller prefix itself)
+  - id: api-route-nest-method-root
+    languages: [typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): NestJS route method without a path."
+    metadata:
+      purpose: inventory
+      framework: nestjs
+      shape: method-root
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: |
+              @$VERB()
+              $FN(...) { ... }
+          - pattern: |
+              @$VERB()
+              async $FN(...) { ... }
+      - metavariable-regex:
+          metavariable: $VERB
+          regex: '^(Get|Post|Put|Patch|Delete|Head|Options|All)$'
+
+  # @Get(variable) handler() { ... }: the path is not a literal.
+  - id: api-route-nest-method-dynamic
+    languages: [typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): NestJS route method whose path is computed."
+    metadata:
+      purpose: inventory
+      framework: nestjs
+      shape: method-dynamic
+      confidence: LOW
+    patterns:
+      - pattern-either:
+          - pattern: |
+              @$VERB($PATH)
+              $FN(...) { ... }
+          - pattern: |
+              @$VERB($PATH)
+              async $FN(...) { ... }
+      - metavariable-regex:
+          metavariable: $VERB
+          regex: '^(Get|Post|Put|Patch|Delete|Head|Options|All)$'
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '^(?!(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*"|\x60([^\x60\\]|\\.)*\x60)$)'
+
+  # @UseGuards(AuthGuard("jwt")) on a method.
+  - id: api-route-nest-guard-method
+    languages: [typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): NestJS method with a guard decorator."
+    metadata:
+      purpose: inventory
+      framework: nestjs
+      shape: auth-hint-method
+      confidence: LOW
+    pattern-either:
+      - pattern: |
+          @UseGuards(...)
+          $FN(...) { ... }
+      - pattern: |
+          @UseGuards(...)
+          async $FN(...) { ... }
+
+  # @UseGuards(...) on a whole controller class.
+  - id: api-route-nest-guard-class
+    languages: [typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): NestJS controller with a guard decorator."
+    metadata:
+      purpose: inventory
+      framework: nestjs
+      shape: auth-hint-class
+      confidence: LOW
+    pattern: |
+      @UseGuards(...)
+      class $C { ... }
+
+  # app.setGlobalPrefix("api"): added in front of every NestJS route in the scan.
+  - id: api-route-nest-global-prefix
+    languages: [typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): NestJS global route prefix."
+    metadata:
+      purpose: inventory
+      framework: nestjs
+      shape: global-prefix
+      confidence: MEDIUM
+    patterns:
+      - pattern: $APP.setGlobalPrefix($PREFIX, ...)
+      - metavariable-regex:
+          metavariable: $PREFIX
+          regex: '^(\x27([^\x27\\]|\\.)*\x27|"([^"\\]|\\.)*"|\x60([^\x60\\]|\\.)*\x60)$'

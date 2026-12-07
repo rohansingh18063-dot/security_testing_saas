@@ -1,0 +1,10 @@
+services:
+  worker:
+    image: example/worker:3.1.0
+    user: root
+    environment:
+      - QUEUE_API_SECRET=changeme-fixture-not-real
+    cap_add:
+      - SYS_ADMIN
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro

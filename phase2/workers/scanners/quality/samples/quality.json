@@ -1,0 +1,43 @@
+{
+  "_note": "Hand-written illustrative sample in the shape assemble.mjs writes. Not real tool output.",
+  "schema": "quality/1",
+  "tools": { "dependencyCruiser": "16.8.0", "madge": "8.0.0", "typescript": "5.6.3" },
+  "status": { "metrics": "ok", "depcruise": "ok", "madgeCircular": "ok", "madgeOrphans": "ok" },
+  "exitCodes": { "metrics_rc": "0", "depcruise_rc": "0", "madge_circular_rc": "1", "madge_orphans_rc": "0" },
+  "metrics": {
+    "filesAnalysed": 120,
+    "largeFiles": [
+      { "file": "src/legacy/report.ts", "lines": 2400 },
+      { "file": "src/big.ts", "lines": 1001 },
+      { "file": "src/medium.ts", "lines": 700 }
+    ],
+    "complexFunctions": [
+      { "file": "src/legacy/report.ts", "name": "buildReport", "line": 88, "complexity": 41 },
+      { "file": "src/x.ts", "name": "<anonymous>", "line": 10, "complexity": 26 },
+      { "file": "src/y.ts", "name": "okEnough", "line": 5, "complexity": 18 }
+    ],
+    "skipped": { "symlink": 0, "too_large": 0, "binary": 0, "parse_error": 0 },
+    "truncated": false,
+    "truncatedReasons": []
+  },
+  "depcruiseCycles": [
+    {
+      "from": "src/util/b.ts",
+      "to": "src/util/a.ts",
+      "cycle": [
+        { "name": "src/util/a.ts", "dependencyTypes": ["local"] },
+        { "name": "src/util/b.ts", "dependencyTypes": ["local"] }
+      ]
+    },
+    {
+      "from": "src/util/a.ts",
+      "to": "src/util/b.ts",
+      "cycle": [
+        { "name": "src/util/b.ts", "dependencyTypes": ["local"] },
+        { "name": "src/util/a.ts", "dependencyTypes": ["local"] }
+      ]
+    }
+  ],
+  "madgeCycles": [["src/p.ts", "src/q.ts"]],
+  "orphanModules": ["src/orphan.ts"]
+}

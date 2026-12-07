@@ -1,0 +1,28 @@
+{
+  "fixture": "infra-terraform-vuln-1",
+  "kind": "vulnerable",
+  "language": "terraform",
+  "issues": [
+    {
+      "id": "TE19-001",
+      "moduleId": "13",
+      "category": "tf-public-s3",
+      "file": "main.tf",
+      "line": 7,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "acl public-read"
+    },
+    {
+      "id": "TE19-002",
+      "moduleId": "13",
+      "category": "tf-iam-wildcard",
+      "file": "main.tf",
+      "line": 16,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Action * on Resource *"
+    }
+  ],
+  "lookAlikes": []
+}

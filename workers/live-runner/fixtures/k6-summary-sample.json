@@ -1,0 +1,9 @@
+{
+  "state": { "testRunDurationMs": 60000 },
+  "metrics": {
+    "http_reqs": { "type": "counter", "values": { "count": 600, "rate": 10 } },
+    "http_req_duration": { "type": "trend", "values": { "avg": 120.5, "med": 98.2, "p(90)": 210, "p(95)": 250.44, "p(99)": 480.9 } },
+    "http_req_failed": { "type": "rate", "values": { "rate": 0.01 } },
+    "vus_max": { "type": "gauge", "values": { "max": 5, "value": 0 } }
+  }
+}

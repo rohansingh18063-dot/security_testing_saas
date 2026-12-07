@@ -1,0 +1,35 @@
+# Original rule written by us. Module 11 (Error handling & logging). NOT RUN yet (see ../README.md).
+# Flags an exception's message/toString being returned in a Spring response body from inside a catch block or an
+# @ExceptionHandler method. Exception messages often carry SQL, file paths, hostnames or user data.
+# The nested pattern-inside forms are the least certain part of this rule: TODO(pin on first install) confirm the
+# @ExceptionHandler form matches on the pinned Semgrep version; the catch-block form is the primary case.
+rules:
+  - id: audit-java-exception-message-in-response
+    languages: [java]
+    severity: WARNING
+    message: >-
+      The text of an exception is sent back to the caller in the HTTP response. Exception messages often contain
+      SQL, file paths, internal host names or other users' data, which helps an attacker and leaks private
+      information. Fix: log the exception on the server and return a generic message with an error id.
+    metadata:
+      category: security
+      source: first-party
+      module: "11"
+      cwe: ["CWE-209: Generation of Error Message Containing Sensitive Information"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: MEDIUM
+      technology: [java, spring]
+    paths:
+      exclude: ["**/src/test/**", "*Test.java", "*Tests.java", "*IT.java"]
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              try { ... } catch ($T $E) { ... }
+          - pattern-inside: |
+              @ExceptionHandler(...)
+              $RET $M(..., $T $E, ...) { ... }
+      - pattern-either:
+          - pattern: $R.body($E.getMessage())
+          - pattern: $R.body($E.toString())
+          - pattern: new ResponseEntity<>($E.getMessage(), ...)
+          - pattern: new ResponseEntity<>($E.toString(), ...)

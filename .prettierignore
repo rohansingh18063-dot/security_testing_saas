@@ -1,0 +1,8 @@
+fixtures/
+# Semgrep test files carry "ruleid:" / "ok:" annotation comments tied to exact lines; never reformat them.
+rules/semgrep/tests/
+node_modules/
+dist/
+.next/
+coverage/
+pnpm-lock.yaml

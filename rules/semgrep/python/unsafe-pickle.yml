@@ -1,0 +1,25 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-unsafe-pickle-load
+    languages: [python]
+    severity: ERROR
+    message: >-
+      pickle can run arbitrary code while loading. Never unpickle data that a user or another system can
+      influence (cookies, uploads, network, shared storage). Use JSON or another data-only format instead.
+    metadata:
+      cwe: ["CWE-502: Deserialization of Untrusted Data"]
+      owasp: ["A08:2021 - Software and Data Integrity Failures"]
+      confidence: HIGH
+      category: security
+      technology: [python]
+    patterns:
+      - pattern-either:
+          - pattern: pickle.loads(...)
+          - pattern: pickle.load(...)
+          - pattern: cPickle.loads(...)
+          - pattern: cPickle.load(...)
+          - pattern: _pickle.loads(...)
+          - pattern: _pickle.load(...)
+      # Loading a hard-coded literal is not attacker-controlled.
+      - pattern-not: pickle.loads("...")
+      - pattern-not: pickle.loads(b"...")

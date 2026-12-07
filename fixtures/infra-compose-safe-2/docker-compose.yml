@@ -1,0 +1,12 @@
+services:
+  web:
+    image: example/web:2.0.1
+    network_mode: bridge
+    user: "10001:10001"
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?set in the deployment environment}
+      NODE_ENV: production
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

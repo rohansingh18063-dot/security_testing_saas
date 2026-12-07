@@ -1,0 +1,33 @@
+# OPTIONAL egress-allowlist registry proxy for Mode B installs. DESIGN ARTEFACT, NOT RUN, NOT APPROVED.
+# Mode B default is NO network. This file exists only for orgs/runs that explicitly opt in to
+# "allowRegistryProxyForInstall" AND where the platform operator configured SANDBOX_REGISTRY_NETWORK +
+# SANDBOX_REGISTRY_PROXY_URL. Skipping it is always safe: installs then must work offline (vendored deps).
+#
+# Topology:
+#   sandbox container --(audit-sandbox-egress, Docker `internal: true`: no route to anything else)--> registry-proxy
+#   registry-proxy --(audit-sandbox-upstream, normal bridge)--> registry.npmjs.org / pypi.org / files.pythonhosted.org ONLY
+# The sandbox network has no default gateway to the outside, so a run cannot reach any host except the proxy; the
+# proxy only forwards GET/HEAD to three upstream hostnames and caps response size.
+# Residual risks stated honestly (docs/sandbox-gate-G4.md section 6): data can leave through URLs/headers of allowed GETs
+# (a covert channel to an attacker-controlled PACKAGE NAME on the public registry is possible); the proxy sees all
+# requests (log names only); package contents are untrusted input to the sandbox.
+services:
+  registry-proxy:
+    image: nginx:1.27-alpine   # TODO(pin digest on first pull)
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/var/cache/nginx:size=256m", "/var/run:size=1m", "/tmp:size=16m"]
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      audit-sandbox-egress: { aliases: [registry-proxy] }
+      audit-sandbox-upstream: {}
+    deploy:
+      resources: { limits: { cpus: "1", memory: 512M } }
+networks:
+  audit-sandbox-egress:
+    name: audit-sandbox-egress
+    internal: true
+  audit-sandbox-upstream:
+    name: audit-sandbox-upstream

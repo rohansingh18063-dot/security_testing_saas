@@ -1,0 +1,46 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-ssrf-requests-request-data
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Request data is used as the URL of an outgoing HTTP call. An attacker can make the server call internal
+      services or cloud metadata endpoints (server-side request forgery). Only fetch URLs from a fixed
+      allow-list of hosts, and pass user values as query parameters of a constant URL.
+    metadata:
+      cwe: ["CWE-918: Server-Side Request Forgery (SSRF)"]
+      owasp: ["A10:2021 - Server-Side Request Forgery"]
+      confidence: HIGH
+      category: security
+      technology: [python, flask, requests]
+    mode: taint
+    pattern-sources:
+      - pattern: request.args
+      - pattern: request.form
+      - pattern: request.values
+      - pattern: request.cookies
+      - pattern: request.headers
+      - pattern: request.json
+      - pattern: request.data
+      - pattern: request.get_json(...)
+      - pattern: request.view_args
+    pattern-sinks:
+      # Only the URL argument is a sink; data in params=/json=/headers= of a constant URL is not SSRF.
+      - patterns:
+          - pattern: requests.$M($URL, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^(get|post|put|patch|delete|head|options)$
+          - focus-metavariable: $URL
+      - patterns:
+          - pattern: requests.$M(..., url=$URL, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^(get|post|put|patch|delete|head|options)$
+          - focus-metavariable: $URL
+      - patterns:
+          - pattern: requests.request($METHOD, $URL, ...)
+          - focus-metavariable: $URL
+      - patterns:
+          - pattern: urllib.request.urlopen($URL, ...)
+          - focus-metavariable: $URL

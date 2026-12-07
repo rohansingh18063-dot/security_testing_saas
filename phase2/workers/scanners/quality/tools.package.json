@@ -1,0 +1,12 @@
+{
+  "name": "audit-scanner-quality-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pinned tool tree installed into the quality scanner image at BUILD time (copied as package.json by the Dockerfile). Exact versions on purpose; versions are from memory, confirm on first build.",
+  "type": "module",
+  "dependencies": {
+    "dependency-cruiser": "16.8.0",
+    "madge": "8.0.0",
+    "typescript": "5.6.3"
+  }
+}

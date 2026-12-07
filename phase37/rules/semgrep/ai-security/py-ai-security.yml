@@ -1,0 +1,224 @@
+# Module 20 (AI / LLM security), Python. Written by us from scratch. Static analysis only.
+# STATUS: written, NOT yet run. TODO(verify on first run).
+# SDK shapes assumed (TODO(pin on first install)):
+#   OpenAI-compatible: client.chat.completions.create(...), client.responses.create(...), openai.ChatCompletion.create(...) (legacy)
+#   Anthropic:         client.messages.create(...)
+#   Google:            model.generate_content(...)
+# See js-ai-security.yml for the untrusted-output model. AI assistance can never create, drop or re-grade a finding.
+rules:
+  - id: t2-py-ai-llm-output-to-code-exec
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Text produced by an LLM reaches eval or exec. A prompt-injected or simply wrong reply would run as code on
+      your server. Never execute model output; parse a strict schema and map it to a fixed list of allowed actions.
+    metadata:
+      title: LLM output is executed as code
+      module: "20"
+      category: security
+      source: first-party
+      cwe: ["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"]
+      owasp: ["A03:2021 - Injection", "LLM05:2025 - Improper Output Handling"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    pattern-sources:
+      - pattern: $C.chat.completions.create(...)
+      - pattern: $C.responses.create(...)
+      - pattern: $C.messages.create(...)
+      - pattern: openai.ChatCompletion.create(...)
+      - pattern: $M.generate_content(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: eval($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: exec($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: compile($X, ...)
+          - focus-metavariable: $X
+
+  - id: t2-py-ai-llm-output-to-shell
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Text produced by an LLM is used as a shell command or program name. A prompt-injected reply could run any
+      command on your server. Map model output to a fixed allow-list of commands and pass arguments as a list with
+      shell=False.
+    metadata:
+      title: LLM output is run as a shell command
+      module: "20"
+      category: security
+      source: first-party
+      cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"]
+      owasp: ["A03:2021 - Injection", "LLM05:2025 - Improper Output Handling"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    pattern-sources:
+      - pattern: $C.chat.completions.create(...)
+      - pattern: $C.responses.create(...)
+      - pattern: $C.messages.create(...)
+      - pattern: openai.ChatCompletion.create(...)
+      - pattern: $M.generate_content(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: os.system($X)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: os.popen($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: subprocess.$F($X, ...)
+          - metavariable-regex:
+              metavariable: $F
+              regex: '^(run|call|Popen|check_call|check_output)$'
+          - focus-metavariable: $X
+
+  - id: t2-py-ai-llm-output-to-sql
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Text produced by an LLM is used as the text of a database query. A prompt-injected reply could read, change or
+      delete data. Use parameterised queries built by your code, or a read-only role with a query allow-list.
+    metadata:
+      title: LLM output is run as a database query
+      module: "20"
+      category: security
+      source: first-party
+      cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"]
+      owasp: ["A03:2021 - Injection", "LLM05:2025 - Improper Output Handling"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    pattern-sources:
+      - pattern: $C.chat.completions.create(...)
+      - pattern: $C.responses.create(...)
+      - pattern: $C.messages.create(...)
+      - pattern: openai.ChatCompletion.create(...)
+      - pattern: $M.generate_content(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: $CUR.execute($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: $CUR.executescript($X)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: $CUR.executemany($X, ...)
+          - focus-metavariable: $X
+
+  - id: t2-py-ai-llm-output-to-html
+    mode: taint
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Text produced by an LLM is marked as safe HTML or used as a template. Model output can carry script tags (for
+      example copied from a poisoned document) or template syntax. Render it as plain text or sanitise it with a
+      maintained sanitiser; never use it as a template.
+    metadata:
+      title: LLM output is shown as raw HTML or used as a template (missing output encoding)
+      module: "20"
+      category: security
+      source: first-party
+      cwe: ["CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')", "CWE-1336: Improper Neutralization of Special Elements Used in a Template Engine"]
+      owasp: ["A03:2021 - Injection", "LLM05:2025 - Improper Output Handling"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    pattern-sources:
+      - pattern: $C.chat.completions.create(...)
+      - pattern: $C.responses.create(...)
+      - pattern: $C.messages.create(...)
+      - pattern: openai.ChatCompletion.create(...)
+      - pattern: $M.generate_content(...)
+    pattern-sanitizers:
+      - pattern: bleach.clean(...)
+      - pattern: html.escape(...)
+      - pattern: markupsafe.escape(...)
+      - pattern: escape(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: Markup($X)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: mark_safe($X)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: render_template_string($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: HttpResponse($X, ...)
+          - focus-metavariable: $X
+
+  - id: t2-py-ai-user-input-in-system-prompt
+    mode: taint
+    languages: [python]
+    severity: INFO
+    message: >-
+      Request data is placed inside the SYSTEM prompt. The system prompt carries the highest trust, so a caller can
+      override your rules ("prompt injection"). Keep user text in a user message, fence it as data, and never let it
+      decide what tools or data the model may use. This is a lead: validated profile data in a system prompt can be
+      legitimate.
+    metadata:
+      title: Possible: request data is inserted into the system prompt (prompt injection)
+      module: "20"
+      category: security
+      source: first-party
+      cwe: ["CWE-1427: Improper Neutralization of Input Used for LLM Prompting"]
+      owasp: ["LLM01:2025 - Prompt Injection"]
+      confidence: MEDIUM
+      hypothesis: true
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    pattern-sources:
+      - pattern: request.args
+      - pattern: request.form
+      - pattern: request.json
+      - pattern: request.get_json(...)
+      - pattern: request.GET
+      - pattern: request.POST
+      - pattern: request.data
+    pattern-sinks:
+      - patterns:
+          - pattern: |
+              {..., "role": "system", "content": $X, ...}
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: |
+              {..., "content": $X, "role": "system", ...}
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: $C.messages.create(..., system=$X, ...)
+          - focus-metavariable: $X
+
+  - id: t2-py-ai-no-max-tokens
+    languages: [python]
+    severity: INFO
+    message: >-
+      A chat completion request sets no output limit (max_tokens / max_completion_tokens). A long or looping reply
+      can cost far more than planned. Set a limit and a per-user rate limit.
+    metadata:
+      title: Possible: LLM request has no output length limit (unbounded cost)
+      module: "20"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-770: Allocation of Resources Without Limits or Throttling"]
+      owasp: ["LLM10:2025 - Unbounded Consumption"]
+      confidence: LOW
+      hypothesis: true
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern: $C.chat.completions.create(...)
+      - pattern-not: $C.chat.completions.create(..., max_tokens=$T, ...)
+      - pattern-not: $C.chat.completions.create(..., max_completion_tokens=$T, ...)
+      - pattern-not: $C.chat.completions.create(..., **$KW)

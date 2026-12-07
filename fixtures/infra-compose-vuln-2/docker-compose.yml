@@ -1,0 +1,11 @@
+services:
+  web:
+    image: example/web:2.0.1
+    network_mode: host
+    environment:
+      DB_PASSWORD: changeme-fixture-not-real
+      NODE_ENV: production
+  db:
+    image: postgres:16.4
+    environment:
+      POSTGRES_PASSWORD: changeme-fixture-not-real

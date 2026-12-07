@@ -1,0 +1,22 @@
+# Original rule written by us. Module 02 (AuthN/Z). NOT RUN yet (see ../README.md).
+# A catch-all permitAll() means every URL not matched earlier is open to anonymous users. It is a design choice in
+# some apps (public sites), so it is reported as a review item (MEDIUM confidence), not as proof of a hole.
+rules:
+  - id: audit-java-spring-permit-all-any-request
+    languages: [java]
+    severity: WARNING
+    message: >-
+      Every request that no earlier rule matches is allowed without logging in (anyRequest().permitAll()). Any new
+      endpoint added later is public by default. Fix: end the rule list with anyRequest().authenticated() (or
+      denyAll()) and list the public paths explicitly before it.
+    metadata:
+      category: security
+      source: first-party
+      module: "02"
+      cwe: ["CWE-862: Missing Authorization"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      confidence: MEDIUM
+      technology: [java, spring-security]
+    paths:
+      exclude: ["**/src/test/**", "*Test.java", "*Tests.java", "*IT.java"]
+    pattern: $REG.anyRequest().permitAll()

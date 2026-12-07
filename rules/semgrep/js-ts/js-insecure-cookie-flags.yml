@@ -1,0 +1,86 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Pattern mode. Flags:
+#   A. an explicit httpOnly: false or secure: false in res.cookie(...), cookies().set(...), res.cookies.set(...),
+#      session({ cookie: {...} }) or cookieSession({...})
+#   B. a cookie whose NAME looks like a login cookie (sess, sid, token, auth, jwt, login) set with no options,
+#      or with an inline options object that lacks httpOnly: true
+# Not flagged: options passed as a variable (cannot be seen), non-login cookie names (theme, lang), csrf cookies
+# (the double-submit pattern needs them readable), and secure set from an expression (for example an env check).
+# UNCERTAIN (verify with `semgrep --test`): object patterns with `...` around one key, and the `$C.set(...)` form for Next.js cookies().
+rules:
+  - id: js-insecure-cookie-flags
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A cookie is set without the protection flags it needs. Without HttpOnly, script on the page (XSS) can steal
+      a login cookie; with Secure set to false it can travel over plain http. Fix: set httpOnly: true, secure: true
+      (use an environment check only for local development) and sameSite: "lax" or "strict" on login cookies.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-1004: Sensitive Cookie Without 'HttpOnly' Flag", "CWE-614: Sensitive Cookie in HTTPS Session Without 'Secure' Attribute"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: MEDIUM
+      severity: medium
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-either:
+      # A. explicit false flags
+      # httpOnly: false is allowed for csrf/xsrf cookie names (double-submit pattern); secure: false never is.
+      - patterns:
+          - pattern: '$RES.cookie($NAME, ..., {..., httpOnly: false, ...})'
+          - metavariable-regex:
+              metavariable: $RES
+              regex: '^(res|response|reply)$'
+          - metavariable-regex:
+              metavariable: $NAME
+              regex: '(?i)^(?!.*(csrf|xsrf))'
+      - patterns:
+          - pattern: '$RES.cookie(..., {..., secure: false, ...})'
+          - metavariable-regex:
+              metavariable: $RES
+              regex: '^(res|response|reply)$'
+      - patterns:
+          - pattern: '$C.set($NAME, ..., {..., httpOnly: false, ...})'
+          - metavariable-regex:
+              metavariable: $C
+              regex: '(?i)^(.*\.)?cookies(\(\))?$'
+          - metavariable-regex:
+              metavariable: $NAME
+              regex: '(?i)^(?!.*(csrf|xsrf))'
+      - patterns:
+          - pattern: '$C.set(..., {..., secure: false, ...})'
+          - metavariable-regex:
+              metavariable: $C
+              regex: '(?i)^(.*\.)?cookies(\(\))?$'
+      - pattern: 'session({..., cookie: {..., httpOnly: false, ...}, ...})'
+      - pattern: 'session({..., cookie: {..., secure: false, ...}, ...})'
+      - pattern: 'cookieSession({..., httpOnly: false, ...})'
+      - pattern: 'cookieSession({..., secure: false, ...})'
+      # B. login-looking cookie name without HttpOnly
+      - patterns:
+          - pattern-either:
+              - pattern: $RES.cookie($NAME, $VAL)
+              - pattern: $RES.cookie($NAME, $VAL, {...})
+          - pattern-not: '$RES.cookie($NAME, $VAL, {..., httpOnly: true, ...})'
+          - metavariable-regex:
+              metavariable: $RES
+              regex: '^(res|response|reply)$'
+          - metavariable-regex:
+              metavariable: $NAME
+              regex: '(?i)^(?!.*csrf)(?=.*(sess|sid|token|auth|jwt|login))'
+      - patterns:
+          - pattern-either:
+              - pattern: $C.set($NAME, $VAL)
+              - pattern: $C.set($NAME, $VAL, {...})
+          - pattern-not: '$C.set($NAME, $VAL, {..., httpOnly: true, ...})'
+          - metavariable-regex:
+              metavariable: $C
+              regex: '(?i)^(.*\.)?cookies(\(\))?$'
+          - metavariable-regex:
+              metavariable: $NAME
+              regex: '(?i)^(?!.*csrf)(?=.*(sess|sid|token|auth|jwt|login))'

@@ -1,0 +1,17 @@
+{
+  "name": "safe-express-shop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Safe twin of vuln-express-shop (fixture).",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "lodash": "4.18.1",
+    "minimist": "1.2.8",
+    "sqlite3": "5.1.7"
+  }
+}

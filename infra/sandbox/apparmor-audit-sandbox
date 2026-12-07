@@ -1,0 +1,57 @@
+# AppArmor profile for Mode B sandbox containers. NOT APPROVED to run customer code until gate G4 passes.
+# Load on the Linux sandbox host:   sudo apparmor_parser -r -W infra/sandbox/apparmor-audit-sandbox
+# Use:   SANDBOX_APPARMOR_PROFILE=audit-sandbox  (runner passes --security-opt apparmor=audit-sandbox)
+# Shape follows the widely published docker-default profile, tightened. Written from memory of that profile and NOT
+# validated against a pinned apparmor_parser: TODO(pin on first install): parse it, then run the escape suite with it on.
+# Not available on Windows/macOS Docker Desktop or on hosts without AppArmor (then rely on seccomp + gVisor/microVM).
+#include <tunables/global>
+
+profile audit-sandbox flags=(attach_disconnected, mediate_deleted) {
+  #include <abstractions/base>
+
+  # Network: only the socket families seccomp allows. No raw sockets, no packet capture.
+  network inet,
+  network inet6,
+  network unix,
+  deny network raw,
+  deny network packet,
+
+  file,
+  umount,
+
+  # No mounting of anything.
+  deny mount,
+
+  # /proc and /sys: read mostly, no writes to anything that changes the kernel or reaches the host.
+  deny @{PROC}/* w,
+  deny @{PROC}/sys/** w,
+  deny @{PROC}/sysrq-trigger rwklx,
+  deny @{PROC}/kcore rwklx,
+  deny @{PROC}/kmsg rwklx,
+  deny @{PROC}/sched_debug rwklx,
+  deny /sys/** wklx,
+  deny /sys/firmware/** rwklx,
+  deny /sys/kernel/security/** rwklx,
+  deny /sys/kernel/debug/** rwklx,
+  deny /sys/fs/cgroup/** wklx,
+
+  # The container runtime control sockets must never be reachable even if a mount mistake exposes them.
+  deny /var/run/docker.sock rwklx,
+  deny /run/docker.sock rwklx,
+  deny /run/containerd/** rwklx,
+  deny /var/lib/docker/** rwklx,
+
+  # Raw devices.
+  deny /dev/mem rwklx,
+  deny /dev/kmem rwklx,
+  deny /dev/port rwklx,
+  deny /dev/kmsg rwklx,
+  deny /dev/sd* rwklx,
+  deny /dev/nvme* rwklx,
+
+  # Process isolation.
+  deny ptrace,
+  deny capability,
+  signal (receive) peer=unconfined,
+  signal (send, receive) peer=audit-sandbox,
+}

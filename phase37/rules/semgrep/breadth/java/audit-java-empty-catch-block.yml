@@ -1,0 +1,25 @@
+# Original rule written by us. Module 19 (Reliability). NOT RUN yet (see ../README.md).
+# A catch block with no statements swallows the failure. A block that only holds a comment also has no statements
+# and is reported (the comment is not code): the fix text covers that, since intent should be logged or asserted.
+rules:
+  - id: audit-java-empty-catch-block
+    languages: [java]
+    severity: WARNING
+    message: >-
+      An error is caught and then ignored. The program carries on as if the step worked, so failures stay
+      invisible until they cause data loss or a confusing bug later. Fix: log the error and either handle it
+      (retry, fall back, return an error) or let it propagate. If ignoring it is intended, log at debug level
+      and say why.
+    metadata:
+      category: reliability
+      source: first-party
+      module: "19"
+      cwe: ["CWE-390: Detection of Error Condition Without Action"]
+      confidence: HIGH
+      technology: [java]
+    paths:
+      exclude: ["**/src/test/**", "*Test.java", "*Tests.java", "*IT.java"]
+    patterns:
+      - pattern: |
+          try { ... } catch ($T $E) { }
+      - focus-metavariable: $E

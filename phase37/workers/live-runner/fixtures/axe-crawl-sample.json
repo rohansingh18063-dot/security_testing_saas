@@ -1,0 +1,28 @@
+{
+  "axeVersion": "4.10.0-FIXTURE",
+  "startedAt": "2026-12-01T10:10:00.000Z",
+  "truncated": true,
+  "pages": [
+    {
+      "url": "https://shop.example.com/",
+      "depth": 0,
+      "status": 200,
+      "axe": {
+        "violations": [
+          { "id": "image-alt", "impact": "critical", "help": "Images must have alternate text", "tags": ["wcag2a", "wcag111"], "nodes": 3, "html": "<img src=x data-email=fake@example.com>" },
+          { "id": "color-contrast", "impact": "serious", "help": "Elements must have sufficient color contrast", "tags": ["wcag2aa"], "nodes": 2 }
+        ]
+      },
+      "error": null
+    },
+    {
+      "url": "https://shop.example.com/about?utm=FAKE#x",
+      "depth": 1,
+      "status": 200,
+      "axe": { "violations": [ { "id": "image-alt", "impact": "critical", "help": "Images must have alternate text", "tags": ["wcag2a"], "nodes": 1 } ] },
+      "error": null
+    },
+    { "url": "https://shop.example.com/slow", "depth": 1, "status": 0, "axe": null, "error": "load_timeout" },
+    { "url": "https://evil.example.net/phish", "depth": 1, "status": 200, "axe": { "violations": [] }, "error": null }
+  ]
+}

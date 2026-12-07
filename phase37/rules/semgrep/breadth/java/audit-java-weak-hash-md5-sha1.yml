@@ -1,0 +1,29 @@
+# Original rule written by us. Module 02 (AuthN/Z). NOT RUN yet (see ../README.md).
+# MD5 / SHA-1 are fine for non-security checksums, so confidence is LOW: this is a "look at it" item.
+# Patterns use only string-literal algorithm names; a name held in a variable is not followed.
+rules:
+  - id: audit-java-weak-hash-md5-sha1
+    languages: [java]
+    severity: WARNING
+    message: >-
+      A weak hash algorithm (MD5 or SHA-1) is requested. If this protects passwords, tokens or signatures, it is
+      too weak: attackers can compute guesses extremely fast or forge collisions. Fix for passwords: use bcrypt,
+      scrypt or Argon2 through a password encoder. For integrity use SHA-256 or stronger. Ignore this only when
+      the hash is a non-security checksum (for example a cache key).
+    metadata:
+      category: security
+      source: first-party
+      module: "02"
+      cwe: ["CWE-327: Use of a Broken or Risky Cryptographic Algorithm", "CWE-328: Use of Weak Hash"]
+      owasp: ["A02:2021 - Cryptographic Failures"]
+      confidence: LOW
+      technology: [java]
+    paths:
+      exclude: ["**/src/test/**", "*Test.java", "*Tests.java", "*IT.java"]
+    pattern-either:
+      - pattern: MessageDigest.getInstance("MD5")
+      - pattern: MessageDigest.getInstance("md5")
+      - pattern: MessageDigest.getInstance("SHA-1")
+      - pattern: MessageDigest.getInstance("SHA1")
+      - pattern: DigestUtils.md5Hex(...)
+      - pattern: DigestUtils.sha1Hex(...)

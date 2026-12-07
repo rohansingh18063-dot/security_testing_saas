@@ -1,0 +1,55 @@
+{
+  "@programName": "ZAP",
+  "@version": "2.15.0-FIXTURE",
+  "@generated": "Tue, 1 Dec 2026 10:05:00",
+  "site": [
+    {
+      "@name": "https://shop.example.com",
+      "alerts": [
+        {
+          "pluginid": "10038",
+          "alertRef": "10038-1",
+          "alert": "Content Security Policy (CSP) Header Not Set",
+          "riskcode": "2",
+          "confidence": "3",
+          "desc": "<p>Content Security Policy (CSP) is an added layer of security.</p>",
+          "solution": "<p>Ensure the web server sets the Content-Security-Policy header.</p>",
+          "cweid": "693",
+          "count": "3",
+          "instances": [
+            { "uri": "https://shop.example.com/products?token=FAKE-QUERY-TOKEN", "method": "GET", "evidence": "FAKE-EVIDENCE-SECRET-DO-NOT-STORE", "attack": "", "param": "" },
+            { "uri": "https://shop.example.com/", "method": "GET" },
+            { "uri": "https://shop.example.com/", "method": "GET" }
+          ]
+        },
+        {
+          "pluginid": "10020",
+          "alert": "Missing Anti-clickjacking Header",
+          "riskcode": "1",
+          "confidence": "2",
+          "desc": "<p>The response does not protect against clickjacking.</p>",
+          "count": "1",
+          "instances": [ { "uri": "https://shop.example.com/login", "method": "GET" } ]
+        },
+        {
+          "pluginid": "90000",
+          "alert": "Third-party only alert",
+          "riskcode": "3",
+          "confidence": "3",
+          "desc": "Should never be recorded.",
+          "count": "1",
+          "instances": [ { "uri": "https://cdn.other-site.example.net/x.js", "method": "GET" } ]
+        },
+        {
+          "pluginid": "10027",
+          "alert": "Information Disclosure - Suspicious Comments",
+          "riskcode": "0",
+          "confidence": "1",
+          "desc": "Comments may disclose info.",
+          "count": "2",
+          "instances": [ { "uri": "https://shop.example.com/app.js", "method": "GET" } ]
+        }
+      ]
+    }
+  ]
+}

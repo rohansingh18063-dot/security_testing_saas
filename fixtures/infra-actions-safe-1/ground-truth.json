@@ -1,0 +1,15 @@
+{
+  "fixture": "infra-actions-safe-1",
+  "kind": "safe",
+  "language": "github-actions",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "AC28-L1",
+      "moduleId": "13",
+      "file": ".github/workflows/pr-build.yml",
+      "line": 11,
+      "why": "first-party action on a version tag: accepted by this fixture policy"
+    }
+  ]
+}

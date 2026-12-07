@@ -1,0 +1,18 @@
+{
+  "name": "@audit/ai-metrics",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Measures AI triage against fixture ground truth: false-positive reduction vs the deterministic baseline, a safety check (real issues wrongly flagged), and repeatability across runs. Reads JSON only.",
+  "scripts": {
+    "ai-metrics": "tsx src/cli.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

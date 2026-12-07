@@ -1,0 +1,97 @@
+# Our gitleaks configuration (module 06, Secrets). Baked into the image at /config/gitleaks.toml.
+# Sprint 8 calibration: tune this file against the accuracy harness (tools/accuracy-harness)
+# and fixtures/ground-truth.json, not by guesswork. Every change needs a measured reason.
+#
+# NOTE (uncertainty): key names follow the gitleaks v8.21 config schema as I know it
+# ([extend], [allowlist] with description/regexes/stopwords/paths). Confirm with a first
+# scan against fixtures/ after building the image.
+
+title = "audit-saas gitleaks config"
+
+[extend]
+# Keep every built-in rule; we only add a narrow allowlist on top.
+useDefault = true
+
+[allowlist]
+description = "Documented placeholder values that are not real credentials"
+
+# Stopwords: a finding is dropped when the matched secret contains one of these (case-insensitive).
+# Reason for each entry: they are the conventional "fill me in" values used in README/.env.example
+# files. Risk: a real secret that happens to contain one of these words would be missed, so keep
+# the list short and specific.
+stopwords = [
+  "your_api_key_here", # common template value
+  "your-secret-here",  # common template value
+  "changeme",          # common default placeholder
+  "placeholder",       # explicit placeholder
+  "xxxxxxxx",          # masked-out template value
+  "test-only",         # explicit test-only values (fixtures/tests)
+  "not-a-real",        # explicit "not a real credential" values
+]
+
+# ---- Custom rules (Sprint 8 calibration, measured on fixtures/) ----
+# Built-in rules apply an entropy filter; repeated or readable values (FAKEFAKE..., "fake-...-key")
+# have low entropy and were missed in the first baseline run. A token with a fixed vendor prefix and
+# length is a credential shape whatever its entropy, so these rules carry no entropy filter.
+# The "example" stopword was removed: it hid the documented AWS example key, which is still a
+# planted hard-coded credential for the scanner (a human decides it is a docs value).
+
+[[rules]]
+id = "audit-github-token-shape"
+description = "GitHub token shape (ghp_/gho_/ghu_/ghs_/ghr_ + 36 chars), no entropy filter"
+regex = '''\bgh[pousr]_[0-9a-zA-Z]{36}\b'''
+keywords = ["ghp_", "gho_", "ghu_", "ghs_", "ghr_"]
+
+[[rules]]
+id = "audit-hardcoded-credential-literal"
+description = "Credential-named variable assigned a long string literal"
+regex = '''(?i)[\w.-]*(?:secret|passw(?:or)?d|pwd|api[_-]?key|auth[_-]?token|access[_-]?token)[\w.-]*["']?\s*[:=]\s*["'][^"'\s${}]{12,}["']'''
+keywords = ["secret", "password", "passwd", "pwd", "apikey", "api_key", "api-key", "token"]
+[rules.allowlist]
+description = "Values that a vendor-specific rule already reports (avoid duplicate findings)"
+regexTarget = "match"
+regexes = ['''(?i)["'](?:sk_live_|rk_live_|sk_test_|gh[pousr]_|xox[abpors]-|AKIA)''']
+
+# Paths: intentionally EMPTY.
+# - fixtures/ must NOT be allowlisted: it is our own test input and the accuracy harness expects
+#   those findings.
+# - Directory names like test/, tests/, examples/ are not allowlisted either: real credentials are
+#   regularly committed there, and hiding them would be a silent false negative. Revisit in
+#   Sprint 8 only with measured evidence.
+# paths = []
+
+[[rules]]
+id = "audit-url-embedded-password"
+description = "Connection URL with an embedded password (scheme://user:password@host)"
+regex = '''(?i)(?:mysql|mariadb|mongodb(?:\+srv)?|redis|amqps?|mssql|postgres(?:ql)?)://[^\s:/@"']+:([^\s:@/"']{8,})@[^\s"']+'''
+secretGroup = 1
+keywords = ["postgres", "mysql", "mariadb", "mongodb", "redis", "amqp", "mssql"]
+[rules.allowlist]
+description = "Documentation placeholders in connection URLs"
+regexTarget = "secret"
+regexes = ['''(?i)^(password|passwd|pass|secret|changeme|your[\w-]*)$''']
+
+# ---- Corpus calibration (A3, fixtures/secrets-corpus; measured on the DEV split only) ----
+# Gap 1: an unquoted KEY=value line (.env, shell, Docker ENV) with a credential-named key. The literal
+# rule above requires quotes, and the built-in generic rule did not fire for a password-named key.
+# Entropy floor and the placeholder stopwords/variable-syntax exclusions limit false positives.
+[[rules]]
+id = "audit-env-unquoted-credential"
+description = "Unquoted env-style assignment of a credential-named variable to a long value"
+regex = '''(?im)^[ \t]*(?:export[ \t]+|ENV[ \t]+)?[A-Z0-9_]*(?:SECRET|PASSW(?:OR)?D|PWD|API_?KEY|AUTH_?TOKEN|ACCESS_?TOKEN)[A-Z0-9_]*[ \t]*=[ \t]*([^\s"'$\{\}<>#%]{12,})[ \t]*$'''
+secretGroup = 1
+entropy = 3.0
+keywords = ["secret", "password", "passwd", "pwd", "api_key", "apikey", "auth_token", "access_token"]
+
+# Gap 2: password in http(s)/ftp/ssh URL userinfo. Only database/broker schemes were covered above.
+[[rules]]
+id = "audit-url-userinfo-password"
+description = "http/https/ftp/ssh URL with an embedded password (scheme://user:password@host)"
+regex = '''(?i)(?:https?|ftps?|sftp|ssh)://[^\s:/@"'$\{\}<>]+:([^\s:@/"'$\{\}<>]{8,})@[^\s"']+'''
+secretGroup = 1
+entropy = 3.0
+keywords = ["http://", "https://", "ftp://", "ftps://", "sftp://", "ssh://"]
+[rules.allowlist]
+description = "Documentation placeholders in URLs"
+regexTarget = "secret"
+regexes = ['''(?i)^(password|passwd|pass|secret|changeme|your[\w-]*)$''']

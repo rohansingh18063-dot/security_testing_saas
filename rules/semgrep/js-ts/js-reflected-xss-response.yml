@@ -1,0 +1,61 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Taint mode: request data -> res.send / res.write / res.end. Escaping and numeric coercion clean the value.
+# res.json is not a sink (JSON is not parsed as HTML). A receiver like res.type('text/plain') is not matched.
+rules:
+  - id: js-reflected-xss-response
+    mode: taint
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      Data from the request is written into the HTTP response without escaping. If the response is HTML, a
+      crafted link can run script in the visitor's browser (reflected XSS). Fix: escape the value for HTML
+      first (an escapeHtml helper or a templating engine with auto-escaping), or send it with res.json or as text/plain.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: HIGH
+      severity: medium
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.json()
+              - pattern: await $REQ.json()
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: '^(req|request)$'
+      - patterns:
+          - pattern: $SP.get(...)
+          - metavariable-regex:
+              metavariable: $SP
+              regex: '^(.*\.)?searchParams$'
+    pattern-sanitizers:
+      - pattern: escapeHtml(...)
+      - pattern: escape(...)
+      - pattern: $L.escape(...)
+      - pattern: sanitizeHtml(...)
+      - pattern: $P.sanitize(...)
+      - pattern: Number(...)
+      - pattern: parseInt(...)
+      - pattern: parseFloat(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $RES.send($X)
+              - pattern: $RES.write($X)
+              - pattern: $RES.end($X)
+              - pattern: $RES.status(...).send($X)
+          - metavariable-regex:
+              metavariable: $RES
+              regex: '^(res|response)$'
+          - focus-metavariable: $X

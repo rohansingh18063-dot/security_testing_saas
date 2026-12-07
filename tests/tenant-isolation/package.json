@@ -1,0 +1,18 @@
+{
+  "name": "@audit/tenant-isolation-tests",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Row-level-security test matrix. Standalone folder (not a pnpm workspace member).",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/pg": "^8.11.6",
+    "pg": "^8.12.0",
+    "tsx": "^4.16.0",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0"
+  }
+}

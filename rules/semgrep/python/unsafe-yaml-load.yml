@@ -1,0 +1,33 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-unsafe-yaml-load
+    languages: [python]
+    severity: ERROR
+    message: >-
+      yaml.load() is called without a safe loader, or with an unsafe one. Unsafe YAML loaders can build
+      arbitrary Python objects and run code from the document. Use yaml.safe_load() (or Loader=yaml.SafeLoader).
+    metadata:
+      cwe: ["CWE-502: Deserialization of Untrusted Data"]
+      owasp: ["A08:2021 - Software and Data Integrity Failures"]
+      # MEDIUM: FullLoader is treated as unsafe here because older PyYAML releases allowed code execution
+      # through it; behaviour in the newest releases was not verified by the rule author.
+      confidence: MEDIUM
+      category: security
+      technology: [python, yaml]
+    patterns:
+      - pattern-either:
+          # No Loader given: the default is unsafe in PyYAML < 5.1 and an error in PyYAML >= 6.
+          - pattern: yaml.load($DATA)
+          - pattern: yaml.load_all($DATA)
+          - pattern: yaml.load($DATA, Loader=yaml.Loader)
+          - pattern: yaml.load($DATA, Loader=yaml.UnsafeLoader)
+          - pattern: yaml.load($DATA, Loader=yaml.FullLoader)
+          - pattern: yaml.load($DATA, yaml.Loader)
+          - pattern: yaml.load($DATA, yaml.UnsafeLoader)
+          - pattern: yaml.load($DATA, yaml.FullLoader)
+          - pattern: yaml.load_all($DATA, Loader=yaml.Loader)
+          - pattern: yaml.load_all($DATA, Loader=yaml.UnsafeLoader)
+          - pattern: yaml.unsafe_load($DATA)
+      # A hard-coded literal document is not attacker-controlled.
+      - pattern-not: yaml.load("...", ...)
+      - pattern-not: yaml.unsafe_load("...")

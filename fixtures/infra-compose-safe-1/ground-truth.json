@@ -1,0 +1,15 @@
+{
+  "fixture": "infra-compose-safe-1",
+  "kind": "safe",
+  "language": "compose",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "CO10-L1",
+      "moduleId": "13",
+      "file": "docker-compose.yml",
+      "line": 4,
+      "why": "explicitly not privileged"
+    }
+  ]
+}

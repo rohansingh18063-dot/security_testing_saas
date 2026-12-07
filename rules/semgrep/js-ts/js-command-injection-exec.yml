@@ -1,0 +1,42 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Pattern mode: exec / execSync (child_process, which runs the string through a shell) with a non-constant command.
+# execFile / spawn without shell are not flagged. A method call like regex.exec(str) is not flagged because the
+# receiver must be a child_process alias (child_process, cp, childProcess). A bare exec(...) is assumed to be the
+# destructured child_process import (known limit: an unrelated local function named exec would match too).
+# Constant propagation (const CMD = "uptime"; exec(CMD)) is relied on to keep constants quiet; verify with `semgrep --test`.
+rules:
+  - id: js-command-injection-exec
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A shell command is built from a value that is not a fixed string. If any part comes from a request, an
+      attacker can append their own commands (for example "; rm -rf"). Fix: use execFile or spawn with a fixed
+      program name and the arguments as an array (no shell), and check any user value against an allow-list first.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: HIGH
+      severity: critical
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    patterns:
+      - pattern-either:
+          - pattern: exec($CMD, ...)
+          - pattern: execSync($CMD, ...)
+          - patterns:
+              - pattern-either:
+                  - pattern: $CP.exec($CMD, ...)
+                  - pattern: $CP.execSync($CMD, ...)
+              - metavariable-regex:
+                  metavariable: $CP
+                  regex: '^(child_process|cp|childProcess)$'
+      - pattern-not: exec("...", ...)
+      - pattern-not: execSync("...", ...)
+      - pattern-not: $CP.exec("...", ...)
+      - pattern-not: $CP.execSync("...", ...)

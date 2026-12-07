@@ -1,0 +1,26 @@
+{
+  "name": "safe-next-blog",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Corrected twin of vuln-next-blog. Contains look-alikes that must not be flagged.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "^15.5.29",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "isomorphic-dompurify": "^2.9.0",
+    "pg": "^8.11.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/react": "^19.0.0",
+    "@types/pg": "^8.10.9",
+    "@types/jsonwebtoken": "^9.0.5",
+    "typescript": "^5.3.3"
+  }
+}

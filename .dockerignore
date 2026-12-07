@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+.git
+.cache
+.install.lock
+.env
+.env.*
+!.env.example
+docs
+phase2
+apps
+tests
+fixtures
+.cache-ingest-build.log

@@ -1,0 +1,30 @@
+# Original rule written by us. Module 19 (Reliability). NOT RUN yet (see ../README.md).
+# http.ListenAndServe builds a server with no timeouts; an http.Server literal with none of ReadTimeout,
+# ReadHeaderTimeout, WriteTimeout is the same. Slow clients can then hold connections open indefinitely
+# (Slowloris). Documented Go behaviour: the zero value of these fields means "no timeout".
+rules:
+  - id: audit-go-http-server-no-timeouts
+    languages: [go]
+    severity: WARNING
+    message: >-
+      An HTTP server is started without timeouts. A client that sends data very slowly (or never finishes) keeps a
+      connection and a goroutine busy, and many of them can make the service unavailable. Fix: create an
+      http.Server with ReadHeaderTimeout (and ReadTimeout / WriteTimeout / IdleTimeout) and call its
+      ListenAndServe method.
+    metadata:
+      category: reliability
+      source: first-party
+      module: "19"
+      cwe: ["CWE-400: Uncontrolled Resource Consumption"]
+      confidence: MEDIUM
+      technology: [go, net-http]
+    paths:
+      exclude: ["*_test.go", "**/testdata/**"]
+    pattern-either:
+      - pattern: http.ListenAndServe(...)
+      - pattern: http.ListenAndServeTLS(...)
+      - patterns:
+          - pattern: http.Server{...}
+          - pattern-not: http.Server{..., ReadHeaderTimeout: $T, ...}
+          - pattern-not: http.Server{..., ReadTimeout: $T, ...}
+          - pattern-not: http.Server{..., WriteTimeout: $T, ...}

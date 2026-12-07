@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "dependency-bump-npm",
+  "title": "Update a vulnerable npm package to the fixed version",
+  "moduleIds": ["05"],
+  "ruleIds": ["*"],
+  "limits": "npm projects only (the overrides fallback needs npm 8.3 or newer; yarn and pnpm use other fields and are not edited). Edits package.json only. It does not regenerate the lockfile: run your package manager afterwards, or let verification do it. It is offered only when the scanner reported a fixed version. A major-version jump can break your code, which is why tests matter before this counts as verified.",
+  "params": {
+    "targetVersion": { "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+][0-9A-Za-z.-]{1,40})?$", "defaultFrom": "fixedVersion" }
+  },
+  "target": { "manifestFor": "filePath", "ecosystems": ["npm"], "manifest": "package.json" },
+  "operations": [
+    { "op": "json_dependency_set", "version": "param.targetVersion", "preserveRangePrefix": true, "transitive": "overrides" }
+  ],
+  "rationale": "The scanner reports {{package}} {{installedVersion}} as vulnerable and {{targetVersion}} as the fixed version. This changes the version requirement in package.json. If the package is only pulled in indirectly, an `overrides` entry pins the already-present package to the fixed version (it adds no new package). Regenerate your lockfile and run your tests before merging."
+}

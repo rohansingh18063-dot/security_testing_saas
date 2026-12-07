@@ -1,0 +1,33 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-flask-ssti-request-data
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Request data flows into the template text given to render_template_string(). That lets a user inject
+      template code (server-side template injection) and script into the page. Keep the template a constant
+      and pass user values as variables, for example render_template_string(TEMPLATE, name=name).
+    metadata:
+      cwe:
+        - "CWE-1336: Improper Neutralization of Special Elements Used in a Template Engine"
+        - "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      owasp: ["A03:2021 - Injection"]
+      confidence: HIGH
+      category: security
+      technology: [python, flask, jinja2]
+    mode: taint
+    pattern-sources:
+      - pattern: request.args
+      - pattern: request.form
+      - pattern: request.values
+      - pattern: request.cookies
+      - pattern: request.headers
+      - pattern: request.json
+      - pattern: request.data
+      - pattern: request.get_json(...)
+      - pattern: request.view_args
+    pattern-sinks:
+      # Only the template text (first argument) is a sink; keyword context variables are not.
+      - patterns:
+          - pattern: render_template_string($T, ...)
+          - focus-metavariable: $T

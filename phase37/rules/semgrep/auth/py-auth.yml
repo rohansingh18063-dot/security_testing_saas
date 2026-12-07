@@ -1,0 +1,149 @@
+# Module 02 (AuthN/Z), Python rules (Flask / Django / DRF / PyJWT). Written by us from scratch.
+# STATUS: written, NOT yet run. TODO(verify on first run).
+# TODO(verify on first run): semgrep's decorator matching. The Flask and DRF rules assume a pattern listing one
+# decorator also matches a function that has additional decorators. If it does not, add the extra-decorator variants.
+rules:
+  - id: t2-py-auth-jwt-no-verify
+    languages: [python]
+    severity: ERROR
+    message: >-
+      PyJWT is told not to check the token signature, so any forged token is accepted. Fix: remove the option and
+      pass the key and an explicit algorithms list.
+    metadata:
+      title: JWT signature check is switched off
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-347: Improper Verification of Cryptographic Signature"]
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    pattern-either:
+      - pattern: jwt.decode(..., options={..., "verify_signature": False, ...}, ...)
+      - pattern: jwt.decode(..., verify=False, ...)
+
+  - id: t2-py-auth-jwt-alg-none
+    languages: [python]
+    severity: ERROR
+    message: >-
+      PyJWT is told to accept the "none" algorithm, so unsigned tokens would be accepted. List only the real
+      algorithm(s), for example algorithms=["HS256"].
+    metadata:
+      title: JWT verification accepts unsigned tokens (algorithm "none")
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-347: Improper Verification of Cryptographic Signature"]
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern: jwt.decode(..., algorithms=[..., $ALG, ...], ...)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: '(?i)^["'']none["'']$'
+
+  - id: t2-py-auth-insecure-session-cookie
+    languages: [python]
+    severity: WARNING
+    message: >-
+      The session cookie is configured to be sent over plain HTTP or to be readable by page scripts. Set
+      SESSION_COOKIE_SECURE and SESSION_COOKIE_HTTPONLY to True in production.
+    metadata:
+      title: Session cookie is not marked Secure or HttpOnly
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-614: Sensitive Cookie in HTTPS Session Without 'Secure' Attribute", "CWE-1004: Sensitive Cookie Without 'HttpOnly' Flag"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**", "**/settings_dev*.py", "**/settings/dev*.py", "**/settings/local*.py"]
+    pattern-either:
+      - pattern: $APP.config["SESSION_COOKIE_SECURE"] = False
+      - pattern: $APP.config["SESSION_COOKIE_HTTPONLY"] = False
+      - pattern: SESSION_COOKIE_SECURE = False
+      - pattern: SESSION_COOKIE_HTTPONLY = False
+      - pattern: CSRF_COOKIE_SECURE = False
+
+  - id: t2-py-auth-flask-route-no-login
+    languages: [python]
+    severity: INFO
+    message: >-
+      A Flask route that changes data (POST/PUT/PATCH/DELETE) has no login decorator. If login is enforced elsewhere
+      (a before_request hook, a blueprint hook), this is a false alarm. Otherwise anyone can call it.
+    metadata:
+      title: Possible: data-changing Flask route has no login decorator
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-306: Missing Authentication for Critical Function"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      confidence: LOW
+      hypothesis: true
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern: |
+          @$APP.route($PATH, ..., methods=[..., $M, ...], ...)
+          def $F(...):
+              ...
+      - metavariable-regex:
+          metavariable: $M
+          regex: '(?i)^["''](post|put|patch|delete)["'']$'
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '^(?!.*(?i:login|signin|register|signup|logout|webhook|callback|health|token|forgot|reset|verify|oauth)).*$'
+      - pattern-not: |
+          @$APP.route(...)
+          @login_required
+          def $F(...):
+              ...
+      - pattern-not: |
+          @login_required
+          @$APP.route(...)
+          def $F(...):
+              ...
+      - pattern-not: |
+          @$APP.route(...)
+          @jwt_required()
+          def $F(...):
+              ...
+      - pattern-not: |
+          @$APP.route(...)
+          @$AUTH.login_required
+          def $F(...):
+              ...
+
+  - id: t2-py-auth-drf-allowany
+    languages: [python]
+    severity: INFO
+    message: >-
+      A Django REST Framework view is explicitly open to everyone (AllowAny). That is correct for login and public
+      pages, and a serious hole anywhere else. Confirm this view is meant to be public.
+    metadata:
+      title: Possible: Django REST view is open to everyone (AllowAny)
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-306: Missing Authentication for Critical Function"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      confidence: LOW
+      hypothesis: true
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    pattern-either:
+      - pattern: |
+          @permission_classes([..., AllowAny, ...])
+          def $F(...):
+              ...
+      - pattern: |
+          class $C(...):
+              ...
+              permission_classes = [..., AllowAny, ...]
+              ...

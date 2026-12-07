@@ -1,0 +1,24 @@
+{
+  "lighthouseVersion": "12.0.0-FIXTURE",
+  "fetchTime": "2026-12-01T10:00:00.000Z",
+  "finalDisplayedUrl": "https://shop.example.com/products?session=FAKE-SESSION-TOKEN#top",
+  "configSettings": { "throttlingMethod": "provided", "formFactor": "desktop" },
+  "categories": {
+    "performance": { "score": 0.72, "auditRefs": [ { "id": "unused-javascript", "weight": 0 } ] },
+    "accessibility": { "score": 0.8, "auditRefs": [ { "id": "image-alt", "weight": 10 }, { "id": "color-contrast", "weight": 3 }, { "id": "manual-check", "weight": 0 } ] },
+    "best-practices": { "score": 0.92, "auditRefs": [] },
+    "seo": { "score": null, "auditRefs": [] }
+  },
+  "audits": {
+    "first-contentful-paint": { "numericValue": 1234.4 },
+    "largest-contentful-paint": { "numericValue": 2890.7 },
+    "total-blocking-time": { "numericValue": 150 },
+    "cumulative-layout-shift": { "numericValue": 0.0456 },
+    "speed-index": { "numericValue": 2100 },
+    "server-response-time": { "numericValue": 310 },
+    "unused-javascript": { "score": 0.2, "scoreDisplayMode": "numeric", "title": "Reduce unused JavaScript", "description": "Reduce unused JavaScript." },
+    "image-alt": { "score": 0, "scoreDisplayMode": "binary", "title": "Image elements do not have [alt] attributes", "description": "Informative <b>elements</b> should have alt text." },
+    "color-contrast": { "score": 1, "scoreDisplayMode": "binary", "title": "Contrast ok", "description": "ok" },
+    "manual-check": { "score": null, "scoreDisplayMode": "manual", "title": "Manual", "description": "Manual" }
+  }
+}

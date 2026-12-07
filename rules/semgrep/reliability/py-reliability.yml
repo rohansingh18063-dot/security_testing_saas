@@ -1,0 +1,121 @@
+# Module 19 (Reliability), Python. Written by us from scratch.
+# STATUS: written, NOT yet run. TODO(verify on first run).
+# requests and urllib have no default timeout (documented behaviour of both). httpx has a 5 second default and is
+# deliberately not flagged. Stripe's Python library takes idempotency_key as a keyword argument (TODO(verify on
+# first run) against the pinned library version).
+rules:
+  - id: t2-py-rel-requests-no-timeout
+    languages: [python]
+    severity: WARNING
+    message: >-
+      The requests library waits forever by default. A hung remote service can hold this worker until it is killed.
+      Pass timeout=(connect_seconds, read_seconds). If the call goes through a session adapter that sets a default
+      timeout, this is a false alarm.
+    metadata:
+      title: 'Possible: outbound requests call has no timeout'
+      module: "19"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-1088: Synchronous Access of Remote Resource without Timeout"]
+      owasp: ["A04:2021 - Insecure Design"]
+      confidence: MEDIUM
+      hypothesis: true
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern: requests.$M(...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: '^(get|post|put|patch|delete|head|options|request)$'
+      - pattern-not: requests.$M(..., timeout=$T, ...)
+
+  - id: t2-py-rel-urlopen-no-timeout
+    languages: [python]
+    severity: INFO
+    message: >-
+      urllib's urlopen waits forever unless a timeout is passed. Add timeout=<seconds>.
+    metadata:
+      title: 'Possible: outbound urlopen call has no timeout'
+      module: "19"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-1088: Synchronous Access of Remote Resource without Timeout"]
+      owasp: ["A04:2021 - Insecure Design"]
+      confidence: MEDIUM
+      hypothesis: true
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: urllib.request.urlopen(...)
+          - pattern: urlopen(...)
+      - pattern-not: urllib.request.urlopen(..., timeout=$T, ...)
+      - pattern-not: urlopen(..., timeout=$T, ...)
+
+  - id: t2-py-rel-stripe-no-idempotency-key
+    languages: [python]
+    severity: WARNING
+    message: >-
+      A Stripe call that moves money is made without an idempotency key. A retry can charge or refund twice. Pass
+      idempotency_key=<value derived from your own order or attempt id>.
+    metadata:
+      title: 'Possible: payment call has no idempotency key (retry may charge twice)'
+      module: "19"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-841: Improper Enforcement of Behavioral Workflow"]
+      owasp: ["A04:2021 - Insecure Design"]
+      confidence: MEDIUM
+      hypothesis: true
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern: stripe.$CLS.create(...)
+      - metavariable-regex:
+          metavariable: $CLS
+          regex: '^(PaymentIntent|Charge|Refund|Transfer|Payout)$'
+      - pattern-not: stripe.$CLS.create(..., idempotency_key=$K, ...)
+
+  - id: t2-py-rel-while-true-no-exit
+    languages: [python]
+    severity: INFO
+    message: >-
+      A `while True` loop has no break, return or raise in its body. If it is a worker loop, make sure it can be
+      stopped on shutdown and waits or backs off between rounds.
+    metadata:
+      title: 'Possible: loop has no exit condition'
+      module: "19"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-835: Loop with Unreachable Exit Condition ('Infinite Loop')"]
+      owasp: ["A04:2021 - Insecure Design"]
+      confidence: LOW
+      hypothesis: true
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern: |
+          while True:
+              ...
+      - pattern-not-regex: '(?s)\b(break|return|raise)\b'
+
+  - id: t2-py-rel-subprocess-no-timeout
+    languages: [python]
+    severity: INFO
+    message: >-
+      subprocess.run is called without a timeout; a child process that hangs hangs this code with it. Pass
+      timeout=<seconds>.
+    metadata:
+      title: 'Possible: subprocess call has no timeout'
+      module: "19"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-1088: Synchronous Access of Remote Resource without Timeout"]
+      owasp: ["A04:2021 - Insecure Design"]
+      confidence: LOW
+      hypothesis: true
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern: subprocess.run(...)
+      - pattern-not: subprocess.run(..., timeout=$T, ...)

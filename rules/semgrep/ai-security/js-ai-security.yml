@@ -1,0 +1,298 @@
+# Module 20 (AI / LLM security), JS/TS. Written by us from scratch. Static analysis only: customer code is never run.
+# STATUS: written, NOT yet run. TODO(verify on first run): semgrep --test, and the SDK call shapes below.
+# SDK shapes assumed (TODO(pin on first install) against the SDK versions customers actually use):
+#   OpenAI-compatible: client.chat.completions.create(...), client.responses.create(...)
+#   Anthropic:         client.messages.create(...)
+#   Google:            model.generateContent(...)
+#   Vercel AI SDK:     generateText(...)
+# Untrusted-output model: whatever an LLM returns is attacker-influenced (prompt injection in documents, web pages
+# or user input can steer it), so it must be treated like request data before it reaches eval, a shell, SQL or HTML.
+# These rules are the deterministic part of module 20. AI assistance (if enabled) can only explain findings; it can
+# never create, drop or re-grade one.
+rules:
+  - id: t2-ai-llm-output-to-code-exec
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Text produced by an LLM reaches eval / new Function / vm. A prompt-injected or simply wrong model reply would
+      then run as code on your server. Never execute model output; if you need structured actions, parse a strict
+      JSON schema and map it to a fixed list of allowed operations.
+    metadata:
+      title: LLM output is executed as code
+      module: "20"
+      category: security
+      source: first-party
+      cwe: ["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"]
+      owasp: ["A03:2021 - Injection", "LLM05:2025 - Improper Output Handling"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    pattern-sources:
+      - pattern: $C.chat.completions.create(...)
+      - pattern: $C.responses.create(...)
+      - pattern: $C.messages.create(...)
+      - pattern: $C.completions.create(...)
+      - pattern: $M.generateContent(...)
+      - pattern: generateText(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: eval($X)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: new Function(..., $X)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: $VM.runInNewContext($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: $VM.runInThisContext($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: new $VM.Script($X, ...)
+          - focus-metavariable: $X
+
+  - id: t2-ai-llm-output-to-shell
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Text produced by an LLM is used as a shell command or program name. A prompt-injected reply could run any
+      command on your server. Do not pass model output to a shell; map it to a fixed allow-list of commands and pass
+      arguments as an array without a shell.
+    metadata:
+      title: LLM output is run as a shell command
+      module: "20"
+      category: security
+      source: first-party
+      cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"]
+      owasp: ["A03:2021 - Injection", "LLM05:2025 - Improper Output Handling"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    pattern-sources:
+      - pattern: $C.chat.completions.create(...)
+      - pattern: $C.responses.create(...)
+      - pattern: $C.messages.create(...)
+      - pattern: $C.completions.create(...)
+      - pattern: $M.generateContent(...)
+      - pattern: generateText(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: exec($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: execSync($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: $CP.exec($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: $CP.execSync($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: $CP.spawn($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: $CP.spawnSync($X, ...)
+          - focus-metavariable: $X
+
+  - id: t2-ai-llm-output-to-sql
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Text produced by an LLM is used as the text of a database query. A prompt-injected reply could read, change or
+      delete data. Never run model-written SQL on a read-write connection; use parameterised queries built by your
+      code, or a read-only role with a query allow-list.
+    metadata:
+      title: LLM output is run as a database query
+      module: "20"
+      category: security
+      source: first-party
+      cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"]
+      owasp: ["A03:2021 - Injection", "LLM05:2025 - Improper Output Handling"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    pattern-sources:
+      - pattern: $C.chat.completions.create(...)
+      - pattern: $C.responses.create(...)
+      - pattern: $C.messages.create(...)
+      - pattern: $C.completions.create(...)
+      - pattern: $M.generateContent(...)
+      - pattern: generateText(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: $DB.query($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: $DB.$queryRawUnsafe($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: $DB.$executeRawUnsafe($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: $DB.raw($X, ...)
+          - focus-metavariable: $X
+
+  - id: t2-ai-llm-output-to-html
+    mode: taint
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      Text produced by an LLM is written into the page or response as HTML with no encoding or sanitising. Model
+      output can contain script tags or event handlers (for example copied from a poisoned document). Render it as
+      plain text, or sanitise it with a maintained HTML sanitiser first.
+    metadata:
+      title: LLM output is shown as raw HTML (missing output encoding)
+      module: "20"
+      category: security
+      source: first-party
+      cwe: ["CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"]
+      owasp: ["A03:2021 - Injection", "LLM05:2025 - Improper Output Handling"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    pattern-sources:
+      - pattern: $C.chat.completions.create(...)
+      - pattern: $C.responses.create(...)
+      - pattern: $C.messages.create(...)
+      - pattern: $C.completions.create(...)
+      - pattern: $M.generateContent(...)
+      - pattern: generateText(...)
+    pattern-sanitizers:
+      - pattern: DOMPurify.sanitize(...)
+      - pattern: $P.sanitize(...)
+      - pattern: sanitizeHtml(...)
+      - pattern: escapeHtml(...)
+      - pattern: escape(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: $EL.innerHTML = $X
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: $EL.outerHTML = $X
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: $EL.insertAdjacentHTML($POS, $X)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: '<$C ... dangerouslySetInnerHTML={{ __html: $X }} ... />'
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: $RES.send($X)
+          - metavariable-regex:
+              metavariable: $RES
+              regex: '(?i)\b(res|response|reply)\b'
+          - focus-metavariable: $X
+
+  - id: t2-ai-user-input-in-system-prompt
+    mode: taint
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      Request data is placed inside the SYSTEM prompt. The system prompt carries the highest trust, so a caller can
+      override your rules ("prompt injection"). Keep user text in a user message, fence it as data, and never let it
+      decide what tools or data the model may use. This is a lead: some apps legitimately add a user's profile to
+      the system prompt after validating it.
+    metadata:
+      title: 'Possible: request data is inserted into the system prompt (prompt injection)'
+      module: "20"
+      category: security
+      source: first-party
+      cwe: ["CWE-1427: Improper Neutralization of Input Used for LLM Prompting"]
+      owasp: ["LLM01:2025 - Prompt Injection"]
+      confidence: MEDIUM
+      hypothesis: true
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    pattern-sources:
+      - pattern: $REQ.body
+      - pattern: $REQ.query
+      - pattern: $REQ.params
+    pattern-sinks:
+      - patterns:
+          - pattern: |
+              { ..., role: "system", content: $X, ... }
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: |
+              { ..., content: $X, role: "system", ... }
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: '$C.messages.create({ ..., system: $X, ... })'
+          - focus-metavariable: $X
+
+  - id: t2-ai-api-key-in-browser-env
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      An AI provider key is read from an environment variable that the build copies into the browser bundle
+      (NEXT_PUBLIC_, VITE_, REACT_APP_ and similar). Everyone who opens the site can read it and spend your money.
+      Call the provider from your server and keep the key server-side; rotate this key.
+    metadata:
+      title: AI provider key is exposed to the browser
+      module: "20"
+      category: security
+      source: first-party
+      cwe: ["CWE-522: Insufficiently Protected Credentials", "CWE-200: Exposure of Sensitive Information to an Unauthorized Actor"]
+      owasp: ["A02:2021 - Cryptographic Failures", "LLM02:2025 - Sensitive Information Disclosure"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: process.env.$NAME
+          - pattern: import.meta.env.$NAME
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: '^(NEXT_PUBLIC|VITE|REACT_APP|PUBLIC|EXPO_PUBLIC|NUXT_PUBLIC|GATSBY)_.*(OPENAI|ANTHROPIC|CLAUDE|GEMINI|COHERE|MISTRAL|GROQ|HUGGINGFACE|REPLICATE|LLM|_AI_).*(KEY|TOKEN|SECRET)'
+
+  - id: t2-ai-sdk-allow-browser
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      An AI SDK client is created with dangerouslyAllowBrowser: true, which means the provider key is shipped to
+      and used from the browser. Anyone can copy it. Move the call to your server.
+    metadata:
+      title: AI SDK is configured to run in the browser with a provider key
+      module: "20"
+      category: security
+      source: first-party
+      cwe: ["CWE-522: Insufficiently Protected Credentials"]
+      owasp: ["LLM02:2025 - Sensitive Information Disclosure"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    pattern: 'new $C({ ..., dangerouslyAllowBrowser: true, ... })'
+
+  - id: t2-ai-no-max-tokens
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      A chat completion request sets no output limit (max_tokens / max_completion_tokens). A long or looping reply
+      can cost far more than planned, and an abusive caller can drive up the bill. Set a limit and a per-user rate
+      limit.
+    metadata:
+      title: 'Possible: LLM request has no output length limit (unbounded cost)'
+      module: "20"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-770: Allocation of Resources Without Limits or Throttling"]
+      owasp: ["LLM10:2025 - Unbounded Consumption"]
+      confidence: LOW
+      hypothesis: true
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern: $C.chat.completions.create({ ... })
+      - pattern-not: '$C.chat.completions.create({ ..., max_tokens: $T, ... })'
+      - pattern-not: '$C.chat.completions.create({ ..., max_completion_tokens: $T, ... })'
+      - pattern-not: $C.chat.completions.create({ ..., ...$SPREAD, ... })

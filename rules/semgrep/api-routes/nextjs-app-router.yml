@@ -1,0 +1,50 @@
+# Original rules written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# ROUTE INVENTORY for module 03 (see express.yml header). Next.js App Router route handlers (app/**/route.ts).
+#
+# The URL path of a Next.js route comes from the FILE PATH (app/api/posts/[id]/route.ts -> /api/posts/[id]), not from
+# code. The HTTP method is the exported function name. The rules therefore match any exported GET/POST/... function,
+# and the ADAPTER keeps only matches whose file is named route.(ts|tsx|js|jsx|mjs) below an `app` folder. A
+# `paths.include` filter is deliberately not used: `semgrep --test` needs the test file name to equal the rule file
+# name, which would never be called route.ts.
+#
+# UNCERTAIN (verify with `semgrep --test`): `export const GET = async (...) => ...` and `export async function GET`
+# patterns (the `export` keyword inside patterns); whether the reported range covers the whole function body (the
+# adapter relies on it to decide if an auth-looking call sits inside the handler).
+rules:
+  - id: api-route-next-handler
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): exported HTTP method handler (counted only inside app/**/route.*)."
+    metadata:
+      purpose: inventory
+      framework: nextjs
+      shape: handler
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: export async function $M(...) { ... }
+          - pattern: export function $M(...) { ... }
+          - pattern: export const $M = async (...) => $BODY
+          - pattern: export const $M = (...) => $BODY
+          - pattern: export const $M = async function (...) { ... }
+      - metavariable-regex:
+          metavariable: $M
+          regex: '^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$'
+
+  # Auth-looking call anywhere in the file: getSession(req), auth(), requireUser(...). The adapter marks a handler
+  # "middleware_detected" when such a call lies inside the handler's line range. A Next.js middleware.ts that guards
+  # routes is NOT visible here, so a handler without a hit is "unknown", never "none_detected".
+  - id: api-route-next-auth-hint
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "API route inventory record (not a finding): call with an authentication-looking name."
+    metadata:
+      purpose: inventory
+      framework: nextjs
+      shape: auth-hint
+      confidence: LOW
+    patterns:
+      - pattern: $F(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: '^(getSession|getServerSession|auth|requireAuth|requireUser|requireSession|verifyToken|verifyJwt|getToken|currentUser|withAuth|authenticate)$'

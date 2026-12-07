@@ -1,0 +1,48 @@
+{
+  "fixture": "infra-k8s-vuln-3",
+  "kind": "vulnerable",
+  "language": "kubernetes",
+  "issues": [
+    {
+      "id": "K815-001",
+      "moduleId": "13",
+      "category": "k8s-default-service-account",
+      "file": "deployment.yaml",
+      "line": 16,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "serviceAccountName default with token automount"
+    },
+    {
+      "id": "K815-002",
+      "moduleId": "13",
+      "category": "k8s-host-network",
+      "file": "deployment.yaml",
+      "line": 18,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "hostNetwork true"
+    },
+    {
+      "id": "K815-003",
+      "moduleId": "13",
+      "category": "k8s-latest-tag",
+      "file": "deployment.yaml",
+      "line": 21,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "image tag latest"
+    },
+    {
+      "id": "K815-004",
+      "moduleId": "13",
+      "category": "k8s-no-resource-limits",
+      "file": "deployment.yaml",
+      "line": 22,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "resources: {}"
+    }
+  ],
+  "lookAlikes": []
+}

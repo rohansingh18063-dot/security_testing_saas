@@ -1,0 +1,15 @@
+{
+  "fixture": "infra-k8s-safe-2",
+  "kind": "safe",
+  "language": "kubernetes",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "K817-L1",
+      "moduleId": "13",
+      "file": "deployment.yaml",
+      "line": 28,
+      "why": "explicitly not privileged"
+    }
+  ]
+}

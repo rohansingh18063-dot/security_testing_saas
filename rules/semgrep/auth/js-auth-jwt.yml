@@ -1,0 +1,102 @@
+# Module 02 (AuthN/Z), JWT misuse in JS/TS. Original rules written by us from scratch (Doc 13 section 1 Q2).
+# STATUS: written, NOT yet run. TODO(verify on first run): `semgrep --test --config <this dir> <this dir>/tests`.
+# Conventions: rule id prefix `t2-` (the AppSec adapter must skip it, see integration note); metadata.title is the
+# plain-language finding title read by the T2 runner; metadata.hypothesis=true marks pattern-shaped guesses that the
+# runner caps at low severity and 'potential' confidence.
+# The jwt secret literal rule already exists in module 01 (js-jwt-hardcoded-secret): not duplicated here.
+rules:
+  - id: t2-auth-jwt-alg-none
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      jwt.verify is told to accept the "none" algorithm. A token with no signature would then be accepted as valid,
+      so anyone can forge a login. Fix: list only the real algorithm(s), for example algorithms: ["HS256"].
+    metadata:
+      title: JWT verification accepts unsigned tokens (algorithm "none")
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-347: Improper Verification of Cryptographic Signature"]
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern: '$JWT.verify($TOKEN, $KEY, { ..., algorithms: [..., $ALG, ...], ... })'
+      - metavariable-regex:
+          metavariable: $JWT
+          regex: '^(jwt|jsonwebtoken)$'
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: '(?i)^["''`]none["''`]$'
+
+  - id: t2-auth-jwt-ignore-expiration
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      jwt.verify is called with ignoreExpiration: true, so a stolen token keeps working forever. Fix: remove the
+      option and use short expiry plus refresh tokens.
+    metadata:
+      title: JWT expiry is ignored when verifying tokens
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-613: Insufficient Session Expiration"]
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern: '$JWT.verify($TOKEN, $KEY, { ..., ignoreExpiration: true, ... })'
+      - metavariable-regex:
+          metavariable: $JWT
+          regex: '^(jwt|jsonwebtoken)$'
+
+  - id: t2-auth-jwt-no-expiry
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A JWT is signed with no options and no "exp" claim in the payload, so it may never expire. Fix: pass
+      { expiresIn: "15m" } (or similar). If expiry is added elsewhere (a wrapper), this is a false alarm.
+    metadata:
+      title: 'Possible: JWT is signed without an expiry'
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-613: Insufficient Session Expiration"]
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
+      confidence: MEDIUM
+      hypothesis: true
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern: $JWT.sign($PAYLOAD, $KEY)
+      - pattern-not: '$JWT.sign({ ..., exp: $E, ... }, $KEY)'
+      - metavariable-regex:
+          metavariable: $JWT
+          regex: '^(jwt|jsonwebtoken)$'
+
+  - id: t2-auth-jwt-decode-only
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      jwt.decode reads a token WITHOUT checking its signature. That is fine for display, but never for deciding who
+      the user is. Check that every use of this value for access decisions goes through jwt.verify first.
+    metadata:
+      title: 'Possible: JWT is decoded without verifying the signature'
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-347: Improper Verification of Cryptographic Signature"]
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
+      confidence: LOW
+      hypothesis: true
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern: $JWT.decode(...)
+      - metavariable-regex:
+          metavariable: $JWT
+          regex: '^(jwt|jsonwebtoken)$'

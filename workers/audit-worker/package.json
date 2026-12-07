@@ -1,0 +1,31 @@
+{
+  "name": "@audit/audit-worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Trusted host process that runs stack detection and orchestrates audit modules. No database credentials by design.",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@audit/detector": "workspace:*",
+    "@audit/live-runner": "workspace:*",
+    "@audit/scanners": "workspace:*",
+    "@audit/shared": "workspace:*",
+    "@aws-sdk/client-s3": "^3.600.0",
+    "bullmq": "^5.8.0",
+    "ioredis": "^5.4.0",
+    "tar": "^7.4.0",
+    "tree-sitter-wasms": "0.1.13",
+    "web-tree-sitter": "0.25.10",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.16.0",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0"
+  }
+}

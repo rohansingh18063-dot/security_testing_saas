@@ -1,0 +1,27 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Pattern mode: eval(<non-constant>). A string literal (or a const bound to one, via constant propagation) is not flagged.
+# eval named only in a comment is never flagged (comments are not code).
+rules:
+  - id: js-code-injection-eval
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      eval() runs text as program code and the text is not a fixed string. If any part comes from a request,
+      an attacker can run their own code on your server or in your visitor's browser. Fix: do not evaluate
+      text. Parse data with JSON.parse, or look up the operation in a fixed table of functions.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: HIGH
+      severity: critical
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    patterns:
+      - pattern: eval($X)
+      - pattern-not: eval("...")

@@ -1,0 +1,20 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+# Note: the older starter.yml rule (flask-debug-true) was removed as a duplicate of this rule.
+rules:
+  - id: audit-py-flask-debug-enabled
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Flask debug mode is switched on with a literal True. The interactive debugger lets anyone who can
+      reach the app run code on the server. Read the setting from the environment and keep it off in
+      production.
+    metadata:
+      cwe: ["CWE-489: Active Debug Code"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: HIGH
+      category: security
+      technology: [python, flask]
+    pattern-either:
+      - pattern: $APP.run(..., debug=True, ...)
+      - pattern: $APP.debug = True
+      - pattern: $APP.config["DEBUG"] = True

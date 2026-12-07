@@ -1,0 +1,42 @@
+# Dependencies and build output
+node_modules/
+dist/
+.next/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# Environment (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Scan output folders (scanner containers write here)
+scan-output/
+scan-results/
+out/
+.scan/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+
+# NOTE: fixture lockfiles (package-lock.json, pnpm-lock.yaml, requirements.txt, etc.)
+# under fixtures/ must stay tracked: dependency scanners need them. Do not add ignores for them.
+
+# Local scanner caches (trivy DB)
+.cache/
+
+# accuracy work files (raw scanner reports)
+.accuracy-out/

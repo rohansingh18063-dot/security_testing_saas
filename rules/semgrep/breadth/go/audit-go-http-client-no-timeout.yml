@@ -1,0 +1,28 @@
+# Original rule written by us. Module 19 (Reliability). NOT RUN yet (see ../README.md).
+# http.Get / http.Post / http.Head use http.DefaultClient, which has no Timeout; an http.Client literal without a
+# Timeout field is the same (documented Go behaviour: Timeout zero = no timeout). Context deadlines on the request
+# also bound the call and are not visible to this pattern rule, hence MEDIUM confidence.
+rules:
+  - id: audit-go-http-client-no-timeout
+    languages: [go]
+    severity: WARNING
+    message: >-
+      An outgoing HTTP call has no timeout. If the other service stops answering, this call waits forever, work
+      piles up and this service becomes unavailable too. Fix: use an http.Client with a Timeout, or attach a
+      context with a deadline to every request (http.NewRequestWithContext).
+    metadata:
+      category: reliability
+      source: first-party
+      module: "19"
+      cwe: ["CWE-400: Uncontrolled Resource Consumption", "CWE-1088: Synchronous Access of Remote Resource without Timeout"]
+      confidence: MEDIUM
+      technology: [go, net-http]
+    paths:
+      exclude: ["*_test.go", "**/testdata/**"]
+    pattern-either:
+      - pattern: http.Get(...)
+      - pattern: http.Post(...)
+      - pattern: http.Head(...)
+      - patterns:
+          - pattern: http.Client{...}
+          - pattern-not: 'http.Client{..., Timeout: $T, ...}'

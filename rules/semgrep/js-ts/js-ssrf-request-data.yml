@@ -1,0 +1,86 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Taint mode: request data -> URL argument of fetch / axios / got / http(s).get|request.
+# Treated as safe (heuristics, state in the docs):
+#   - a URL that starts with a literal scheme and host ("https://api.example.com/x/" + id): the host is fixed
+#   - an earlier guard in the same block that checks an allow-list and leaves:
+#         if (!ALLOWED_HOSTS.has(url.hostname)) { return ...; }   (or .includes, or throw)
+# The guard heuristic does not check that the allow-list test is about the same variable as the sink.
+# UNCERTAIN (verify with `semgrep --test`): taint through object destructuring (const { feedUrl } = await req.json()),
+# the guard patterns, and negative lookahead support in metavariable-regex.
+rules:
+  - id: js-ssrf-request-data
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      The server fetches a URL that comes from the request. An attacker can make your server call internal
+      addresses (cloud metadata, databases, admin panels) and read the answer. Fix: only allow https and a short
+      allow-list of hosts you trust, resolve and block private IP ranges, and reject redirects (fetch option redirect: "error").
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-918: Server-Side Request Forgery (SSRF)"]
+      owasp: ["A10:2021 - Server-Side Request Forgery"]
+      confidence: MEDIUM
+      severity: high
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.json()
+              - pattern: await $REQ.json()
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: '^(req|request)$'
+      - patterns:
+          - pattern: $SP.get(...)
+          - metavariable-regex:
+              metavariable: $SP
+              regex: '^(.*\.)?searchParams$'
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: fetch($URL, ...)
+              - pattern: axios($URL, ...)
+              - pattern: got($URL, ...)
+              - patterns:
+                  - pattern-either:
+                      - pattern: axios.$M($URL, ...)
+                      - pattern: got.$M($URL, ...)
+                  - metavariable-regex:
+                      metavariable: $M
+                      regex: '^(get|post|put|patch|delete|head)$'
+              - patterns:
+                  - pattern-either:
+                      - pattern: $H.get($URL, ...)
+                      - pattern: $H.request($URL, ...)
+                  - metavariable-regex:
+                      metavariable: $H
+                      regex: '^(http|https)$'
+              - pattern: 'axios({..., url: $URL, ...})'
+              - pattern: 'axios.request({..., url: $URL, ...})'
+          # Fixed scheme + host prefix: the caller only controls the path or query.
+          - metavariable-regex:
+              metavariable: $URL
+              regex: '^(?!\s*[`"\x27]https?://[^/`"\x27$]+[/`"\x27])[\s\S]*$'
+          - pattern-not-inside: |
+              if (<... $ALLOW.has(...) ...>) { return ...; }
+              ...
+          - pattern-not-inside: |
+              if (<... $ALLOW.includes(...) ...>) { return ...; }
+              ...
+          - pattern-not-inside: |
+              if (<... $ALLOW.has(...) ...>) { throw ...; }
+              ...
+          - pattern-not-inside: |
+              if (<... $ALLOW.includes(...) ...>) { throw ...; }
+              ...
+          - focus-metavariable: $URL

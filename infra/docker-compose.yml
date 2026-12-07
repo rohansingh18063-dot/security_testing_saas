@@ -1,0 +1,83 @@
+# Local dev services for the audit platform. Local fixtures only; never put real data here.
+# Run via scripts/dev-up.sh or scripts/dev-up.ps1 (they pass --env-file .env).
+# TODO(pin on first install/pull): replace tags with image digests once pulled.
+
+name: audit
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: audit
+      POSTGRES_USER: audit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-audit_dev_password}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-55432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Scripts run only on first init of an empty volume (see infra/README.md to reset).
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U audit -d audit"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${REDIS_HOST_PORT:-56379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # S3-compatible object store. rustfs replaces MinIO (images no longer pullable); see D-2026-32.
+  # Mirrors the container that was started by hand (audit-s3-rustfs, volume audit_rustfs_data).
+  s3:
+    # TODO(pin): replace :latest with an image digest once the owner confirms rustfs (D-2026-32).
+    image: rustfs/rustfs:latest
+    container_name: audit-s3-rustfs
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-minio-local-fake-access}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-minio-local-fake-secret}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS: "*"
+      RUSTFS_VOLUMES: /data
+      RUSTFS_OBS_LOGGER_LEVEL: warn
+      RUSTFS_OBS_LOG_DIRECTORY: /logs
+      RUSTFS_OBS_ENVIRONMENT: production
+    ports:
+      - "127.0.0.1:${S3_API_HOST_PORT:-${MINIO_API_HOST_PORT:-59000}}:9000"   # S3 API
+      - "127.0.0.1:${S3_CONSOLE_HOST_PORT:-${MINIO_CONSOLE_HOST_PORT:-59001}}:9001"   # web console
+    volumes:
+      - rustfs_data:/data
+    healthcheck:
+      # The image ships curl; /health returns 200 (checked against the running container).
+      test: ["CMD", "curl", "-sf", "http://localhost:9000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  s3-init:
+    # Creates the buckets, then exits (restart: "no"). mc is only an S3 client here; it works against rustfs.
+    # TODO(pin): this image was present locally; confirm it is pullable and pin a digest.
+    image: cgr.dev/chainguard/minio-client:latest
+    restart: "no"
+    depends_on:
+      s3:
+        condition: service_healthy
+    environment:
+      # mc reads this as alias "local" (the image is distroless: no shell, so no `mc alias set`).
+      MC_HOST_local: http://${S3_ACCESS_KEY:-minio-local-fake-access}:${S3_SECRET_KEY:-minio-local-fake-secret}@s3:9000
+    entrypoint: ["/usr/bin/mc", "mb", "--ignore-existing", "local/uploads", "local/workspaces", "local/reports"]
+
+volumes:
+  postgres_data:
+  rustfs_data:

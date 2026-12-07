@@ -1,0 +1,22 @@
+{
+  "fixture": "infra-compose-safe-2",
+  "kind": "safe",
+  "language": "compose",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "CO11-L1",
+      "moduleId": "13",
+      "file": "docker-compose.yml",
+      "line": 4,
+      "why": "default bridge network, not host"
+    },
+    {
+      "id": "CO11-L2",
+      "moduleId": "13",
+      "file": "docker-compose.yml",
+      "line": 7,
+      "why": "value comes from the deployment environment, not a literal"
+    }
+  ]
+}

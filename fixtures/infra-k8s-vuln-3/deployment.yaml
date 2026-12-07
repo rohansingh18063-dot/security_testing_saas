@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: batch
+  namespace: jobs
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: batch
+  template:
+    metadata:
+      labels:
+        app: batch
+    spec:
+      serviceAccountName: default
+      automountServiceAccountToken: true
+      hostNetwork: true
+      containers:
+        - name: batch
+          image: example/batch:latest
+          resources: {}

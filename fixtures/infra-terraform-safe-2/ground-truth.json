@@ -1,0 +1,15 @@
+{
+  "fixture": "infra-terraform-safe-2",
+  "kind": "safe",
+  "language": "terraform",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "TE23-L1",
+      "moduleId": "13",
+      "file": "main.tf",
+      "line": 10,
+      "why": "documentation range, not 0.0.0.0/0"
+    }
+  ]
+}

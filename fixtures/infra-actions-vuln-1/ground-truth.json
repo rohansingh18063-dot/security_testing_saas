@@ -1,0 +1,18 @@
+{
+  "fixture": "infra-actions-vuln-1",
+  "kind": "vulnerable",
+  "language": "github-actions",
+  "issues": [
+    {
+      "id": "AC25-001",
+      "moduleId": "13",
+      "category": "gha-pull-request-target-checkout",
+      "file": ".github/workflows/pr-build.yml",
+      "line": 13,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "pull_request_target workflow checks out the PR head"
+    }
+  ],
+  "lookAlikes": []
+}

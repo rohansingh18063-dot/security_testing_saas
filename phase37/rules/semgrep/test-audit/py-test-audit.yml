@@ -1,0 +1,124 @@
+# Module 12 (Test audit, static), Python (pytest / unittest). Written by us from scratch.
+# STATUS: written, NOT yet run. TODO(verify on first run), especially decorator matching.
+# These rules do NOT exclude test files (they are the subject). Nothing is executed.
+# TODO(verify on first run): a pattern with ONE decorator is assumed to also match a function that carries more
+# decorators; if not, the skip rule needs variants for stacked decorators.
+rules:
+  - id: t2-py-test-skipped
+    languages: [python]
+    severity: INFO
+    message: >-
+      A test is skipped or marked as an expected failure, so it does not protect anything right now. Fix it or
+      delete it; if skipping is intentional, say why and until when.
+    metadata:
+      title: Test is skipped or expected to fail
+      module: "12"
+      category: quality
+      source: first-party
+      cwe: ["CWE-1164: Irrelevant Code"]
+      confidence: HIGH
+      hypothesis: false
+    pattern-either:
+      - pattern: |
+          @pytest.mark.skip
+          def $F(...):
+              ...
+      - pattern: |
+          @pytest.mark.skip(...)
+          def $F(...):
+              ...
+      - pattern: |
+          @pytest.mark.skipif(...)
+          def $F(...):
+              ...
+      - pattern: |
+          @pytest.mark.xfail(...)
+          def $F(...):
+              ...
+      - pattern: |
+          @unittest.skip(...)
+          def $F(...):
+              ...
+      - pattern: |
+          @unittest.skipIf(...)
+          def $F(...):
+              ...
+      - pattern: |
+          @unittest.expectedFailure
+          def $F(...):
+              ...
+
+  - id: t2-py-test-empty-body
+    languages: [python]
+    severity: WARNING
+    message: >-
+      A test function does nothing (pass or ...). It always passes and checks nothing. Write the test or remove it.
+    metadata:
+      title: Test has an empty body (always passes)
+      module: "12"
+      category: quality
+      source: first-party
+      cwe: ["CWE-1164: Irrelevant Code"]
+      confidence: HIGH
+      hypothesis: false
+    pattern-either:
+      # Body is exactly `pass`. (NOTE: a bare `...` inside a pattern is semgrep's ellipsis and matches any body, so
+      # the `...` body form below is found by regex instead.)
+      - patterns:
+          - pattern: |
+              def $F(...):
+                  pass
+          - metavariable-regex:
+              metavariable: $F
+              regex: '^test_'
+      - pattern-regex: '(?m)^[ \t]*(async[ \t]+)?def[ \t]+test_\w*[ \t]*\([^)]*\)[ \t]*(->[^:\n]+)?:[ \t]*\n[ \t]+\.\.\.[ \t]*$'
+
+  - id: t2-py-test-trivial-assertion
+    languages: [python]
+    severity: WARNING
+    message: >-
+      An assertion compares a value with itself or a constant with itself (for example assert True). It can never
+      fail, so it proves nothing.
+    metadata:
+      title: Assertion can never fail
+      module: "12"
+      category: quality
+      source: first-party
+      cwe: ["CWE-1164: Irrelevant Code"]
+      confidence: HIGH
+      hypothesis: false
+    pattern-either:
+      - pattern: assert True
+      - pattern: assert $X == $X
+      - pattern: assert $X is $X
+      - pattern: $SELF.assertTrue(True)
+      - pattern: $SELF.assertEqual($X, $X)
+
+  - id: t2-py-test-no-assertion
+    languages: [python]
+    severity: INFO
+    message: >-
+      This test function contains no assertion the scanner can see (no assert, self.assert*, pytest.raises/fail/warns,
+      mock .assert_*, and no check*, verify*, validate* or ensure* helper). A test that only runs code proves it did
+      not crash, not that it is right. If assertions live in a helper the scanner cannot follow, this is a false alarm.
+    metadata:
+      title: Possible: test has no visible assertion
+      module: "12"
+      category: quality
+      source: first-party
+      cwe: ["CWE-1164: Irrelevant Code"]
+      confidence: LOW
+      hypothesis: true
+    patterns:
+      - pattern: |
+          def $F(...):
+              ...
+      - metavariable-regex:
+          metavariable: $F
+          regex: '^test_'
+      # Empty bodies are reported by t2-py-test-empty-body, not twice (only the `pass` form can be excluded by
+      # pattern; a `...` body is reported by both rules, which is accepted).
+      - pattern-not: |
+          def $F(...):
+              pass
+      - pattern-not-regex: '(?s)(\bassert\b|\bself\.assert\w*\(|\bpytest\.(raises|fail|warns)\b|\.assert_\w+\(|\bverify\w*\(|\bcheck\w*\(|\bvalidate\w*\(|\bensure\w*\()'

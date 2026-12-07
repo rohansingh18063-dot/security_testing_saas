@@ -1,0 +1,49 @@
+{
+  "version": "1.95.0",
+  "results": [
+    {
+      "check_id": "semgrep.hardcoded-jwt-secret",
+      "path": "/scan/src/auth.js",
+      "start": { "line": 12, "col": 9, "offset": 310 },
+      "end": { "line": 12, "col": 58, "offset": 359 },
+      "extra": {
+        "message": "JWT is signed with a hardcoded string secret. Load the secret from configuration instead.",
+        "severity": "ERROR",
+        "lines": "const token = jwt.sign(payload, 'FAKE-not-a-real-secret');",
+        "metadata": {
+          "cwe": ["CWE-798: Use of Hard-coded Credentials"],
+          "confidence": "HIGH"
+        }
+      }
+    },
+    {
+      "check_id": "semgrep.flask-debug-true",
+      "path": "/scan/app/main.py",
+      "start": { "line": 41, "col": 5, "offset": 980 },
+      "end": { "line": 41, "col": 29, "offset": 1004 },
+      "extra": {
+        "message": "Flask app is run with debug=True, which exposes the interactive debugger.",
+        "severity": "WARNING",
+        "lines": "    app.run(debug=True)",
+        "metadata": {
+          "cwe": "CWE-489: Active Debug Code",
+          "confidence": "MEDIUM"
+        }
+      }
+    },
+    {
+      "check_id": "semgrep.example-info-rule",
+      "path": "/scan/lib/util.ts",
+      "start": { "line": 3, "col": 1, "offset": 40 },
+      "end": { "line": 5, "col": 2, "offset": 90 },
+      "extra": {
+        "message": "Informational example match with no metadata.",
+        "severity": "INFO",
+        "lines": "requires login",
+        "metadata": {}
+      }
+    }
+  ],
+  "errors": [],
+  "paths": { "scanned": ["/scan/src/auth.js", "/scan/app/main.py", "/scan/lib/util.ts"] }
+}

@@ -1,0 +1,46 @@
+{
+  "fixture": "infra-dockerfile-vuln-2",
+  "kind": "vulnerable",
+  "language": "dockerfile",
+  "issues": [
+    {
+      "id": "DO02-001",
+      "moduleId": "13",
+      "category": "docker-secret-in-env",
+      "file": "Dockerfile",
+      "line": 3,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Literal password in ENV (placeholder value)"
+    },
+    {
+      "id": "DO02-002",
+      "moduleId": "13",
+      "category": "docker-runs-as-root",
+      "file": "Dockerfile",
+      "line": 7,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Explicit USER root"
+    },
+    {
+      "id": "DO02-003",
+      "moduleId": "13",
+      "category": "docker-no-healthcheck",
+      "file": "Dockerfile",
+      "line": 9,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "No HEALTHCHECK (anchored at CMD)"
+    }
+  ],
+  "lookAlikes": [
+    {
+      "id": "DO02-L1",
+      "moduleId": "13",
+      "file": "Dockerfile",
+      "line": 1,
+      "why": "python:3.12.4-slim is a pinned tag, not latest"
+    }
+  ]
+}

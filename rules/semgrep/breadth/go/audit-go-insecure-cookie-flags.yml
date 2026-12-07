@@ -1,0 +1,25 @@
+# Original rule written by us. Module 02 (AuthN/Z). NOT RUN yet (see ../README.md).
+# net/http Cookie literals that explicitly switch off Secure or HttpOnly. Cookies that omit the fields are not
+# matched here (omission is the Go default of false too, but is not a deliberate choice and would be noisy).
+# TODO(pin on first install): confirm composite-literal ellipsis matching on the pinned Semgrep version.
+rules:
+  - id: audit-go-insecure-cookie-flags
+    languages: [go]
+    severity: WARNING
+    message: >-
+      A cookie is created with Secure or HttpOnly switched off. Without Secure the cookie is also sent over plain
+      HTTP where it can be read; without HttpOnly any script injected into the page can steal it. Fix: set
+      HttpOnly: 'true and Secure: true (and SameSite) on login and session cookies.'
+    metadata:
+      category: security
+      source: first-party
+      module: "02"
+      cwe: ["CWE-614: Sensitive Cookie in HTTPS Session Without 'Secure' Attribute", "CWE-1004: Sensitive Cookie Without 'HttpOnly' Flag"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: MEDIUM
+      technology: [go, net-http]
+    paths:
+      exclude: ["*_test.go", "**/testdata/**"]
+    pattern-either:
+      - pattern: 'http.Cookie{..., Secure: false, ...}'
+      - pattern: 'http.Cookie{..., HttpOnly: false, ...}'

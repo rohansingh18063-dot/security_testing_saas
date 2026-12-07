@@ -1,0 +1,72 @@
+{
+  "_comment": "Ground truth for the accuracy harness: the routes that really exist in each fixture, read from the fixture SOURCE by hand (not produced by any tool). Paths are the full URL paths a person would call (router mounts / blueprint registrations applied). A run of the route extraction on a fixture should list every route below; extra or missing rows are accuracy findings, not test failures, because extraction is best-effort. The vuln-* and safe-* twins differ only where noted. Nothing is run yet.",
+  "fixtures": {
+    "safe-express-shop": {
+      "framework": "express",
+      "routes": [
+        { "method": "GET", "path": "/", "file": "app.js", "line": 12 },
+        { "method": "GET", "path": "/products", "file": "src/routes/products.js", "line": 17 },
+        { "method": "GET", "path": "/products/search", "file": "src/routes/products.js", "line": 25 },
+        { "method": "GET", "path": "/products/notfound", "file": "src/routes/products.js", "line": 34 },
+        { "method": "GET", "path": "/admin/ping", "file": "src/routes/admin.js", "line": 10 },
+        { "method": "POST", "path": "/admin/discount", "file": "src/routes/admin.js", "line": 23 },
+        { "method": "GET", "path": "/auth/login", "file": "src/routes/auth.js", "line": 8 },
+        { "method": "POST", "path": "/auth/login", "file": "src/routes/auth.js", "line": 16 }
+      ]
+    },
+    "vuln-express-shop": {
+      "framework": "express",
+      "routes": [
+        { "method": "GET", "path": "/", "file": "app.js", "line": 11 },
+        { "method": "GET", "path": "/products/search", "file": "src/routes/products.js", "line": 9 },
+        { "method": "GET", "path": "/products/notfound", "file": "src/routes/products.js", "line": 19 },
+        { "method": "GET", "path": "/admin/ping", "file": "src/routes/admin.js", "line": 9 },
+        { "method": "POST", "path": "/admin/discount", "file": "src/routes/admin.js", "line": 17 }
+      ]
+    },
+    "safe-flask-notes": {
+      "framework": "flask",
+      "routes": [
+        { "method": "GET", "path": "/", "file": "app.py", "line": 21 },
+        { "method": "GET", "path": "/notes", "file": "app.py", "line": 26 },
+        { "method": "POST", "path": "/notes", "file": "app.py", "line": 34 },
+        { "method": "GET", "path": "/greet", "file": "app.py", "line": 40 },
+        { "method": "GET", "path": "/prefs", "file": "app.py", "line": 46 },
+        { "method": "POST", "path": "/register", "file": "auth.py", "line": 18 },
+        { "method": "POST", "path": "/login", "file": "auth.py", "line": 31 }
+      ]
+    },
+    "vuln-flask-notes": {
+      "framework": "flask",
+      "routes": [
+        { "method": "GET", "path": "/", "file": "app.py", "line": 16 },
+        { "method": "GET", "path": "/notes", "file": "app.py", "line": 21 },
+        { "method": "POST", "path": "/notes", "file": "app.py", "line": 27 },
+        { "method": "GET", "path": "/greet", "file": "app.py", "line": 33 },
+        { "method": "GET", "path": "/prefs", "file": "app.py", "line": 39 },
+        { "method": "POST", "path": "/register", "file": "auth.py", "line": 15 },
+        { "method": "POST", "path": "/login", "file": "auth.py", "line": 28 }
+      ]
+    },
+    "safe-next-blog": {
+      "framework": "nextjs",
+      "routes": [
+        { "method": "DELETE", "path": "/api/admin/posts/[id]", "file": "app/api/admin/posts/[id]/route.ts", "line": 5 },
+        { "method": "GET", "path": "/api/login", "file": "app/api/login/route.ts", "line": 17 },
+        { "method": "POST", "path": "/api/login", "file": "app/api/login/route.ts", "line": 25 },
+        { "method": "GET", "path": "/api/posts", "file": "app/api/posts/route.ts", "line": 8 },
+        { "method": "POST", "path": "/api/posts", "file": "app/api/posts/route.ts", "line": 17 }
+      ]
+    },
+    "vuln-next-blog": {
+      "framework": "nextjs",
+      "routes": [
+        { "method": "DELETE", "path": "/api/admin/posts/[id]", "file": "app/api/admin/posts/[id]/route.ts", "line": 5 },
+        { "method": "GET", "path": "/api/login", "file": "app/api/login/route.ts", "line": 16 },
+        { "method": "POST", "path": "/api/login", "file": "app/api/login/route.ts", "line": 22 },
+        { "method": "GET", "path": "/api/posts", "file": "app/api/posts/route.ts", "line": 4 },
+        { "method": "POST", "path": "/api/posts", "file": "app/api/posts/route.ts", "line": 12 }
+      ]
+    }
+  }
+}

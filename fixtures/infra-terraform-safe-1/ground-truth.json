@@ -1,0 +1,15 @@
+{
+  "fixture": "infra-terraform-safe-1",
+  "kind": "safe",
+  "language": "terraform",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "TE22-L1",
+      "moduleId": "13",
+      "file": "main.tf",
+      "line": 12,
+      "why": "public access fully blocked"
+    }
+  ]
+}

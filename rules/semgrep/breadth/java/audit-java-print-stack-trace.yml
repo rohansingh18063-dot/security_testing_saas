@@ -1,0 +1,21 @@
+# Original rule written by us. Module 11 (Error handling & logging). NOT RUN yet (see ../README.md).
+# printStackTrace() writes to standard error outside the logging framework: no level, no structure, no redaction, and
+# in many deployments no retention. Reported as a quality/logging item (LOW-MEDIUM confidence; fine in a CLI main()).
+rules:
+  - id: audit-java-print-stack-trace
+    languages: [java]
+    severity: INFO
+    message: >-
+      printStackTrace() sends the error to standard error instead of the application's logger. The error then has
+      no log level, is easy to lose, and bypasses any log filtering or redaction. Fix: log it with the logger
+      (log.error("what failed", e)) so it is structured, searchable and filtered.
+    metadata:
+      category: maintainability
+      source: first-party
+      module: "11"
+      cwe: ["CWE-209: Generation of Error Message Containing Sensitive Information", "CWE-778: Insufficient Logging"]
+      confidence: MEDIUM
+      technology: [java]
+    paths:
+      exclude: ["**/src/test/**", "*Test.java", "*Tests.java", "*IT.java"]
+    pattern: $E.printStackTrace()

@@ -1,0 +1,38 @@
+{
+  "fixture": "infra-k8s-vuln-2",
+  "kind": "vulnerable",
+  "language": "kubernetes",
+  "issues": [
+    {
+      "id": "K814-001",
+      "moduleId": "13",
+      "category": "k8s-run-as-root",
+      "file": "deployment.yaml",
+      "line": 20,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "runAsUser 0 and runAsNonRoot false"
+    },
+    {
+      "id": "K814-002",
+      "moduleId": "13",
+      "category": "k8s-privilege-escalation",
+      "file": "deployment.yaml",
+      "line": 22,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "allowPrivilegeEscalation true"
+    },
+    {
+      "id": "K814-003",
+      "moduleId": "13",
+      "category": "k8s-no-resource-limits",
+      "file": "deployment.yaml",
+      "line": 17,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "no resources.limits on the container"
+    }
+  ],
+  "lookAlikes": []
+}

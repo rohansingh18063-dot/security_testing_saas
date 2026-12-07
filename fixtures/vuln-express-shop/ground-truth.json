@@ -1,0 +1,715 @@
+{
+  "fixture": "vuln-express-shop",
+  "kind": "vulnerable",
+  "language": "javascript",
+  "issues": [
+    {
+      "id": "VX-001",
+      "moduleId": "06",
+      "category": "hardcoded-secret",
+      "cwe": [
+        "CWE-798"
+      ],
+      "file": "src/db.js",
+      "line": 10,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "AWS access key id (documented example value) with secret key on the next line"
+    },
+    {
+      "id": "VX-002",
+      "moduleId": "06",
+      "category": "hardcoded-secret",
+      "cwe": [
+        "CWE-798"
+      ],
+      "file": "src/services/notify.js",
+      "line": 5,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Fake GitHub personal access token (ghp_ format)"
+    },
+    {
+      "id": "VX-003",
+      "moduleId": "06",
+      "category": "hardcoded-secret",
+      "cwe": [
+        "CWE-798"
+      ],
+      "file": "src/config.js",
+      "line": 7,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Hardcoded JWT signing secret string"
+    },
+    {
+      "id": "VX-004",
+      "moduleId": "01",
+      "category": "sql-injection",
+      "cwe": [
+        "CWE-89"
+      ],
+      "file": "src/routes/products.js",
+      "line": 11,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Query string concatenated with req.query.q"
+    },
+    {
+      "id": "VX-005",
+      "moduleId": "01",
+      "category": "xss-reflected",
+      "cwe": [
+        "CWE-79"
+      ],
+      "file": "src/routes/products.js",
+      "line": 21,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "res.send of unescaped req.query.name inside HTML"
+    },
+    {
+      "id": "VX-006",
+      "moduleId": "01",
+      "category": "command-injection",
+      "cwe": [
+        "CWE-78"
+      ],
+      "file": "src/routes/admin.js",
+      "line": 11,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "child_process.exec with concatenated req.query.host"
+    },
+    {
+      "id": "VX-007",
+      "moduleId": "01",
+      "category": "code-injection-eval",
+      "cwe": [
+        "CWE-95"
+      ],
+      "file": "src/routes/admin.js",
+      "line": 18,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "eval of req.body.formula"
+    },
+    {
+      "id": "VX-008",
+      "moduleId": "05",
+      "category": "vulnerable-dependency",
+      "file": "package-lock.json",
+      "line": 12,
+      "package": "lodash",
+      "severity": "high",
+      "confirmed": true,
+      "notes": "lodash 4.17.15: prototype pollution / command injection advisories fixed in 4.17.21"
+    },
+    {
+      "id": "VX-009",
+      "moduleId": "05",
+      "category": "vulnerable-dependency",
+      "file": "package-lock.json",
+      "line": 11,
+      "package": "express",
+      "severity": "high",
+      "confirmed": true,
+      "notes": "express 4.16.0: old 4.x with vulnerable transitive deps (qs, send, path-to-regexp)"
+    },
+    {
+      "id": "VX-010",
+      "moduleId": "05",
+      "category": "vulnerable-dependency",
+      "file": "package-lock.json",
+      "line": 13,
+      "package": "minimist",
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "minimist 1.2.0: prototype pollution, fixed in 1.2.6"
+    },
+    {
+      "id": "VX-011",
+      "moduleId": "13",
+      "category": "docker-unpinned-base-image",
+      "cwe": [
+        "CWE-1104"
+      ],
+      "file": "Dockerfile",
+      "line": 2,
+      "severity": "medium",
+      "confirmed": false,
+      "notes": "FROM node:latest"
+    },
+    {
+      "id": "VX-012",
+      "moduleId": "13",
+      "category": "docker-runs-as-root",
+      "cwe": [
+        "CWE-250"
+      ],
+      "file": "Dockerfile",
+      "line": 8,
+      "severity": "high",
+      "confirmed": false,
+      "notes": "No USER instruction; anchored at the CMD line (scanner may report the whole file)"
+    },
+    {
+      "id": "A4-EX-pt-01",
+      "moduleId": "01",
+      "category": "path-traversal",
+      "cwe": [
+        "CWE-22"
+      ],
+      "file": "src/cases/pt.js",
+      "line": 26,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-pt-02",
+      "moduleId": "01",
+      "category": "path-traversal",
+      "cwe": [
+        "CWE-22"
+      ],
+      "file": "src/cases/pt.js",
+      "line": 38,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-csrf-01",
+      "moduleId": "01",
+      "category": "csrf-missing",
+      "cwe": [
+        "CWE-352"
+      ],
+      "file": "src/cases/csrf.js",
+      "line": 26,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-csrf-02",
+      "moduleId": "01",
+      "category": "csrf-missing",
+      "cwe": [
+        "CWE-352"
+      ],
+      "file": "src/cases/csrf.js",
+      "line": 34,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-xxe-01",
+      "moduleId": "01",
+      "category": "xxe",
+      "cwe": [
+        "CWE-611"
+      ],
+      "file": "src/cases/xxe.js",
+      "line": 25,
+      "severity": "high",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-xxe-02",
+      "moduleId": "01",
+      "category": "xxe",
+      "cwe": [
+        "CWE-611"
+      ],
+      "file": "src/cases/xxe.js",
+      "line": 34,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-nosql-01",
+      "moduleId": "01",
+      "category": "nosql-injection",
+      "cwe": [
+        "CWE-943"
+      ],
+      "file": "src/cases/nosql.js",
+      "line": 25,
+      "severity": "high",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-nosql-02",
+      "moduleId": "01",
+      "category": "nosql-injection",
+      "cwe": [
+        "CWE-943"
+      ],
+      "file": "src/cases/nosql.js",
+      "line": 36,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-tls-01",
+      "moduleId": "01",
+      "category": "tls-verification-disabled",
+      "cwe": [
+        "CWE-295"
+      ],
+      "file": "src/cases/tls.js",
+      "line": 24,
+      "severity": "high",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-tls-02",
+      "moduleId": "01",
+      "category": "tls-verification-disabled",
+      "cwe": [
+        "CWE-295"
+      ],
+      "file": "src/cases/tls.js",
+      "line": 34,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-rand-01",
+      "moduleId": "01",
+      "category": "weak-randomness-token",
+      "cwe": [
+        "CWE-338"
+      ],
+      "file": "src/cases/rand.js",
+      "line": 25,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-rand-02",
+      "moduleId": "01",
+      "category": "weak-randomness-token",
+      "cwe": [
+        "CWE-338"
+      ],
+      "file": "src/cases/rand.js",
+      "line": 35,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-redir-01",
+      "moduleId": "01",
+      "category": "open-redirect",
+      "cwe": [
+        "CWE-601"
+      ],
+      "file": "src/cases/redir.js",
+      "line": 25,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-redir-02",
+      "moduleId": "01",
+      "category": "open-redirect",
+      "cwe": [
+        "CWE-601"
+      ],
+      "file": "src/cases/redir.js",
+      "line": 36,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-ssrf-01",
+      "moduleId": "01",
+      "category": "ssrf",
+      "cwe": [
+        "CWE-918"
+      ],
+      "file": "src/cases/ssrf.js",
+      "line": 25,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-ssrf-02",
+      "moduleId": "01",
+      "category": "ssrf",
+      "cwe": [
+        "CWE-918"
+      ],
+      "file": "src/cases/ssrf.js",
+      "line": 34,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-deser-01",
+      "moduleId": "01",
+      "category": "insecure-deserialization",
+      "cwe": [
+        "CWE-502"
+      ],
+      "file": "src/cases/deser.js",
+      "line": 25,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-deser-02",
+      "moduleId": "01",
+      "category": "insecure-deserialization",
+      "cwe": [
+        "CWE-502"
+      ],
+      "file": "src/cases/deser.js",
+      "line": 33,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-cmd-01",
+      "moduleId": "01",
+      "category": "command-injection",
+      "cwe": [
+        "CWE-78"
+      ],
+      "file": "src/cases/cmd.js",
+      "line": 25,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-cmd-02",
+      "moduleId": "01",
+      "category": "command-injection",
+      "cwe": [
+        "CWE-78"
+      ],
+      "file": "src/cases/cmd.js",
+      "line": 33,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-cmd-03",
+      "moduleId": "01",
+      "category": "command-injection",
+      "cwe": [
+        "CWE-78"
+      ],
+      "file": "src/cases/cmd.js",
+      "line": 40,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-proto-01",
+      "moduleId": "01",
+      "category": "prototype-pollution",
+      "cwe": [
+        "CWE-1321"
+      ],
+      "file": "src/cases/proto.js",
+      "line": 25,
+      "severity": "high",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-proto-02",
+      "moduleId": "01",
+      "category": "prototype-pollution",
+      "cwe": [
+        "CWE-1321"
+      ],
+      "file": "src/cases/proto.js",
+      "line": 35,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-proto-03",
+      "moduleId": "01",
+      "category": "prototype-pollution",
+      "cwe": [
+        "CWE-1321"
+      ],
+      "file": "src/cases/proto.js",
+      "line": 45,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-eval-01",
+      "moduleId": "01",
+      "category": "code-injection-eval",
+      "cwe": [
+        "CWE-95"
+      ],
+      "file": "src/cases/eval.js",
+      "line": 25,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-eval-02",
+      "moduleId": "01",
+      "category": "code-injection-eval",
+      "cwe": [
+        "CWE-95"
+      ],
+      "file": "src/cases/eval.js",
+      "line": 34,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-eval-03",
+      "moduleId": "01",
+      "category": "code-injection-eval",
+      "cwe": [
+        "CWE-95"
+      ],
+      "file": "src/cases/eval.js",
+      "line": 41,
+      "severity": "critical",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-hash-01",
+      "moduleId": "01",
+      "category": "weak-password-hash",
+      "cwe": [
+        "CWE-328",
+        "CWE-916"
+      ],
+      "file": "src/cases/hash.js",
+      "line": 25,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-hash-02",
+      "moduleId": "01",
+      "category": "weak-password-hash",
+      "cwe": [
+        "CWE-328",
+        "CWE-916"
+      ],
+      "file": "src/cases/hash.js",
+      "line": 34,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-key-01",
+      "moduleId": "01",
+      "category": "hardcoded-crypto-key",
+      "cwe": [
+        "CWE-321"
+      ],
+      "file": "src/cases/key.js",
+      "line": 27,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-key-02",
+      "moduleId": "01",
+      "category": "hardcoded-crypto-key",
+      "cwe": [
+        "CWE-321"
+      ],
+      "file": "src/cases/key.js",
+      "line": 37,
+      "severity": "high",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-jwt-01",
+      "moduleId": "01",
+      "category": "jwt-unverified-or-none",
+      "cwe": [
+        "CWE-347"
+      ],
+      "file": "src/cases/jwt.js",
+      "line": 25,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-jwt-02",
+      "moduleId": "01",
+      "category": "jwt-unverified-or-none",
+      "cwe": [
+        "CWE-347"
+      ],
+      "file": "src/cases/jwt.js",
+      "line": 32,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-jwt-03",
+      "moduleId": "01",
+      "category": "jwt-unverified-or-none",
+      "cwe": [
+        "CWE-347"
+      ],
+      "file": "src/cases/jwt.js",
+      "line": 41,
+      "severity": "high",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "indirect",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-mass-01",
+      "moduleId": "01",
+      "category": "mass-assignment",
+      "cwe": [
+        "CWE-915"
+      ],
+      "file": "src/cases/mass.js",
+      "line": 25,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "holdout",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-mass-02",
+      "moduleId": "01",
+      "category": "mass-assignment",
+      "cwe": [
+        "CWE-915"
+      ],
+      "file": "src/cases/mass.js",
+      "line": 33,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    },
+    {
+      "id": "A4-EX-xss-01",
+      "moduleId": "01",
+      "category": "xss-sink",
+      "cwe": [
+        "CWE-79"
+      ],
+      "file": "src/cases/xss.js",
+      "line": 25,
+      "severity": "medium",
+      "confirmed": true,
+      "split": "dev",
+      "variant": "direct",
+      "notes": "A4 fixture, vulnerable by construction (js); rules not tuned"
+    }
+  ],
+  "lookAlikes": []
+}

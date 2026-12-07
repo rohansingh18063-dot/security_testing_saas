@@ -1,0 +1,15 @@
+{
+  "fixture": "infra-compose-safe-3",
+  "kind": "safe",
+  "language": "compose",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "CO12-L1",
+      "moduleId": "13",
+      "file": "docker-compose.yml",
+      "line": 16,
+      "why": "secret via compose secrets, no literal in the YAML"
+    }
+  ]
+}
