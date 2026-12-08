@@ -5,7 +5,7 @@
 
 # TODO(pin on first install/pull): replace the tag with an immutable digest, e.g.
 #   FROM semgrep/semgrep:1.95.0@sha256:<digest>
-FROM semgrep/semgrep:1.95.0
+FROM semgrep/semgrep:1.187.0
 
 # The sandbox mounts the root fs read-only; semgrep needs a writable home/cache, provided by
 # the --tmpfs /tmp mount at run time.
