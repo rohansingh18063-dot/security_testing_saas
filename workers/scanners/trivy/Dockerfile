@@ -15,7 +15,7 @@
 # `trivy fs --help` on first build. The `sh` shell and `cp -R` come from the Alpine base.
 
 # TODO(pin on first pull): add @sha256:<digest> after the tag.
-FROM aquasec/trivy:0.58.1
+FROM aquasec/trivy:0.77.0
 
 # Labels read by the audit worker. Keep the version in sync with TRIVY_VERSION in src/adapter.ts.
 LABEL org.audit.scanner.name="trivy" \
