@@ -137,7 +137,7 @@ jobs:
 
       - name: Upload HTML report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dogfood-report
           path: .cache/dogfood/dogfood-report.html
@@ -147,7 +147,7 @@ jobs:
       # Service logs may contain scanned file names; kept only on failure and for a short time.
       - name: Upload service logs (failure only)
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dogfood-service-logs
           path: .cache/logs
