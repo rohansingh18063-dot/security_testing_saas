@@ -16,7 +16,7 @@
 # `gitleaks dir` does not read git history: the ZIP pipeline strips .git/ anyway.
 
 # TODO(pin on first pull): add @sha256:<digest> after the tag.
-FROM ghcr.io/gitleaks/gitleaks:v8.21.2 AS upstream
+FROM ghcr.io/gitleaks/gitleaks:v8.30.1 AS upstream
 
 # Distroless static: no shell, no package manager, built-in non-root user (uid/gid 65532).
 # Works because the gitleaks release binary is a static Go binary.
