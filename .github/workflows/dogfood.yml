@@ -75,7 +75,7 @@ jobs:
       DOGFOOD_REPORT_DIR: ${{ github.workspace }}/.cache/dogfood
       DOGFOOD_PROFILE: ${{ inputs.profile || 'standard' }}
     steps:
-      - uses: actions/checkout@v4 # full tree is enough: the script archives HEAD, no history needed
+      - uses: actions/checkout@v7 # full tree is enough: the script archives HEAD, no history needed
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
