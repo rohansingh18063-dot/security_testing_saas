@@ -1,0 +1,105 @@
+# Module 20 (AI / LLM security), Python additions from task B4 (OWASP LLM Top 10 2025; tuned on the DEV split of fixtures/t2-ai-*).
+rules:
+  - id: t2-py-ai-output-no-validation
+    languages: [python]
+    severity: INFO
+    message: >-
+      A function calls an LLM, parses the reply as JSON and never checks the result against a schema (pydantic,
+      jsonschema, validate...). The model can return a wrong shape, extra fields or attacker-steered values that then
+      flow into your code. Validate with a strict schema and reject anything that does not match.
+    metadata:
+      title: 'Possible: LLM reply is parsed as JSON without schema validation'
+      module: "20"
+      category: security
+      source: first-party
+      cwe: ["CWE-20: Improper Input Validation"]
+      owasp: ["LLM05:2025 - Improper Output Handling"]
+      confidence: LOW
+      hypothesis: true
+      maturity: potential
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern: json.loads(...)
+      - pattern-inside: |
+          def $F(...):
+              $...BODY
+      - metavariable-regex:
+          metavariable: $...BODY
+          regex: '(?s)^(?=.*(?:chat\.completions\.create|messages\.create|responses\.create|generate_content|\.invoke\())(?!.*(?:model_validate|parse_obj|parse_raw|jsonschema|validate|BaseModel|TypeAdapter|[Ss]chema|\.parse\()).*$'
+
+  - id: t2-py-ai-hardcoded-llm-key
+    languages: [python]
+    severity: ERROR
+    message: >-
+      An LLM client is created with an API key written as a string in the code (directly or through a constant). Anyone
+      who can read the code or the git history can spend your quota and read your data. Read the key from the
+      environment or a secret manager and rotate the committed value.
+    metadata:
+      title: LLM API key is written in the code
+      module: "20"
+      category: security
+      source: first-party
+      cwe: ["CWE-798: Use of Hard-coded Credentials"]
+      owasp: ["A07:2021 - Identification and Authentication Failures", "LLM02:2025 - Sensitive Information Disclosure"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $C(..., api_key="...", ...)
+          - pattern: $M.$C(..., api_key="...", ...)
+          - pattern: $MOD.api_key = "..."
+      - metavariable-regex:
+          metavariable: $C
+          regex: '^(OpenAI|AsyncOpenAI|AzureOpenAI|Anthropic|AsyncAnthropic|AnthropicBedrock|Cohere|ClientV2|Groq|Mistral|ChatOpenAI|ChatAnthropic|OpenAIEmbeddings|GoogleGenerativeAI|Together|Client)$'
+
+  - id: t2-py-ai-agent-dangerous-tool
+    languages: [python]
+    severity: ERROR
+    message: >-
+      An LLM agent is given a tool that runs shell commands or Python, or has its dangerous-code switch on. Anything
+      that can influence the model (a document, a web page, a user message) can then run code on your server. Give
+      agents only narrow, read-only tools with fixed arguments, run any code tool in a sandbox without network or
+      secrets, and require human approval for writes.
+    metadata:
+      title: LLM agent can execute code or shell commands (excessive agency)
+      module: "20"
+      category: security
+      source: first-party
+      cwe: ["CWE-250: Execution with Unnecessary Privileges", "CWE-94: Improper Control of Generation of Code ('Code Injection')"]
+      owasp: ["LLM06:2025 - Excessive Agency"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    pattern-either:
+      - pattern: $F(..., allow_dangerous_code=True, ...)
+      - pattern: $F(..., allow_dangerous_requests=True, ...)
+
+  - id: t2-py-ai-rag-no-access-filter
+    languages: [python]
+    severity: INFO
+    message: >-
+      A vector search runs with no metadata filter. If the collection holds documents of several users or tenants, any
+      user's question can retrieve (and the model can then quote) another user's documents. Filter every retrieval by
+      tenant/owner (where=/filter= argument, a collection per tenant, or row-level security in the store). If the
+      collection holds only public documents this is a false alarm.
+    metadata:
+      title: 'Possible: vector search has no access filter'
+      module: "20"
+      category: security
+      source: first-party
+      cwe: ["CWE-285: Improper Authorization", "CWE-639: Authorization Bypass Through User-Controlled Key"]
+      owasp: ["LLM02:2025 - Sensitive Information Disclosure", "LLM08:2025 - Vector and Embedding Weaknesses"]
+      confidence: LOW
+      hypothesis: true
+      maturity: potential
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern: $C.query(..., query_texts=$Q, ...)
+              - pattern-not: $C.query(..., where=$W, ...)

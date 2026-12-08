@@ -49,6 +49,19 @@ rules:
       - pattern: '$ALLOW.includes($X) ? $X : $DEFAULT'
       - pattern: '!$ALLOW.has($X) ? $DEFAULT : $X'
       - pattern: '!$ALLOW.includes($X) ? $DEFAULT : $X'
+      # a lookup in a constant table (ALL_CAPS name): the target comes from the table, not from the request
+      - patterns:
+          - pattern: $MAP[...]
+          - metavariable-regex:
+              metavariable: $MAP
+              regex: '^[A-Z][A-Z0-9_]*$'
+      # a ternary whose condition compares the parsed host / origin with a fixed value
+      - pattern: '$U.host === $H ? $A : $B'
+      - pattern: '$U.hostname === $H ? $A : $B'
+      - pattern: '$U.origin === $H ? $A : $B'
+      - pattern: '$U.host !== $H ? $B : $A'
+      - pattern: '$U.hostname !== $H ? $B : $A'
+      - pattern: '$U.origin !== $H ? $B : $A'
     pattern-sinks:
       - patterns:
           - pattern-either:

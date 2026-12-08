@@ -1,0 +1,89 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-nosql-injection-request-json
+    languages: [python]
+    severity: ERROR
+    message: >-
+      A value from the JSON request body is used inside a MongoDB query. JSON can carry operator objects such
+      as {"$ne": null} or {"$gt": ""}, which change the query (NoSQL injection, for example logging in without
+      the password). Convert each value to the type you expect before querying, for example str(value), and
+      never pass the whole request body as the filter.
+    metadata:
+      cwe: ["CWE-943: Improper Neutralization of Special Elements in Data Query Logic"]
+      owasp: ["A03:2021 - Injection"]
+      # MEDIUM: only calls on a file that imports pymongo / flask_pymongo / motor are considered. A str(),
+      # int(), float() or bool() conversion of the value is treated as a sanitizer.
+      confidence: MEDIUM
+      category: security
+      technology: [python, mongodb, pymongo]
+    mode: taint
+    pattern-sources:
+      - pattern: request.json
+      - pattern: request.get_json(...)
+      - pattern: request.data
+      - pattern: request.get_data(...)
+    pattern-sanitizers:
+      - pattern: str(...)
+      - pattern: int(...)
+      - pattern: float(...)
+      - pattern: bool(...)
+      - pattern: ObjectId(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  import pymongo
+                  ...
+              - pattern-inside: |
+                  from pymongo import $X
+                  ...
+              - pattern-inside: |
+                  from flask_pymongo import $X
+                  ...
+              - pattern-inside: |
+                  import flask_pymongo
+                  ...
+              - pattern-inside: |
+                  from motor import $X
+                  ...
+          - pattern-either:
+              - pattern: $C.$M($Q, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^(find|find_one|update_one|update_many|delete_one|delete_many|count_documents|find_one_and_update|find_one_and_delete|find_one_and_replace|replace_one|distinct)$
+          - focus-metavariable: $Q
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  import pymongo
+                  ...
+              - pattern-inside: |
+                  from pymongo import $X
+                  ...
+              - pattern-inside: |
+                  from flask_pymongo import $X
+                  ...
+              - pattern-inside: |
+                  import flask_pymongo
+                  ...
+          - pattern: $C.aggregate($Q, ...)
+          - focus-metavariable: $Q
+  - id: audit-py-nosql-where-nonconstant
+    languages: [python]
+    severity: ERROR
+    message: >-
+      A MongoDB query uses $where with a value that is not a constant string. $where runs JavaScript on the
+      database server, so any user-influenced part is code injection. Express the condition with normal query
+      operators instead.
+    metadata:
+      cwe: ["CWE-943: Improper Neutralization of Special Elements in Data Query Logic"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: MEDIUM
+      category: security
+      technology: [python, mongodb, pymongo]
+    patterns:
+      - pattern-either:
+          - pattern: '{..., "$where": $X, ...}'
+          - pattern: '{..., ''$where'': $X, ...}'
+      - pattern-not: '{..., "$where": "...", ...}'
+      - pattern-not: '{..., ''$where'': "...", ...}'

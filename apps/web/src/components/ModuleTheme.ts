@@ -95,6 +95,7 @@ export const MODULE_SUBLINKS: Readonly<Partial<Record<ModuleKey, readonly { href
     { href: "/security/reliability", label: "Reliability" },
     { href: "/security/ai-security", label: "AI and LLM security" },
     { href: "/security/tests", label: "Tests" },
+    { href: "/accuracy", label: "Accuracy of our checks" },
   ],
   architecture: [
     { href: "/quality", label: "Code quality" },
@@ -126,6 +127,7 @@ const MODULE_ALIASES: readonly { href: string; key: ModuleKey }[] = [
   { href: "/readiness", key: "reports" },
   { href: "/live-targets", key: "performance" },
   { href: "/ai", key: "settings" },
+  { href: "/accuracy", key: "security" },
 ];
 
 /** Drop query/hash and any trailing slash so "/projects/" equals "/projects". */

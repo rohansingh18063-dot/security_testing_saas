@@ -29,3 +29,8 @@ rules:
           metavariable: $CMD
           # Reports everything EXCEPT a single plain string literal.
           regex: ^(?!\s*[rRbBuU]?(["'])[^"'+%]*\1\s*$)
+      # A command that runs a value through shlex.quote() is shell-escaped (the documented mitigation).
+      # Known false negative: a second, unquoted part of the same command is then not reported either.
+      - metavariable-regex:
+          metavariable: $CMD
+          regex: ^(?![\s\S]*\bshlex\.quote\()

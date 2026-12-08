@@ -1,0 +1,36 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Class: DOM XSS through HTML sinks (CWE-79). Pattern rule, maturity POTENTIAL (we cannot see where the value comes from).
+# Flags element.innerHTML = <value>, outerHTML = <value>, insertAdjacentHTML(pos, <value>) and document.write(<value>) when the
+# value is not a string literal, an empty string, a SCREAMING_CASE constant, or the result of a sanitize call (DOMPurify.sanitize).
+# textContent / innerText are not sinks. The URL-based taint rule js-dom-xss-innerhtml is more precise where the source is the address bar.
+rules:
+  - id: js-innerhtml-assignment
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A value that is not a fixed string is written into the page as HTML. If it holds text from a user, another site
+      or a query string, script in it will run in the visitor's browser (DOM XSS). Possible: the value may be safe in
+      context. Fix: write plain text with textContent, or clean the HTML first with DOMPurify.sanitize(value).
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: LOW
+      severity: medium
+      maturity: potential
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    patterns:
+      - pattern-either:
+          - pattern: $EL.innerHTML = $X
+          - pattern: $EL.outerHTML = $X
+          - pattern: $EL.insertAdjacentHTML($POS, $X)
+          - pattern: document.write($X)
+      - metavariable-regex:
+          metavariable: $X
+          regex: '(?s)^(?![A-Z][A-Z0-9_]*$)(?!"[^"]*"$)(?!''[^'']*''$)(?!`[^`$]*`$)(?!(\w+\.)*sanitize(Html)?\()(?!\w*escape\w*\()'

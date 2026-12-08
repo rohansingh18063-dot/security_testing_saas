@@ -1,0 +1,207 @@
+# Module 02 (AuthN/Z), JS/TS additions from task B4 (written from the CWE classes, tuned on the DEV split of fixtures/t2-auth-*).
+# Overlap note: cookie-flag and hardcoded-JWT-secret classes also exist as module 01 AppSec rules (js-insecure-cookie-flags,
+# js-jwt-hardcoded-secret). Here they are module 02 findings on purpose (session management belongs to 02); a consumer that
+# merges 01 and 02 should de-duplicate by file and line.
+rules:
+  - id: t2-auth-idor-indirect-lookup
+    mode: taint
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      A request id (route or query parameter) is held in a variable and then used to fetch a record, and the same
+      handler never reads the logged-in user. If any logged-in user can ask for any id they can read other people's
+      records (an "IDOR"). Check that the lookup also filters by the owner, or compare the owner before returning data.
+    metadata:
+      title: 'Possible: record fetched by a request id (via a variable) without an owner check in the same handler'
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-639: Authorization Bypass Through User-Controlled Key"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      confidence: LOW
+      hypothesis: true
+      maturity: potential
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    pattern-sources:
+      - pattern: $REQ.params
+      - pattern: $REQ.query
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $M.findById($ID)
+              - pattern: $M.findByPk($ID)
+              - pattern: $M.findByIdAndUpdate($ID, ...)
+              - pattern: $M.findByIdAndDelete($ID, ...)
+              - pattern: '$M.findOne({ _id: $ID })'
+              - pattern: '$M.findOne({ where: { id: $ID } })'
+              - pattern: '$M.findUnique({ where: { id: $ID } })'
+          - metavariable-regex:
+              metavariable: $ID
+              regex: '^[A-Za-z_$][A-Za-z0-9_$]*$'
+          - pattern-inside:
+              pattern-either:
+                - pattern: |
+                    ($R, ...) => { $...BODY }
+                - pattern: |
+                    async ($R, ...) => { $...BODY }
+                - pattern: |
+                    function $F($R, ...) { $...BODY }
+                - pattern: |
+                    async function $F($R, ...) { $...BODY }
+          - metavariable-regex:
+              metavariable: $...BODY
+              regex: '(?s)^(?!.*(?:\b(?:req|request)\.user\b|\bsession\.user\b|\bownerId\b|\buserId\b|\bowner\b)).*$'
+          - focus-metavariable: $ID
+
+  - id: t2-auth-jwt-hardcoded-secret
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A JWT is signed or verified with a key written as a string in the code (directly or through a constant). Anyone
+      who can read the code can forge tokens. Fix: read the key from the environment or a secret manager and rotate
+      the committed value.
+    metadata:
+      title: JWT signing key is written in the code
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-321: Use of Hard-coded Cryptographic Key"]
+      owasp: ["A02:2021 - Cryptographic Failures", "A07:2021 - Identification and Authentication Failures"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $JWT.sign($PAYLOAD, "...", ...)
+          - pattern: $JWT.verify($TOKEN, "...", ...)
+      - metavariable-regex:
+          metavariable: $JWT
+          regex: '^(jwt|jsonwebtoken)$'
+
+  - id: t2-auth-cookie-missing-flags
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A session or token cookie is set without HttpOnly and/or Secure. Without HttpOnly any script on the page can read
+      it (XSS becomes account takeover); without Secure it is also sent over plain HTTP. Fix: pass
+      { httpOnly: true, secure: true, sameSite: "lax" }.
+    metadata:
+      title: Session or token cookie is set without HttpOnly or Secure
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-1004: Sensitive Cookie Without 'HttpOnly' Flag", "CWE-614: Sensitive Cookie in HTTPS Session Without 'Secure' Attribute"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**", "*.tsx", "*.jsx", "**/components/**", "**/client/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $RES.cookie($N, $V)
+          - patterns:
+              - pattern: $RES.cookie($N, $V, { ... })
+              - pattern-not: '$RES.cookie($N, $V, { ..., httpOnly: true, ... })'
+          - patterns:
+              - pattern: $RES.cookie($N, $V, { ... })
+              - pattern-not: '$RES.cookie($N, $V, { ..., secure: $S, ... })'
+      - metavariable-regex:
+          metavariable: $N
+          regex: '(?i)^["''`][^"''`]*(sess|sid|token|auth|jwt|refresh|login)[^"''`]*["''`]$'
+      - metavariable-regex:
+          metavariable: $N
+          regex: '(?i)^(?!.*(csrf|xsrf)).*$'
+
+  - id: t2-auth-session-cookie-insecure
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      The session cookie option switches Secure or HttpOnly off. Set both to true in production.
+    metadata:
+      title: Session cookie configured without Secure or HttpOnly
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-1004: Sensitive Cookie Without 'HttpOnly' Flag", "CWE-614: Sensitive Cookie in HTTPS Session Without 'Secure' Attribute"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    pattern-either:
+      - pattern: 'session({ ..., cookie: { ..., secure: false, ... }, ... })'
+      - pattern: 'session({ ..., cookie: { ..., httpOnly: false, ... }, ... })'
+      - pattern: 'cookieSession({ ..., secure: false, ... })'
+      - pattern: 'cookieSession({ ..., httpOnly: false, ... })'
+
+  - id: t2-auth-client-supplied-role
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A role or admin flag is read from data the caller controls (request body, query, headers, cookies). Anyone can send "role: admin". Decide permissions from the verified session or token on the
+      server, never from a value the client sends or stores.
+    metadata:
+      title: Role or admin flag is taken from client-controlled data
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-602: Client-Side Enforcement of Server-Side Security", "CWE-639: Authorization Bypass Through User-Controlled Key"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern-either:
+                  - pattern: $REQ.body.$P
+                  - pattern: $REQ.query.$P
+                  - pattern: $REQ.headers.$P
+                  - pattern: $REQ.cookies.$P
+              - metavariable-regex:
+                  metavariable: $REQ
+                  regex: '^(req|request)$'
+              - metavariable-regex:
+                  metavariable: $P
+                  regex: '(?i)^(roles?|is_?admin|admin|is_?staff|is_?superuser|permissions?|x-?user-?role|x-?role)$'
+          - patterns:
+              - pattern: $REQ.headers[$K]
+              - metavariable-regex:
+                  metavariable: $REQ
+                  regex: '^(req|request)$'
+              - metavariable-regex:
+                  metavariable: $K
+                  regex: '(?i)^["''`]x-[a-z-]*(role|admin|permission)[a-z-]*["''`]$'
+
+  - id: t2-auth-default-credentials
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A password is compared with a string written in the code. That is a built-in (default) credential that anyone
+      reading the code or guessing common defaults can use. Fix: check a salted hash from the user store and force a
+      change of any seeded password.
+    metadata:
+      title: Login accepts a built-in password written in the code
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-798: Use of Hard-coded Credentials", "CWE-1392: Use of Default Credentials"]
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $PW === $LIT
+          - pattern: $PW == $LIT
+          - pattern: $LIT === $PW
+      - metavariable-regex:
+          metavariable: $PW
+          regex: '(?i)^([A-Za-z_$][A-Za-z0-9_$]*\.)*(password|passwd|pwd|pass)$'
+      - metavariable-regex:
+          metavariable: $LIT
+          regex: '^["''`][^"''`]{3,}["''`]$'

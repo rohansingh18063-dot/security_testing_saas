@@ -48,6 +48,26 @@ rules:
       - pattern: Number(...)
       - pattern: parseInt(...)
       - pattern: parseFloat(...)
+      # Values that are the RESULT of reading a file, calling a remote service, parsing XML or encrypting are not the
+      # request text any more (a path-traversal, SSRF or XXE problem is reported by its own rule, not as reflected XSS).
+      - pattern: $FS.readFileSync(...)
+      - pattern: $FS.readFile(...)
+      - pattern: $FS.promises.readFile(...)
+      - pattern: axios.$M(...)
+      - pattern: axios(...)
+      - pattern: fetch(...)
+      - pattern: got(...)
+      - pattern: got.$M(...)
+      - pattern: $C.createCipheriv(...)
+      - pattern: $C.createHash(...)
+      - pattern: $C.createHmac(...)
+      - pattern: $C.update(...)
+      - pattern: $C.final(...)
+      - pattern: $C.digest(...)
+      - pattern: $L.parseXml(...)
+      - pattern: $L.parseXmlString(...)
+      - pattern: $Y.load(...)
+      - pattern: $Y.safeLoad(...)
     pattern-sinks:
       - patterns:
           - pattern-either:

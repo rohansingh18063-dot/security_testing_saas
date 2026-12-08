@@ -1,0 +1,87 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-path-traversal-request-data
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Request data reaches a file path (open, send_file, os.remove, pathlib) without being reduced to a plain
+      file name. An attacker can send "../" sequences or an absolute path and read, overwrite or delete files
+      outside the intended folder (path traversal). Use werkzeug.utils.secure_filename() or os.path.basename()
+      on the user part, or resolve the final path with os.path.realpath() and check that it is inside the base
+      folder before using it.
+    metadata:
+      cwe: ["CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      # MEDIUM: the guard check (startswith / commonpath / is_relative_to in the same function) is recognised by
+      # pattern, not proven to be correct. Flows through helper functions in the same file are followed; flows
+      # across files are not.
+      confidence: MEDIUM
+      category: security
+      technology: [python, flask, django]
+    mode: taint
+    pattern-sources:
+      - pattern: request.args
+      - pattern: request.form
+      - pattern: request.values
+      - pattern: request.cookies
+      - pattern: request.headers
+      - pattern: request.json
+      - pattern: request.data
+      - pattern: request.view_args
+      - pattern: request.get_json(...)
+      - pattern: request.GET
+      - pattern: request.POST
+      - pattern: request.query_params
+    pattern-sanitizers:
+      - pattern: os.path.basename(...)
+      - pattern: werkzeug.utils.secure_filename(...)
+      - pattern: secure_filename(...)
+      - pattern: werkzeug.security.safe_join(...)
+      - pattern: safe_join(...)
+      - pattern: int(...)
+      - pattern: uuid.UUID(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: open($P, ...)
+              - pattern: io.open($P, ...)
+              - pattern: codecs.open($P, ...)
+              - pattern: send_file($P, ...)
+              - pattern: flask.send_file($P, ...)
+              - pattern: os.remove($P)
+              - pattern: os.unlink($P)
+              - pattern: os.listdir($P)
+              - pattern: shutil.rmtree($P, ...)
+              - pattern: shutil.copy($P, ...)
+              - pattern: shutil.copyfile($P, ...)
+              - patterns:
+                  - pattern: pathlib.Path(..., $P, ...).$M(...)
+                  - metavariable-regex:
+                      metavariable: $M
+                      regex: ^(read_text|read_bytes|open|unlink|write_text|write_bytes)$
+          # A containment check in the same function (realpath/abspath then startswith, commonpath,
+          # is_relative_to) means the author verified the final path.
+          - pattern-not-inside: |
+              def $F(...):
+                  ...
+                  if <... $X.startswith(...) ...>:
+                      ...
+                  ...
+          - pattern-not-inside: |
+              def $F(...):
+                  ...
+                  if <... os.path.commonpath(...) ...>:
+                      ...
+                  ...
+          - pattern-not-inside: |
+              def $F(...):
+                  ...
+                  if <... $X.is_relative_to(...) ...>:
+                      ...
+                  ...
+          - pattern-not-inside: |
+              def $F(...):
+                  ...
+                  assert <... $X.startswith(...) ...>
+                  ...
+          - focus-metavariable: $P

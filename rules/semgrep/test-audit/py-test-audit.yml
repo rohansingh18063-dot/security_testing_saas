@@ -18,33 +18,36 @@ rules:
       cwe: ["CWE-1164: Irrelevant Code"]
       confidence: HIGH
       hypothesis: false
-    pattern-either:
-      - pattern: |
-          @pytest.mark.skip
-          def $F(...):
-              ...
-      - pattern: |
-          @pytest.mark.skip(...)
-          def $F(...):
-              ...
-      - pattern: |
-          @pytest.mark.skipif(...)
-          def $F(...):
-              ...
-      - pattern: |
-          @pytest.mark.xfail(...)
-          def $F(...):
-              ...
-      - pattern: |
-          @unittest.skip(...)
-          def $F(...):
-              ...
-      - pattern: |
-          @unittest.skipIf(...)
-          def $F(...):
-              ...
-      - pattern: |
-          @unittest.expectedFailure
+    patterns:
+      - pattern-either:
+          - pattern: |
+              @pytest.mark.skip
+              def $F(...):
+                  ...
+          - pattern: |
+              @pytest.mark.skip(...)
+              def $F(...):
+                  ...
+          - pattern: |
+              @pytest.mark.xfail
+              def $F(...):
+                  ...
+          - pattern: |
+              @pytest.mark.xfail(...)
+              def $F(...):
+                  ...
+          - pattern: |
+              @unittest.skip(...)
+              def $F(...):
+                  ...
+          - pattern: |
+              @unittest.expectedFailure
+              def $F(...):
+                  ...
+      # skipif / skipIf are conditional (platform, optional dependency) and a strict xfail fails the run when the bug is
+      # fixed, so neither can silently hide a regression.
+      - pattern-not: |
+          @pytest.mark.xfail(..., strict=True, ...)
           def $F(...):
               ...
 
@@ -121,4 +124,4 @@ rules:
       - pattern-not: |
           def $F(...):
               pass
-      - pattern-not-regex: '(?s)(\bassert\b|\bself\.assert\w*\(|\bpytest\.(raises|fail|warns)\b|\.assert_\w+\(|\bverify\w*\(|\bcheck\w*\(|\bvalidate\w*\(|\bensure\w*\()'
+      - pattern-not-regex: '(?s)(\bassert\b|\bself\.assert\w*\(|\bpytest\.(raises|fail|warns)\b|\bassert_\w+\(|\bverify\w*\(|\bcheck\w*\(|\bvalidate\w*\(|\bensure\w*\()'

@@ -68,7 +68,22 @@ rules:
     paths:
       exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
     patterns:
-      - pattern: $RES.$M(<... $ERR.stack ...>)
+      - pattern: $ERR.stack
+      - pattern-inside: $RES.$M(<... $ERR.stack ...>)
+      # A stack that is only included outside production (NODE_ENV / debug switch) is a deliberate dev aid.
+      - pattern-not-inside:
+          patterns:
+            - pattern: '$COND ? $A : $B'
+            - metavariable-regex:
+                metavariable: $COND
+                regex: '(?i).*(prod|NODE_ENV|debug|development|isdev)'
+      - pattern-not-inside:
+          patterns:
+            - pattern: |
+                if ($COND) { ... }
+            - metavariable-regex:
+                metavariable: $COND
+                regex: '(?i).*(NODE_ENV|isdev|debug|development)'
       - metavariable-regex:
           metavariable: $M
           regex: '^(send|json|end|write|render|status)$'

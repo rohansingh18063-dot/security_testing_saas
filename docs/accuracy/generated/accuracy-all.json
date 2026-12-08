@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-08T08:48:17.530Z",
+  "generatedAt": "2026-12-08T11:48:48.779Z",
   "modules": [
     {
-      "moduleId": "06",
+      "moduleId": "01",
       "fixtures": [
         "safe-express-shop",
         "safe-flask-notes",
@@ -12,7 +12,7 @@
         "vuln-next-blog"
       ],
       "scannerVersions": [
-        "gitleaks 8.21.2"
+        "semgrep 1.95.0"
       ],
       "failure": null
     },
@@ -32,7 +32,7 @@
       "failure": null
     },
     {
-      "moduleId": "01",
+      "moduleId": "06",
       "fixtures": [
         "safe-express-shop",
         "safe-flask-notes",
@@ -42,7 +42,7 @@
         "vuln-next-blog"
       ],
       "scannerVersions": [
-        "semgrep 1.95.0"
+        "gitleaks 8.21.2"
       ],
       "failure": null
     }
@@ -53,22 +53,22 @@
       "language": "javascript",
       "split": "dev",
       "splitDefaulted": false,
-      "tp": 16,
-      "fp": 11,
-      "fn": 14,
-      "lookAlikeHits": 8,
+      "tp": 30,
+      "fp": 5,
+      "fn": 0,
+      "lookAlikeHits": 3,
       "unconfirmedMatched": 0,
       "unconfirmedMissed": 0,
       "precision": {
-        "value": 0.5925925925925926,
-        "lo": 0.4072670096806468,
-        "hi": 0.7548524292560443,
-        "n": 27
+        "value": 0.8571428571428571,
+        "lo": 0.7062444591340484,
+        "hi": 0.9373976892056628,
+        "n": 35
       },
       "recall": {
-        "value": 0.5333333333333333,
-        "lo": 0.36142299619873297,
-        "hi": 0.6976761109230025,
+        "value": 1,
+        "lo": 0.8864866068260312,
+        "hi": 0.9999999999999999,
         "n": 30
       }
     },
@@ -77,153 +77,9 @@
       "language": "javascript",
       "split": "holdout",
       "splitDefaulted": false,
-      "tp": 4,
-      "fp": 0,
-      "fn": 7,
-      "lookAlikeHits": 0,
-      "unconfirmedMatched": 0,
-      "unconfirmedMissed": 0,
-      "precision": {
-        "value": 1,
-        "lo": 0.5101091635454027,
-        "hi": 1,
-        "n": 4
-      },
-      "recall": {
-        "value": 0.36363636363636365,
-        "lo": 0.15166471095367573,
-        "hi": 0.6461988254921511,
-        "n": 11
-      }
-    },
-    {
-      "moduleId": "01",
-      "language": "python",
-      "split": "dev",
-      "splitDefaulted": false,
-      "tp": 11,
-      "fp": 4,
-      "fn": 18,
-      "lookAlikeHits": 3,
-      "unconfirmedMatched": 0,
-      "unconfirmedMissed": 0,
-      "precision": {
-        "value": 0.7333333333333333,
-        "lo": 0.4804956594401943,
-        "hi": 0.8910254667430761,
-        "n": 15
-      },
-      "recall": {
-        "value": 0.3793103448275862,
-        "lo": 0.2268802210080984,
-        "hi": 0.5599745579401147,
-        "n": 29
-      }
-    },
-    {
-      "moduleId": "01",
-      "language": "python",
-      "split": "holdout",
-      "splitDefaulted": false,
-      "tp": 3,
-      "fp": 0,
-      "fn": 7,
-      "lookAlikeHits": 0,
-      "unconfirmedMatched": 0,
-      "unconfirmedMissed": 0,
-      "precision": {
-        "value": 1,
-        "lo": 0.4385029682449546,
-        "hi": 1,
-        "n": 3
-      },
-      "recall": {
-        "value": 0.3,
-        "lo": 0.10779126740630099,
-        "hi": 0.6032218525388546,
-        "n": 10
-      }
-    },
-    {
-      "moduleId": "01",
-      "language": "typescript",
-      "split": "dev",
-      "splitDefaulted": false,
-      "tp": 7,
-      "fp": 2,
-      "fn": 10,
-      "lookAlikeHits": 2,
-      "unconfirmedMatched": 0,
-      "unconfirmedMissed": 0,
-      "precision": {
-        "value": 0.7777777777777778,
-        "lo": 0.45258896910698887,
-        "hi": 0.9367748928821533,
-        "n": 9
-      },
-      "recall": {
-        "value": 0.4117647058823529,
-        "lo": 0.2161105679021481,
-        "hi": 0.6399455735700021,
-        "n": 17
-      }
-    },
-    {
-      "moduleId": "01",
-      "language": "typescript",
-      "split": "holdout",
-      "splitDefaulted": false,
-      "tp": 3,
-      "fp": 0,
-      "fn": 2,
-      "lookAlikeHits": 0,
-      "unconfirmedMatched": 0,
-      "unconfirmedMissed": 0,
-      "precision": {
-        "value": 1,
-        "lo": 0.4385029682449546,
-        "hi": 1,
-        "n": 3
-      },
-      "recall": {
-        "value": 0.6,
-        "lo": 0.2307242812760128,
-        "hi": 0.882379225767352,
-        "n": 5
-      }
-    },
-    {
-      "moduleId": "01",
-      "language": "all",
-      "split": "dev",
-      "splitDefaulted": false,
-      "tp": 34,
-      "fp": 17,
-      "fn": 42,
-      "lookAlikeHits": 13,
-      "unconfirmedMatched": 0,
-      "unconfirmedMissed": 0,
-      "precision": {
-        "value": 0.6666666666666666,
-        "lo": 0.529683778569708,
-        "hi": 0.7803006814641148,
-        "n": 51
-      },
-      "recall": {
-        "value": 0.4473684210526316,
-        "lo": 0.3408065806517214,
-        "hi": 0.5589948493551352,
-        "n": 76
-      }
-    },
-    {
-      "moduleId": "01",
-      "language": "all",
-      "split": "holdout",
-      "splitDefaulted": false,
       "tp": 10,
       "fp": 0,
-      "fn": 16,
+      "fn": 1,
       "lookAlikeHits": 0,
       "unconfirmedMatched": 0,
       "unconfirmedMissed": 0,
@@ -234,9 +90,153 @@
         "n": 10
       },
       "recall": {
-        "value": 0.38461538461538464,
-        "lo": 0.22428594435712798,
-        "hi": 0.5746514991488447,
+        "value": 0.9090909090909091,
+        "lo": 0.6226415635484043,
+        "hi": 0.9837678271141151,
+        "n": 11
+      }
+    },
+    {
+      "moduleId": "01",
+      "language": "python",
+      "split": "dev",
+      "splitDefaulted": false,
+      "tp": 25,
+      "fp": 3,
+      "fn": 4,
+      "lookAlikeHits": 1,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 0.8928571428571429,
+        "lo": 0.7280414845132785,
+        "hi": 0.9628816331707,
+        "n": 28
+      },
+      "recall": {
+        "value": 0.8620689655172413,
+        "lo": 0.6944100627964798,
+        "hi": 0.9450256003588804,
+        "n": 29
+      }
+    },
+    {
+      "moduleId": "01",
+      "language": "python",
+      "split": "holdout",
+      "splitDefaulted": false,
+      "tp": 9,
+      "fp": 0,
+      "fn": 1,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.7008549515804559,
+        "hi": 1,
+        "n": 9
+      },
+      "recall": {
+        "value": 0.9,
+        "lo": 0.5958499732047615,
+        "hi": 0.9821237869049271,
+        "n": 10
+      }
+    },
+    {
+      "moduleId": "01",
+      "language": "typescript",
+      "split": "dev",
+      "splitDefaulted": false,
+      "tp": 16,
+      "fp": 1,
+      "fn": 1,
+      "lookAlikeHits": 1,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 0.9411764705882353,
+        "lo": 0.7301796936242461,
+        "hi": 0.9895395990150025,
+        "n": 17
+      },
+      "recall": {
+        "value": 0.9411764705882353,
+        "lo": 0.7301796936242461,
+        "hi": 0.9895395990150025,
+        "n": 17
+      }
+    },
+    {
+      "moduleId": "01",
+      "language": "typescript",
+      "split": "holdout",
+      "splitDefaulted": false,
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.5655175352168251,
+        "hi": 1,
+        "n": 5
+      },
+      "recall": {
+        "value": 1,
+        "lo": 0.5655175352168251,
+        "hi": 1,
+        "n": 5
+      }
+    },
+    {
+      "moduleId": "01",
+      "language": "all",
+      "split": "dev",
+      "splitDefaulted": false,
+      "tp": 71,
+      "fp": 9,
+      "fn": 5,
+      "lookAlikeHits": 5,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 0.8875,
+        "lo": 0.7998178190762713,
+        "hi": 0.9396731305336952,
+        "n": 80
+      },
+      "recall": {
+        "value": 0.9342105263157895,
+        "lo": 0.8550647346629656,
+        "hi": 0.9715734677804679,
+        "n": 76
+      }
+    },
+    {
+      "moduleId": "01",
+      "language": "all",
+      "split": "holdout",
+      "splitDefaulted": false,
+      "tp": 24,
+      "fp": 0,
+      "fn": 2,
+      "lookAlikeHits": 0,
+      "unconfirmedMatched": 0,
+      "unconfirmedMissed": 0,
+      "precision": {
+        "value": 1,
+        "lo": 0.8620237953250198,
+        "hi": 1,
+        "n": 24
+      },
+      "recall": {
+        "value": 0.9230769230769231,
+        "lo": 0.7585844622837095,
+        "hi": 0.9786449115277238,
         "n": 26
       }
     },
@@ -245,22 +245,22 @@
       "language": "all",
       "split": "all",
       "splitDefaulted": false,
-      "tp": 44,
-      "fp": 17,
-      "fn": 58,
-      "lookAlikeHits": 13,
+      "tp": 95,
+      "fp": 9,
+      "fn": 7,
+      "lookAlikeHits": 5,
       "unconfirmedMatched": 0,
       "unconfirmedMissed": 0,
       "precision": {
-        "value": 0.7213114754098361,
-        "lo": 0.5982856941182984,
-        "hi": 0.8181145610743403,
-        "n": 61
+        "value": 0.9134615384615384,
+        "lo": 0.8436629055250897,
+        "hi": 0.9538040514361519,
+        "n": 104
       },
       "recall": {
-        "value": 0.43137254901960786,
-        "lo": 0.33947646820687183,
-        "hi": 0.528250222675976,
+        "value": 0.9313725490196079,
+        "lo": 0.8650704496132519,
+        "hi": 0.9663617791231328,
         "n": 102
       }
     },
@@ -728,17 +728,17 @@
         "moduleId": "01",
         "scope": "all",
         "metric": "precision",
-        "floor": 0.58,
-        "measured": 0.7213114754098361,
-        "n": 61,
+        "floor": 0.78,
+        "measured": 0.9134615384615384,
+        "n": 104,
         "status": "pass"
       },
       {
         "moduleId": "01",
         "scope": "all",
         "metric": "recall",
-        "floor": 0.32,
-        "measured": 0.43137254901960786,
+        "floor": 0.74,
+        "measured": 0.9313725490196079,
         "n": 102,
         "status": "pass"
       },

@@ -1,0 +1,38 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-csrf-protection-disabled
+    languages: [python]
+    severity: WARNING
+    message: >-
+      CSRF protection is switched off for a view (csrf_exempt / csrf.exempt) or for the whole app
+      (WTF_CSRF_ENABLED = False). If the endpoint changes state and authenticates with a session cookie, another
+      site can make a logged-in user's browser call it. Keep the protection on and send the token with each
+      form or fetch call; only exempt endpoints that authenticate with a header token (not cookies), such as
+      webhooks with a signature check.
+    metadata:
+      cwe: ["CWE-352: Cross-Site Request Forgery (CSRF)"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      # LOW and a lead for a human: the rule sees the exemption, not whether the endpoint uses cookie
+      # authentication or changes state. Token-authenticated APIs and webhooks are legitimate exemptions.
+      confidence: LOW
+      # Reported as a "Possible: ..." finding with potential confidence (see docs/10 section 3).
+      hypothesis: true
+      category: security
+      technology: [python, flask, django]
+    pattern-either:
+      - patterns:
+          - pattern: csrf_exempt
+          - pattern-inside: |
+              @csrf_exempt
+              def $F(...):
+                  ...
+      - patterns:
+          - pattern: csrf.exempt
+          - pattern-inside: |
+              @csrf.exempt
+              def $F(...):
+                  ...
+      - pattern: csrf_exempt($V)
+      - pattern: csrf.exempt($V)
+      - pattern: $APP.config["WTF_CSRF_ENABLED"] = False
+      - pattern: WTF_CSRF_ENABLED = False

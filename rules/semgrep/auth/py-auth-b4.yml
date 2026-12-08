@@ -1,0 +1,145 @@
+# Module 02 (AuthN/Z), Python additions from task B4 (written from the CWE classes, tuned on the DEV split of fixtures/t2-auth-*).
+# Overlap note: see js-auth-b4.yml (cookie flags and hardcoded JWT key also exist in module 01).
+rules:
+  - id: t2-py-auth-idor-shaped-lookup
+    languages: [python]
+    severity: INFO
+    message: >-
+      A record is fetched by an id that is a parameter of the view and the same function never reads the logged-in user
+      (current_user, request.user, g.user, session). If any logged-in user can ask for any id they can read other
+      people's records (an "IDOR"). Filter the lookup by owner or compare the owner before returning data.
+    metadata:
+      title: 'Possible: record fetched by view id without an owner check in the same function'
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-639: Authorization Bypass Through User-Controlled Key"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      confidence: LOW
+      hypothesis: true
+      maturity: potential
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $M.query.get($ID)
+          - pattern: $M.query.get_or_404($ID)
+      - pattern-inside: |
+          def $F(..., $ID, ...):
+              $...BODY
+      - metavariable-regex:
+          metavariable: $...BODY
+          regex: '(?s)^(?!.*(?:current_user|request\.user|\bg\.user|\bsession\b|\bowner\b|user_id|owner_id)).*$'
+
+  - id: t2-py-auth-jwt-hardcoded-secret
+    languages: [python]
+    severity: ERROR
+    message: >-
+      A JWT is signed or verified with a key written as a string in the code (directly or through a constant). Anyone
+      who can read the code can forge tokens. Read the key from the environment or a secret manager and rotate it.
+    metadata:
+      title: JWT signing key is written in the code
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-321: Use of Hard-coded Cryptographic Key"]
+      owasp: ["A02:2021 - Cryptographic Failures", "A07:2021 - Identification and Authentication Failures"]
+      confidence: HIGH
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    pattern-either:
+      - pattern: jwt.encode($PAYLOAD, "...", ...)
+      - pattern: jwt.decode($TOKEN, "...", ...)
+
+  - id: t2-py-auth-cookie-missing-flags
+    languages: [python]
+    severity: WARNING
+    message: >-
+      A session or token cookie is set without HttpOnly and/or Secure. Pass httponly=True, secure=True and
+      samesite="Lax".
+    metadata:
+      title: Session or token cookie is set without HttpOnly or Secure
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-1004: Sensitive Cookie Without 'HttpOnly' Flag", "CWE-614: Sensitive Cookie in HTTPS Session Without 'Secure' Attribute"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern: $R.set_cookie($N, ...)
+              - pattern-not: $R.set_cookie($N, ..., httponly=True, ...)
+          - patterns:
+              - pattern: $R.set_cookie($N, ...)
+              - pattern-not: $R.set_cookie($N, ..., secure=$S, ...)
+          - pattern: $R.set_cookie($N, ..., secure=False, ...)
+          - pattern: $R.set_cookie($N, ..., httponly=False, ...)
+      - metavariable-regex:
+          metavariable: $N
+          regex: '(?i)^["''][^"'']*(sess|sid|token|auth|jwt|refresh|login)[^"'']*["'']$'
+      - metavariable-regex:
+          metavariable: $N
+          regex: '(?i)^(?!.*(csrf|xsrf)).*$'
+
+  - id: t2-py-auth-client-supplied-role
+    languages: [python]
+    severity: WARNING
+    message: >-
+      A role or admin flag is read from data the caller controls (JSON body, form, query string, headers). Anyone can
+      send "role: admin". Decide permissions from the verified session or token on the server.
+    metadata:
+      title: Role or admin flag is taken from client-controlled data
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-602: Client-Side Enforcement of Server-Side Security", "CWE-639: Authorization Bypass Through User-Controlled Key"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: request.json.get($K, ...)
+          - pattern: request.json[$K]
+          - pattern: request.form.get($K, ...)
+          - pattern: request.form[$K]
+          - pattern: request.args.get($K, ...)
+          - pattern: request.headers.get($K, ...)
+          - pattern: request.get_json(...).get($K, ...)
+      - metavariable-regex:
+          metavariable: $K
+          regex: '(?i)^["''](x-)?(user-?)?(roles?|is_?admin|admin|is_?staff|is_?superuser|permissions?)["'']$'
+
+  - id: t2-py-auth-default-credentials
+    languages: [python]
+    severity: ERROR
+    message: >-
+      A password is compared with a string written in the code. That is a built-in (default) credential. Check a salted
+      hash from the user store and force a change of any seeded password.
+    metadata:
+      title: Login accepts a built-in password written in the code
+      module: "02"
+      category: security
+      source: first-party
+      cwe: ["CWE-798: Use of Hard-coded Credentials", "CWE-1392: Use of Default Credentials"]
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $PW == $LIT
+          - pattern: $LIT == $PW
+      - metavariable-regex:
+          metavariable: $PW
+          regex: '(?i)^([A-Za-z_][A-Za-z0-9_]*\.)*(password|passwd|pwd|pass)$'
+      - metavariable-regex:
+          metavariable: $LIT
+          regex: '^["''][^"'']{3,}["'']$'

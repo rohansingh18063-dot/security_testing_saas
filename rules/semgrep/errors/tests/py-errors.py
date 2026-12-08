@@ -67,3 +67,11 @@ def log_secret(password, api_key, user):
     logger.info("user logged in", user.id)
     # ok: t2-py-errors-secret-in-log
     logger.info("password reset email sent")
+
+
+def traceback_in_tuple_response():
+    try:
+        work()
+    except Exception:
+        # ruleid: t2-py-errors-traceback-to-client
+        return jsonify(error="x", trace=traceback.format_exc()), 500

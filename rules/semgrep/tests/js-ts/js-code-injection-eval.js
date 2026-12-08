@@ -39,3 +39,19 @@ function parseData(text) {
   // ok: js-code-injection-eval
   return JSON.parse(text);
 }
+
+const runner = eval;
+function viaAlias(src) {
+  // ruleid: js-code-injection-eval
+  return runner("(" + src + ")");
+}
+
+function viaIndirect(src) {
+  // ruleid: js-code-injection-eval
+  return (0, eval)(src);
+}
+
+function aliasConstant() {
+  // ok: js-code-injection-eval
+  return runner("1 + 1");
+}

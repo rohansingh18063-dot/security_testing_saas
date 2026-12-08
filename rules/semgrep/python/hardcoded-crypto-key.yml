@@ -1,0 +1,88 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-hardcoded-crypto-key-or-iv
+    languages: [python]
+    severity: ERROR
+    message: >-
+      A cipher key or initialisation vector (IV/nonce) is a literal value in the source code. Anyone with the
+      code (or a leaked copy of it) can decrypt the data, and a fixed IV/nonce breaks the security of CBC, CTR
+      and GCM modes. Load keys from a secret store or environment at run time, and create a fresh random
+      IV/nonce with os.urandom() for every message.
+    metadata:
+      cwe: ["CWE-321: Use of Hard-coded Cryptographic Key", "CWE-329: Generation of Predictable IV with CBC Mode"]
+      owasp: ["A02:2021 - Cryptographic Failures"]
+      # MEDIUM: literals are followed through variables in the same file, but a key built from a literal with
+      # other code (derived, concatenated) is not recognised.
+      confidence: MEDIUM
+      category: security
+      technology: [python, pycryptodome, cryptography]
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern: '"..."'
+          # A string used as a lookup key (os.environ["X"], config.get("X")) is a name, not key material.
+          - pattern-not-inside: os.environ[...]
+          - pattern-not-inside: os.environ.get(...)
+          - pattern-not-inside: os.getenv(...)
+          - pattern-not-inside: $X[...]
+          - pattern-not-inside: $D.get(...)
+      - pattern: b"..."
+      - pattern: bytes.fromhex("...")
+      - pattern: bytes("...", ...)
+      - pattern: base64.b64decode("...")
+      - pattern: base64.urlsafe_b64decode("...")
+      - pattern: binascii.unhexlify("...")
+      - pattern: codecs.decode("...", ...)
+      - pattern: bytearray(b"...")
+    pattern-sinks:
+      - patterns:
+          - pattern: $C.new($K, ...)
+          - metavariable-regex:
+              metavariable: $C
+              regex: (^|\.)(AES|DES|DES3|Blowfish|CAST|ARC2|ARC4|ChaCha20|ChaCha20_Poly1305|Salsa20|XChaCha20_Poly1305)$
+          - focus-metavariable: $K
+      - patterns:
+          - pattern: $C.new(..., $MODE, $IV, ...)
+          - metavariable-regex:
+              metavariable: $C
+              regex: (^|\.)(AES|DES|DES3|Blowfish|CAST|ARC2)$
+          - focus-metavariable: $IV
+      - patterns:
+          - pattern: $C.new(..., iv=$IV, ...)
+          - metavariable-regex:
+              metavariable: $C
+              regex: (^|\.)(AES|DES|DES3|Blowfish|CAST|ARC2)$
+          - focus-metavariable: $IV
+      - patterns:
+          - pattern: $C.new(..., nonce=$IV, ...)
+          - metavariable-regex:
+              metavariable: $C
+              regex: (^|\.)(AES|ChaCha20|ChaCha20_Poly1305|Salsa20)$
+          - focus-metavariable: $IV
+      - patterns:
+          - pattern: $C.new(..., key=$K, ...)
+          - metavariable-regex:
+              metavariable: $C
+              regex: (^|\.)(AES|DES|DES3|Blowfish|CAST|ARC2|ARC4|ChaCha20|ChaCha20_Poly1305|Salsa20)$
+          - focus-metavariable: $K
+      - patterns:
+          - pattern: Fernet($K)
+          - focus-metavariable: $K
+      - patterns:
+          - pattern: cryptography.fernet.Fernet($K)
+          - focus-metavariable: $K
+      - patterns:
+          - pattern: $A.AES($K)
+          - metavariable-regex:
+              metavariable: $A
+              regex: (^|\.)algorithms$
+          - focus-metavariable: $K
+      - patterns:
+          - pattern: $M.$MODE($IV)
+          - metavariable-regex:
+              metavariable: $M
+              regex: (^|\.)modes$
+          - metavariable-regex:
+              metavariable: $MODE
+              regex: ^(CBC|CTR|CFB|OFB|GCM)$
+          - focus-metavariable: $IV

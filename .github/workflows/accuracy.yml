@@ -1,0 +1,97 @@
+name: accuracy
+
+# Accuracy gate (Phase B, task B7). Runs the accuracy harness (modules 06 secrets, 05 dependencies, 01 appsec) on a Linux
+# runner, applies tools/accuracy-harness/floors.json and fails the job when a MEASURED row is below its floor.
+# A module that could not be measured is reported as "not measured"; it is never filled with an old number.
+# No secrets are used. Scans run in the sandboxed scanner images (no network); the only network steps are building the
+# images and downloading the Trivy vulnerability DB.
+# NOT TESTED LOCALLY: this file has never run on a GitHub runner (the developer machine is Windows and uses
+# scripts/accuracy-all.ps1). Expect to fix small things the first time it runs.
+# Floors are never lowered to make a run pass (see floors.json "note" and path-to-accuracy.md section 6).
+
+on:
+  pull_request:
+    paths:
+      - "rules/**"
+      - "fixtures/**"
+      - "workers/scanners/**"
+      - "tools/accuracy-harness/**"
+      - "scripts/accuracy-*"
+      - ".github/workflows/accuracy.yml"
+  schedule:
+    - cron: "17 3 * * *" # nightly, 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: accuracy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  accuracy:
+    name: accuracy harness and floors
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # version comes from "packageManager" in root package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The harness resolves @audit/shared and @audit/detector only through dist/.
+      - run: pnpm --filter @audit/shared --filter @audit/detector build
+      - name: Harness unit tests (scoring, Wilson interval, floors)
+        run: pnpm --filter @audit/accuracy-harness run test
+      - name: Check the fixtures' ground truth is valid
+        run: node scripts/validate-fixtures.mjs
+      - name: Build the scanner images (gitleaks, trivy, semgrep)
+        run: bash scripts/build-scanner-images.sh gitleaks trivy semgrep
+      - name: Download the Trivy vulnerability DB (the only scan-related step with network)
+        run: bash scripts/trivy-update-db.sh
+      - name: Run every module and apply the floors
+        id: run
+        shell: bash
+        run: |
+          set +e
+          bash scripts/accuracy-all.sh --check
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          echo "accuracy-all exit code: $rc (0 ok, 1 a measured row is below its floor, 2 harness input error)"
+          exit 0
+      - name: Job summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Accuracy"
+            echo
+            echo "Measured on synthetic fixtures written by the same team as the rules. Not a detection guarantee."
+            echo
+            if [ -f docs/accuracy/generated/accuracy-all.md ]; then cat docs/accuracy/generated/accuracy-all.md
+            else echo "No results file was produced: nothing is measured for this run."; fi
+            echo
+            case "${{ steps.run.outputs.rc }}" in
+              0) echo "Floors: all measured rows are at or above their floor." ;;
+              1) echo "Floors: FAILED. A measured row is below its floor (see the log lines starting with FLOOR FAILED)." ;;
+              *) echo "Harness did not finish (exit code ${{ steps.run.outputs.rc }}). Nothing from this run is a result." ;;
+            esac
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: accuracy-all
+          path: |
+            docs/accuracy/generated/accuracy-all.json
+            docs/accuracy/generated/accuracy-all.md
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Fail the job when a measured row is below its floor or the harness did not finish
+        if: steps.run.outputs.rc != '0'
+        run: |
+          echo "accuracy gate failed (exit code ${{ steps.run.outputs.rc }}); see the summary and artifact"
+          exit 1

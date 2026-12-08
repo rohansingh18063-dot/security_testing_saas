@@ -1,0 +1,37 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Class: TLS certificate verification turned off (CWE-295). Written from the class (Node https / tls / axios / request options).
+# Pattern rule. Flags: rejectUnauthorized: false in any options object (https.Agent, tls.connect, axios httpsAgent, ws, nodemailer),
+# strictSSL: false (request), process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0, and a checkServerIdentity override that returns nothing.
+# Not flagged: rejectUnauthorized: true or a non-literal value.
+rules:
+  - id: js-tls-verification-disabled
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Certificate verification is switched off for outgoing TLS connections. Anyone on the network path can then
+      impersonate the server and read or change the traffic (man in the middle). Fix: remove the option, trust a private
+      CA through the "ca" option instead, and keep NODE_TLS_REJECT_UNAUTHORIZED unset.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-295: Improper Certificate Validation"]
+      owasp: ["A02:2021 - Cryptographic Failures"]
+      confidence: HIGH
+      severity: high
+      maturity: stable
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-either:
+      - pattern: '{..., rejectUnauthorized: false, ...}'
+      - pattern: '{..., strictSSL: false, ...}'
+      - pattern: '{..., checkServerIdentity: () => undefined, ...}'
+      - pattern: '{..., checkServerIdentity: () => {}, ...}'
+      - pattern: '{..., checkServerIdentity: () => null, ...}'
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0
+      - pattern: process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0"
+      - pattern: $O.rejectUnauthorized = false

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "Re-baselined 2026-12-08 from scripts/accuracy-all.ps1 (fresh run, docs/accuracy/generated/accuracy-all.md). Rule: floor = Wilson 95% lower bound of the module total minus 0.02, only for modules with N >= 30 on that metric; null where N < 30 or not measured. Module 01 (all splits): precision 44/61 = 0.72, CI lower 0.60 -> floor 0.58; recall 44/102 = 0.43, CI lower 0.34 -> floor 0.32. Modules 05 and 06 were 0.95/0.95 on N=9 (CI lower 0.70): N < 30, so no floor is enforced. Module 13 is scored by scripts/accuracy-infra.ps1 (own scorer, not the harness report.json): not in accuracy-all, so null. The 163-case secrets corpus (module 06, N=88 precision / 95 recall) is scored by fixtures/secrets-corpus/run-corpus.mjs, not by the harness: not enforceable here yet. Floors are on point estimates; do not lower a floor to make a run pass.",
+  "note": "Re-baselined 2026-12-08 (Phase B final) from scripts/accuracy-all.ps1 (fresh run, docs/accuracy/generated/accuracy-all.md, combined js-ts + python rules, 6 fixtures, 0 scanner failures). Rule: floor = Wilson 95% lower bound minus 0.02, only for rows with N >= 30, null otherwise. Module 01 uses the more conservative of the dev and holdout lower bounds: precision dev 71/80 lower 0.80 (holdout 24/24 lower 0.86) -> floor 0.78; recall holdout 24/26 lower 0.76 (dev 71/76 lower 0.86) -> floor 0.74. Note holdout N is 24 and 26 (< 30) so the holdout bound is wide; the floors are enforced on the module total row (precision 95/104 = 0.91, recall 95/102 = 0.93), as a regression tripwire, not a performance claim. Modules 02, 11, 19, 20 and 12 (T2 rules, docs/accuracy/t2-baseline.md) stay null: each has fewer than 30 vulnerable cases (24/19/17/21/16) and fewer than 30 findings (18/14/15/19/13), and they are scored by scripts/accuracy-t2.ps1 with its own scorer, not by accuracy-all. Modules 05 and 06 were 1.00/1.00 on N=9 (CI lower 0.70): N < 30, no floor. Module 13 is scored by scripts/accuracy-infra.ps1 (own scorer): null. The 163-case secrets corpus (module 06) is scored by fixtures/secrets-corpus/run-corpus.mjs, not by the harness: not enforceable here yet. Floors are on point estimates; do not lower a floor to make a run pass.",
   "floors": {
     "10": {
       "precision": null,
@@ -51,8 +51,8 @@
       "recall": null
     },
     "01": {
-      "precision": 0.58,
-      "recall": 0.32
+      "precision": 0.78,
+      "recall": 0.74
     },
     "02": {
       "precision": null,

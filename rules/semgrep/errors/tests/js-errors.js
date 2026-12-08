@@ -115,3 +115,13 @@ app.post("/log", (req, res) => {
   logger.info("incoming", req.method, req.path);
   res.sendStatus(204);
 });
+
+function devOnlyStack(err, req, res) {
+  // ok: t2-errors-stack-to-client
+  res.status(500).json({ error: "failed", stack: process.env.NODE_ENV === "production" ? undefined : err.stack });
+}
+
+function leakStack(err, req, res) {
+  // ruleid: t2-errors-stack-to-client
+  res.status(500).json({ error: "failed", stack: err.stack });
+}

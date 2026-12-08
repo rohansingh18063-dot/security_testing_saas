@@ -1,0 +1,145 @@
+# Module 19 (reliability), JS/TS additions from task B4 (tuned on the DEV split of fixtures/t2-reliability-*).
+# Not covered: circuit-breaker markers. The absence of a breaker library is not decidable per call without flagging
+# every outbound call, so there is deliberately no rule and no fixture for it.
+rules:
+  - id: t2-rel-node-http-no-timeout
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      An http/https request is made without a timeout. If the other side stops answering, the socket stays open and
+      requests pile up. Pass { timeout: 5000 } in the options (and handle the 'timeout' event) or use an AbortSignal.
+    metadata:
+      title: Outbound http/https request has no timeout
+      module: "19"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-1088: Synchronous Access of Remote Resource without Timeout", "CWE-400: Uncontrolled Resource Consumption"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**", "*.tsx", "*.jsx", "**/components/**", "**/client/**", "**/frontend/**", "**/public/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $H.$M($URL)
+          - patterns:
+              - pattern: $H.$M($URL, $CB)
+              - metavariable-regex:
+                  metavariable: $CB
+                  regex: '^(?!\{)(?!.*(?i:opt|config|signal))'
+          - patterns:
+              - pattern: $H.$M($URL, { ... }, $CB)
+              - pattern-not: '$H.$M($URL, { ..., timeout: $T, ... }, $CB)'
+              - pattern-not: '$H.$M($URL, { ..., signal: $S, ... }, $CB)'
+      - metavariable-regex:
+          metavariable: $H
+          regex: '^(http|https)$'
+      - metavariable-regex:
+          metavariable: $M
+          regex: '^(get|request)$'
+
+  - id: t2-rel-unbounded-retry
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A loop that never ends by itself retries after a failure (try/catch inside while(true) or for(;;)) and nothing
+      in it counts attempts or sets a limit. A permanent failure turns into an endless loop that burns CPU and hammers
+      the dependency. Add a maximum number of attempts, exponential backoff with jitter and a deadline.
+    metadata:
+      title: Retry loop has no attempt limit
+      module: "19"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-835: Loop with Unreachable Exit Condition ('Infinite Loop')", "CWE-400: Uncontrolled Resource Consumption"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: |
+              while (true) { $...BODY }
+          - pattern: |
+              for (;;) { $...BODY }
+      - metavariable-regex:
+          metavariable: $...BODY
+          regex: '(?s)^(?=.*\btry\b)(?=.*\bcatch\b)(?!.*\b(?:attempts?|retries|retry|tries|max\w*|limit|deadline|backoff)\b).*$'
+
+  - id: t2-rel-then-no-catch
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A promise chain ends in .then(...) with no .catch(...) and nobody awaits or returns it. If it rejects, Node
+      reports an unhandled rejection (and since Node 15 exits the process). Add .catch(handler) or await it inside a
+      try/catch.
+    metadata:
+      title: Promise chain started and dropped without a catch
+      module: "19"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-248: Uncaught Exception"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern: |
+          $P.then($F);
+      - pattern-not: |
+          $P.then($F).catch(...);
+      - pattern-not: |
+          $P.then($F).finally(...);
+      - pattern-not: |
+          $P.then($F).then(...);
+      - pattern-not-inside: |
+          $X.catch(...)
+      - pattern-not-inside: |
+          return ...;
+      - pattern-not-inside: |
+          $V = ...;
+      - pattern-not-inside: |
+          await ...;
+      - pattern-not-inside: |
+          void ...;
+      - pattern-not-inside: $F(..., $X.then(...), ...)
+      - pattern-not-inside: '[..., $X.then(...), ...]'
+
+  - id: t2-rel-no-graceful-shutdown
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      The server starts listening but this file never handles SIGTERM/SIGINT. On deploys and scale-down the process is
+      killed with requests in flight. Handle SIGTERM: stop accepting connections (server.close), finish or time out
+      open requests, close database pools, then exit. If shutdown is handled in another file this is a false alarm.
+    metadata:
+      title: 'Possible: server has no SIGTERM/SIGINT handler (no graceful shutdown)'
+      module: "19"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-404: Improper Resource Shutdown or Release"]
+      confidence: LOW
+      hypothesis: true
+      maturity: potential
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**", "*.tsx", "*.jsx"]
+    patterns:
+      - pattern: $S.listen(...)
+      - pattern-inside: |
+          $S = $INIT;
+          ...
+      - metavariable-regex:
+          metavariable: $INIT
+          regex: '(?i).*(express|createserver|fastify|koa|http|app|server)'
+      # NestJS: enableShutdownHooks() installs the SIGTERM/SIGINT handling.
+      - pattern-not-inside: |
+          ...
+          $A.enableShutdownHooks(...);
+          ...
+      - pattern-not-inside:
+          patterns:
+            - pattern: |
+                ...
+                process.on($SIG, ...);
+                ...
+            - metavariable-regex:
+                metavariable: $SIG
+                regex: '.*SIG(TERM|INT)'

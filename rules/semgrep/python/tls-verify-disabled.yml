@@ -1,0 +1,32 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-tls-verification-disabled
+    languages: [python]
+    severity: ERROR
+    message: >-
+      TLS certificate or host name verification is turned off (verify=False, ssl._create_unverified_context,
+      CERT_NONE, check_hostname = False). Anyone on the network path can then impersonate the server and read
+      or change the traffic (man in the middle). Keep verification on; if a private CA is used, pass its
+      certificate with verify="/path/ca.pem" or ctx.load_verify_locations().
+    metadata:
+      cwe: ["CWE-295: Improper Certificate Validation"]
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
+      confidence: HIGH
+      category: security
+      technology: [python, requests, httpx, ssl]
+    pattern-either:
+      - pattern: requests.$M(..., verify=False, ...)
+      - pattern: requests.request(..., verify=False, ...)
+      - pattern: requests.Session(...).$M(..., verify=False, ...)
+      - pattern: httpx.$M(..., verify=False, ...)
+      - pattern: httpx.Client(..., verify=False, ...)
+      - pattern: httpx.AsyncClient(..., verify=False, ...)
+      - pattern: $S.verify = False
+      - pattern: ssl._create_unverified_context(...)
+      - pattern: ssl._create_default_https_context = ssl._create_unverified_context
+      - pattern: $CTX.verify_mode = ssl.CERT_NONE
+      - pattern: $CTX.check_hostname = False
+      - pattern: ssl.SSLContext(...).verify_mode = ssl.CERT_NONE
+      - pattern: urllib.request.urlopen(..., context=ssl._create_unverified_context(...), ...)
+      - pattern: aiohttp.TCPConnector(..., ssl=False, ...)
+      - pattern: $SESSION.get(..., ssl=False, ...)

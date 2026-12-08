@@ -1,0 +1,349 @@
+{
+  "fixture": "t2-ai-vuln",
+  "kind": "vulnerable",
+  "language": "javascript",
+  "issues": [
+    {
+      "id": "T2-L01",
+      "moduleId": "20",
+      "category": "prompt-injection-sink",
+      "cwe": [
+        "CWE-77"
+      ],
+      "file": "dev/js/user-text-in-system.js",
+      "line": 8,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted prompt-injection-sink (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-L02",
+      "moduleId": "20",
+      "category": "prompt-injection-sink",
+      "cwe": [
+        "CWE-77"
+      ],
+      "file": "dev/js/system-built-from-destructured.js",
+      "line": 10,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted prompt-injection-sink (indirect).",
+      "split": "dev",
+      "variant": "indirect",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-L03",
+      "moduleId": "20",
+      "category": "prompt-injection-sink",
+      "cwe": [
+        "CWE-77"
+      ],
+      "file": "dev/py/fstring_system_prompt.py",
+      "line": 12,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted prompt-injection-sink (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-L04",
+      "moduleId": "20",
+      "category": "llm-output-to-code",
+      "cwe": [
+        "CWE-95"
+      ],
+      "file": "dev/js/output-to-eval.js",
+      "line": 7,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "Planted llm-output-to-code (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-L05",
+      "moduleId": "20",
+      "category": "llm-output-to-code",
+      "cwe": [
+        "CWE-78"
+      ],
+      "file": "dev/js/output-to-shell.js",
+      "line": 8,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "Planted llm-output-to-code (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-L06",
+      "moduleId": "20",
+      "category": "llm-output-to-code",
+      "cwe": [
+        "CWE-89"
+      ],
+      "file": "dev/py/output_to_sql.py",
+      "line": 11,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "Planted llm-output-to-code (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-L07",
+      "moduleId": "20",
+      "category": "llm-output-to-code",
+      "cwe": [
+        "CWE-79"
+      ],
+      "file": "dev/js/output-to-innerhtml.js",
+      "line": 6,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted llm-output-to-code (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-L08",
+      "moduleId": "20",
+      "category": "missing-output-validation",
+      "cwe": [
+        "CWE-20"
+      ],
+      "file": "dev/js/output-no-validation.js",
+      "line": 6,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted missing-output-validation (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-L09",
+      "moduleId": "20",
+      "category": "missing-output-validation",
+      "cwe": [
+        "CWE-20"
+      ],
+      "file": "dev/py/output_no_validation.py",
+      "line": 10,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted missing-output-validation (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-L10",
+      "moduleId": "20",
+      "category": "hardcoded-llm-key",
+      "cwe": [
+        "CWE-798"
+      ],
+      "file": "dev/js/hardcoded-llm-key.js",
+      "line": 3,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted hardcoded-llm-key (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-L11",
+      "moduleId": "20",
+      "category": "hardcoded-llm-key",
+      "cwe": [
+        "CWE-798"
+      ],
+      "file": "dev/py/hardcoded_llm_key.py",
+      "line": 3,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted hardcoded-llm-key (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-L12",
+      "moduleId": "20",
+      "category": "excessive-agency",
+      "cwe": [
+        "CWE-250"
+      ],
+      "file": "dev/py/agent_dangerous_code.py",
+      "line": 5,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted excessive-agency (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-L13",
+      "moduleId": "20",
+      "category": "rag-no-access-filter",
+      "cwe": [
+        "CWE-285",
+        "CWE-639"
+      ],
+      "file": "dev/js/rag-no-filter.js",
+      "line": 2,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted rag-no-access-filter (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-L14",
+      "moduleId": "20",
+      "category": "rag-no-access-filter",
+      "cwe": [
+        "CWE-285",
+        "CWE-639"
+      ],
+      "file": "dev/py/rag_no_filter.py",
+      "line": 2,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted rag-no-access-filter (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-L15",
+      "moduleId": "20",
+      "category": "llm-key-in-browser",
+      "cwe": [
+        "CWE-200",
+        "CWE-798"
+      ],
+      "file": "dev/ts/browser-llm-key.ts",
+      "line": 1,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted llm-key-in-browser (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "typescript"
+    },
+    {
+      "id": "T2-L16",
+      "moduleId": "20",
+      "category": "llm-output-to-code",
+      "cwe": [
+        "CWE-95"
+      ],
+      "file": "holdout/py/output_via_variable_to_eval.py",
+      "line": 10,
+      "severity": "critical",
+      "confirmed": true,
+      "notes": "Planted llm-output-to-code (indirect).",
+      "split": "holdout",
+      "variant": "indirect",
+      "language": "python"
+    },
+    {
+      "id": "T2-L17",
+      "moduleId": "20",
+      "category": "prompt-injection-sink",
+      "cwe": [
+        "CWE-77"
+      ],
+      "file": "holdout/py/langchain_system_tuple.py",
+      "line": 7,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted prompt-injection-sink (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-L18",
+      "moduleId": "20",
+      "category": "excessive-agency",
+      "cwe": [
+        "CWE-250"
+      ],
+      "file": "holdout/js/agent-shell-tool.js",
+      "line": 5,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted excessive-agency (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-L19",
+      "moduleId": "20",
+      "category": "rag-no-access-filter",
+      "cwe": [
+        "CWE-285",
+        "CWE-639"
+      ],
+      "file": "holdout/ts/rag-pinecone-no-filter.ts",
+      "line": 2,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted rag-no-access-filter (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "typescript"
+    },
+    {
+      "id": "T2-L20",
+      "moduleId": "20",
+      "category": "hardcoded-llm-key",
+      "cwe": [
+        "CWE-798"
+      ],
+      "file": "holdout/ts/key-via-constant.ts",
+      "line": 4,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted hardcoded-llm-key (indirect).",
+      "split": "holdout",
+      "variant": "indirect",
+      "language": "typescript"
+    },
+    {
+      "id": "T2-L21",
+      "moduleId": "20",
+      "category": "llm-output-to-code",
+      "cwe": [
+        "CWE-79",
+        "CWE-1336"
+      ],
+      "file": "holdout/py/output_to_template_string.py",
+      "line": 10,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted llm-output-to-code (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "python"
+    }
+  ],
+  "lookAlikes": []
+}

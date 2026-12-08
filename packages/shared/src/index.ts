@@ -60,3 +60,4 @@ export * from './billing.js';
 export * from './notifications.js';
 export * from './monitoring.js';
 export * from './compliance.js';
+export * from './accuracy.js';

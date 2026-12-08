@@ -1,0 +1,341 @@
+{
+  "fixture": "t2-auth-safe",
+  "kind": "safe",
+  "language": "javascript",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "T2-A01-S",
+      "moduleId": "02",
+      "file": "dev/js/route-no-auth.js",
+      "line": 6,
+      "why": "Same data-changing route, but an auth middleware is passed beside the handler.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-306"
+      ],
+      "category": "route-without-auth"
+    },
+    {
+      "id": "T2-A02-S",
+      "moduleId": "02",
+      "file": "dev/js/route-middleware-not-auth.js",
+      "line": 6,
+      "why": "Route lists a body parser and an authenticate middleware before the handler.",
+      "split": "dev",
+      "variant": "indirect",
+      "cwe": [
+        "CWE-306"
+      ],
+      "category": "route-without-auth"
+    },
+    {
+      "id": "T2-A03-S",
+      "moduleId": "02",
+      "file": "dev/js/route-global-auth.js",
+      "line": 8,
+      "why": "Auth is enforced once for the whole router with router.use before any route is registered.",
+      "split": "dev",
+      "variant": "indirect",
+      "cwe": [
+        "CWE-306"
+      ],
+      "category": "route-without-auth"
+    },
+    {
+      "id": "T2-A04-S",
+      "moduleId": "02",
+      "file": "dev/py/bp_route_no_login.py",
+      "line": 8,
+      "why": "Same blueprint route with a login_required decorator.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-306"
+      ],
+      "category": "route-without-auth"
+    },
+    {
+      "id": "T2-A05-S",
+      "moduleId": "02",
+      "file": "dev/js/idor-find-by-id.js",
+      "line": 4,
+      "why": "The record is looked up by id AND by the logged-in owner.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-639"
+      ],
+      "category": "idor"
+    },
+    {
+      "id": "T2-A06-S",
+      "moduleId": "02",
+      "file": "dev/js/idor-destructured-id.js",
+      "line": 5,
+      "why": "The id is read through a variable but the owner is compared before the record is returned.",
+      "split": "dev",
+      "variant": "indirect",
+      "cwe": [
+        "CWE-639"
+      ],
+      "category": "idor"
+    },
+    {
+      "id": "T2-A07-S",
+      "moduleId": "02",
+      "file": "dev/py/idor_flask_get.py",
+      "line": 10,
+      "why": "The query also filters on the current user.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-639"
+      ],
+      "category": "idor"
+    },
+    {
+      "id": "T2-A08-S",
+      "moduleId": "02",
+      "file": "dev/js/jwt-alg-none.js",
+      "line": 4,
+      "why": "Only HS256 is accepted.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-347"
+      ],
+      "category": "jwt-alg-none"
+    },
+    {
+      "id": "T2-A09-S",
+      "moduleId": "02",
+      "file": "dev/js/jwt-hardcoded-secret.js",
+      "line": 4,
+      "why": "The signing key comes from the environment.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-798",
+        "CWE-321"
+      ],
+      "category": "jwt-weak-secret"
+    },
+    {
+      "id": "T2-A10-S",
+      "moduleId": "02",
+      "file": "dev/js/jwt-no-expiry.js",
+      "line": 4,
+      "why": "The token carries an expiry.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-613"
+      ],
+      "category": "jwt-no-expiry"
+    },
+    {
+      "id": "T2-A11-S",
+      "moduleId": "02",
+      "file": "dev/js/cookie-no-flags.js",
+      "line": 2,
+      "why": "The session cookie is set with httpOnly, secure and sameSite.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1004",
+        "CWE-614"
+      ],
+      "category": "cookie-flags-missing"
+    },
+    {
+      "id": "T2-A12-S",
+      "moduleId": "02",
+      "file": "dev/js/session-cookie-config.js",
+      "line": 3,
+      "why": "The cookie option of express-session has secure and httpOnly switched on.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1004",
+        "CWE-614"
+      ],
+      "category": "cookie-flags-missing"
+    },
+    {
+      "id": "T2-A13-S",
+      "moduleId": "02",
+      "file": "dev/js/role-from-request.js",
+      "line": 5,
+      "why": "The role is read from the verified session user, not from the request body.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-602",
+        "CWE-639"
+      ],
+      "category": "client-side-authz"
+    },
+    {
+      "id": "T2-A14-S",
+      "moduleId": "02",
+      "file": "dev/js/default-credentials.js",
+      "line": 7,
+      "why": "The password is checked against a stored bcrypt hash.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-798",
+        "CWE-1392"
+      ],
+      "category": "default-credentials"
+    },
+    {
+      "id": "T2-A15-S",
+      "moduleId": "02",
+      "file": "dev/py/jwt_no_verify.py",
+      "line": 6,
+      "why": "The token signature and algorithm are verified.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-347"
+      ],
+      "category": "jwt-no-verify"
+    },
+    {
+      "id": "T2-A16-S",
+      "moduleId": "02",
+      "file": "dev/py/set_cookie_no_flags.py",
+      "line": 6,
+      "why": "The cookie is set with httponly, secure and samesite.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1004",
+        "CWE-614"
+      ],
+      "category": "cookie-flags-missing"
+    },
+    {
+      "id": "T2-A17-S",
+      "moduleId": "02",
+      "file": "dev/py/default_credentials.py",
+      "line": 10,
+      "why": "The password is checked against a salted hash.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-798",
+        "CWE-1392"
+      ],
+      "category": "default-credentials"
+    },
+    {
+      "id": "T2-A18-S",
+      "moduleId": "02",
+      "file": "holdout/ts/next-route-no-session.ts",
+      "line": 5,
+      "why": "The handler reads the server session and rejects anonymous callers.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-306"
+      ],
+      "category": "route-without-auth"
+    },
+    {
+      "id": "T2-A19-S",
+      "moduleId": "02",
+      "file": "holdout/py/flask_shortcut_no_login.py",
+      "line": 7,
+      "why": "The route has the login_required decorator.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-306"
+      ],
+      "category": "route-without-auth"
+    },
+    {
+      "id": "T2-A20-S",
+      "moduleId": "02",
+      "file": "holdout/ts/idor-prisma-cast.ts",
+      "line": 6,
+      "why": "The query includes the user id from the session.",
+      "split": "holdout",
+      "variant": "indirect",
+      "cwe": [
+        "CWE-639"
+      ],
+      "category": "idor"
+    },
+    {
+      "id": "T2-A21-S",
+      "moduleId": "02",
+      "file": "holdout/js/jwt-secret-constant.js",
+      "line": 7,
+      "why": "The secret constant is read from the environment and the process refuses to start without it.",
+      "split": "holdout",
+      "variant": "indirect",
+      "cwe": [
+        "CWE-798",
+        "CWE-321"
+      ],
+      "category": "jwt-weak-secret"
+    },
+    {
+      "id": "T2-A22-S",
+      "moduleId": "02",
+      "file": "holdout/ts/jwt-options-no-expiry.ts",
+      "line": 4,
+      "why": "The options object sets expiresIn.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-613"
+      ],
+      "category": "jwt-no-expiry"
+    },
+    {
+      "id": "T2-A23-S",
+      "moduleId": "02",
+      "file": "holdout/ts/role-from-local-storage.ts",
+      "line": 4,
+      "why": "The role comes from the server-issued session object and is only used to hide a button; the API checks it again.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-602"
+      ],
+      "category": "client-side-authz"
+    },
+    {
+      "id": "T2-A24-S",
+      "moduleId": "02",
+      "file": "holdout/py/jwt_encode_no_exp.py",
+      "line": 8,
+      "why": "The payload carries an exp claim.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-613"
+      ],
+      "category": "jwt-no-expiry"
+    },
+    {
+      "id": "T2-A25-S",
+      "moduleId": "02",
+      "file": "holdout/py/idor_django_get.py",
+      "line": 9,
+      "why": "The lookup is scoped to the requesting user.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-639"
+      ],
+      "category": "idor"
+    }
+  ]
+}

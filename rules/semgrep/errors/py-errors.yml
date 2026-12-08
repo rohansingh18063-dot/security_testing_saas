@@ -55,10 +55,7 @@ rules:
       exclude: ["test_*.py", "*_test.py", "**/test/**"]
     pattern-either:
       - pattern: return traceback.format_exc()
-      - pattern: return jsonify(<... traceback.format_exc() ...>)
-      - pattern: return Response(<... traceback.format_exc() ...>)
-      - pattern: return HttpResponse(<... traceback.format_exc() ...>)
-      - pattern: return JsonResponse(<... traceback.format_exc() ...>)
+      - pattern: return <... traceback.format_exc() ...>
 
   - id: t2-py-errors-secret-in-log
     languages: [python]

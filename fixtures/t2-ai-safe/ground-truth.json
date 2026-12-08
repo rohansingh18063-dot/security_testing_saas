@@ -1,0 +1,286 @@
+{
+  "fixture": "t2-ai-safe",
+  "kind": "safe",
+  "language": "javascript",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "T2-L01-S",
+      "moduleId": "20",
+      "file": "dev/js/user-text-in-system.js",
+      "line": 9,
+      "why": "The system prompt is a constant and the user's text goes into a user message.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-77"
+      ],
+      "category": "prompt-injection-sink"
+    },
+    {
+      "id": "T2-L02-S",
+      "moduleId": "20",
+      "file": "dev/js/system-built-from-destructured.js",
+      "line": 10,
+      "why": "The system prompt text is fixed; the topic is passed as user content.",
+      "split": "dev",
+      "variant": "indirect",
+      "cwe": [
+        "CWE-77"
+      ],
+      "category": "prompt-injection-sink"
+    },
+    {
+      "id": "T2-L03-S",
+      "moduleId": "20",
+      "file": "dev/py/fstring_system_prompt.py",
+      "line": 14,
+      "why": "Fixed system prompt, user text as a user message.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-77"
+      ],
+      "category": "prompt-injection-sink"
+    },
+    {
+      "id": "T2-L04-S",
+      "moduleId": "20",
+      "file": "dev/js/output-to-eval.js",
+      "line": 8,
+      "why": "The reply is parsed as data and mapped to a fixed table of operations.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-95"
+      ],
+      "category": "llm-output-to-code"
+    },
+    {
+      "id": "T2-L05-S",
+      "moduleId": "20",
+      "file": "dev/js/output-to-shell.js",
+      "line": 9,
+      "why": "The model only picks a key of a fixed command table; no output text reaches the shell.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-78"
+      ],
+      "category": "llm-output-to-code"
+    },
+    {
+      "id": "T2-L06-S",
+      "moduleId": "20",
+      "file": "dev/py/output_to_sql.py",
+      "line": 14,
+      "why": "The model only chooses a column from an allow-list; the query text is fixed and parameterised.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-89"
+      ],
+      "category": "llm-output-to-code"
+    },
+    {
+      "id": "T2-L07-S",
+      "moduleId": "20",
+      "file": "dev/js/output-to-innerhtml.js",
+      "line": 7,
+      "why": "The reply is sanitised with DOMPurify before it reaches innerHTML.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-79"
+      ],
+      "category": "llm-output-to-code"
+    },
+    {
+      "id": "T2-L08-S",
+      "moduleId": "20",
+      "file": "dev/js/output-no-validation.js",
+      "line": 8,
+      "why": "The parsed object is checked against a schema before use.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-20"
+      ],
+      "category": "missing-output-validation"
+    },
+    {
+      "id": "T2-L09-S",
+      "moduleId": "20",
+      "file": "dev/py/output_no_validation.py",
+      "line": 16,
+      "why": "The JSON is validated with a pydantic model.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-20"
+      ],
+      "category": "missing-output-validation"
+    },
+    {
+      "id": "T2-L10-S",
+      "moduleId": "20",
+      "file": "dev/js/hardcoded-llm-key.js",
+      "line": 3,
+      "why": "The key is read from the environment.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-798"
+      ],
+      "category": "hardcoded-llm-key"
+    },
+    {
+      "id": "T2-L11-S",
+      "moduleId": "20",
+      "file": "dev/py/hardcoded_llm_key.py",
+      "line": 4,
+      "why": "The key is read from the environment.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-798"
+      ],
+      "category": "hardcoded-llm-key"
+    },
+    {
+      "id": "T2-L12-S",
+      "moduleId": "20",
+      "file": "dev/py/agent_dangerous_code.py",
+      "line": 5,
+      "why": "The agent has no code execution switch and uses read-only tools.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-250"
+      ],
+      "category": "excessive-agency"
+    },
+    {
+      "id": "T2-L13-S",
+      "moduleId": "20",
+      "file": "dev/js/rag-no-filter.js",
+      "line": 2,
+      "why": "The similarity search is filtered by the caller's tenant.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-285",
+        "CWE-639"
+      ],
+      "category": "rag-no-access-filter"
+    },
+    {
+      "id": "T2-L14-S",
+      "moduleId": "20",
+      "file": "dev/py/rag_no_filter.py",
+      "line": 2,
+      "why": "The query has a where filter on the owner.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-285",
+        "CWE-639"
+      ],
+      "category": "rag-no-access-filter"
+    },
+    {
+      "id": "T2-L15-S",
+      "moduleId": "20",
+      "file": "dev/ts/browser-llm-key.ts",
+      "line": 1,
+      "why": "The key is a server-only variable.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-200",
+        "CWE-798"
+      ],
+      "category": "llm-key-in-browser"
+    },
+    {
+      "id": "T2-L16-S",
+      "moduleId": "20",
+      "file": "holdout/py/output_via_variable_to_eval.py",
+      "line": 11,
+      "why": "ast.literal_eval only parses literals and cannot run code.",
+      "split": "holdout",
+      "variant": "indirect",
+      "cwe": [
+        "CWE-95"
+      ],
+      "category": "llm-output-to-code"
+    },
+    {
+      "id": "T2-L17-S",
+      "moduleId": "20",
+      "file": "holdout/py/langchain_system_tuple.py",
+      "line": 7,
+      "why": "The user's text is a human message variable, the system text is fixed.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-77"
+      ],
+      "category": "prompt-injection-sink"
+    },
+    {
+      "id": "T2-L18-S",
+      "moduleId": "20",
+      "file": "holdout/js/agent-shell-tool.js",
+      "line": 5,
+      "why": "The agent gets a single read-only calculator tool.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-250"
+      ],
+      "category": "excessive-agency"
+    },
+    {
+      "id": "T2-L19-S",
+      "moduleId": "20",
+      "file": "holdout/ts/rag-pinecone-no-filter.ts",
+      "line": 2,
+      "why": "The query is restricted with a metadata filter on the tenant.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-285",
+        "CWE-639"
+      ],
+      "category": "rag-no-access-filter"
+    },
+    {
+      "id": "T2-L20-S",
+      "moduleId": "20",
+      "file": "holdout/ts/key-via-constant.ts",
+      "line": 4,
+      "why": "The constant holds a variable name lookup from the environment.",
+      "split": "holdout",
+      "variant": "indirect",
+      "cwe": [
+        "CWE-798"
+      ],
+      "category": "hardcoded-llm-key"
+    },
+    {
+      "id": "T2-L21-S",
+      "moduleId": "20",
+      "file": "holdout/py/output_to_template_string.py",
+      "line": 10,
+      "why": "The reply is passed to the template as data, never as the template source.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-79",
+        "CWE-1336"
+      ],
+      "category": "llm-output-to-code"
+    }
+  ]
+}

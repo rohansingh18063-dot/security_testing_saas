@@ -1,0 +1,400 @@
+{
+  "fixture": "t2-auth-vuln",
+  "kind": "vulnerable",
+  "language": "javascript",
+  "issues": [
+    {
+      "id": "T2-A01",
+      "moduleId": "02",
+      "category": "route-without-auth",
+      "cwe": [
+        "CWE-306"
+      ],
+      "file": "dev/js/route-no-auth.js",
+      "line": 5,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted route-without-auth (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-A02",
+      "moduleId": "02",
+      "category": "route-without-auth",
+      "cwe": [
+        "CWE-306"
+      ],
+      "file": "dev/js/route-middleware-not-auth.js",
+      "line": 5,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted route-without-auth (indirect).",
+      "split": "dev",
+      "variant": "indirect",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-A04",
+      "moduleId": "02",
+      "category": "route-without-auth",
+      "cwe": [
+        "CWE-306"
+      ],
+      "file": "dev/py/bp_route_no_login.py",
+      "line": 7,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted route-without-auth (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-A05",
+      "moduleId": "02",
+      "category": "idor",
+      "cwe": [
+        "CWE-639"
+      ],
+      "file": "dev/js/idor-find-by-id.js",
+      "line": 4,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted idor (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-A06",
+      "moduleId": "02",
+      "category": "idor",
+      "cwe": [
+        "CWE-639"
+      ],
+      "file": "dev/js/idor-destructured-id.js",
+      "line": 5,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted idor (indirect).",
+      "split": "dev",
+      "variant": "indirect",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-A07",
+      "moduleId": "02",
+      "category": "idor",
+      "cwe": [
+        "CWE-639"
+      ],
+      "file": "dev/py/idor_flask_get.py",
+      "line": 10,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted idor (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-A08",
+      "moduleId": "02",
+      "category": "jwt-alg-none",
+      "cwe": [
+        "CWE-347"
+      ],
+      "file": "dev/js/jwt-alg-none.js",
+      "line": 4,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted jwt-alg-none (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-A09",
+      "moduleId": "02",
+      "category": "jwt-weak-secret",
+      "cwe": [
+        "CWE-798",
+        "CWE-321"
+      ],
+      "file": "dev/js/jwt-hardcoded-secret.js",
+      "line": 4,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted jwt-weak-secret (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-A10",
+      "moduleId": "02",
+      "category": "jwt-no-expiry",
+      "cwe": [
+        "CWE-613"
+      ],
+      "file": "dev/js/jwt-no-expiry.js",
+      "line": 4,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted jwt-no-expiry (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-A11",
+      "moduleId": "02",
+      "category": "cookie-flags-missing",
+      "cwe": [
+        "CWE-1004",
+        "CWE-614"
+      ],
+      "file": "dev/js/cookie-no-flags.js",
+      "line": 2,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted cookie-flags-missing (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-A12",
+      "moduleId": "02",
+      "category": "cookie-flags-missing",
+      "cwe": [
+        "CWE-1004",
+        "CWE-614"
+      ],
+      "file": "dev/js/session-cookie-config.js",
+      "line": 3,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted cookie-flags-missing (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-A13",
+      "moduleId": "02",
+      "category": "client-side-authz",
+      "cwe": [
+        "CWE-602",
+        "CWE-639"
+      ],
+      "file": "dev/js/role-from-request.js",
+      "line": 5,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted client-side-authz (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-A14",
+      "moduleId": "02",
+      "category": "default-credentials",
+      "cwe": [
+        "CWE-798",
+        "CWE-1392"
+      ],
+      "file": "dev/js/default-credentials.js",
+      "line": 3,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted default-credentials (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-A15",
+      "moduleId": "02",
+      "category": "jwt-no-verify",
+      "cwe": [
+        "CWE-347"
+      ],
+      "file": "dev/py/jwt_no_verify.py",
+      "line": 5,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted jwt-no-verify (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-A16",
+      "moduleId": "02",
+      "category": "cookie-flags-missing",
+      "cwe": [
+        "CWE-1004",
+        "CWE-614"
+      ],
+      "file": "dev/py/set_cookie_no_flags.py",
+      "line": 6,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted cookie-flags-missing (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-A17",
+      "moduleId": "02",
+      "category": "default-credentials",
+      "cwe": [
+        "CWE-798",
+        "CWE-1392"
+      ],
+      "file": "dev/py/default_credentials.py",
+      "line": 7,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted default-credentials (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-A18",
+      "moduleId": "02",
+      "category": "route-without-auth",
+      "cwe": [
+        "CWE-306"
+      ],
+      "file": "holdout/ts/next-route-no-session.ts",
+      "line": 4,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted route-without-auth (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "typescript"
+    },
+    {
+      "id": "T2-A19",
+      "moduleId": "02",
+      "category": "route-without-auth",
+      "cwe": [
+        "CWE-306"
+      ],
+      "file": "holdout/py/flask_shortcut_no_login.py",
+      "line": 6,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted route-without-auth (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-A20",
+      "moduleId": "02",
+      "category": "idor",
+      "cwe": [
+        "CWE-639"
+      ],
+      "file": "holdout/ts/idor-prisma-cast.ts",
+      "line": 6,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted idor (indirect).",
+      "split": "holdout",
+      "variant": "indirect",
+      "language": "typescript"
+    },
+    {
+      "id": "T2-A21",
+      "moduleId": "02",
+      "category": "jwt-weak-secret",
+      "cwe": [
+        "CWE-798",
+        "CWE-321"
+      ],
+      "file": "holdout/js/jwt-secret-constant.js",
+      "line": 6,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted jwt-weak-secret (indirect).",
+      "split": "holdout",
+      "variant": "indirect",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-A22",
+      "moduleId": "02",
+      "category": "jwt-no-expiry",
+      "cwe": [
+        "CWE-613"
+      ],
+      "file": "holdout/ts/jwt-options-no-expiry.ts",
+      "line": 4,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted jwt-no-expiry (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "typescript"
+    },
+    {
+      "id": "T2-A23",
+      "moduleId": "02",
+      "category": "client-side-authz",
+      "cwe": [
+        "CWE-602"
+      ],
+      "file": "holdout/ts/role-from-local-storage.ts",
+      "line": 2,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted client-side-authz (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "typescript"
+    },
+    {
+      "id": "T2-A24",
+      "moduleId": "02",
+      "category": "jwt-no-expiry",
+      "cwe": [
+        "CWE-613"
+      ],
+      "file": "holdout/py/jwt_encode_no_exp.py",
+      "line": 6,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted jwt-no-expiry (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-A25",
+      "moduleId": "02",
+      "category": "idor",
+      "cwe": [
+        "CWE-639"
+      ],
+      "file": "holdout/py/idor_django_get.py",
+      "line": 9,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted idor (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "python"
+    }
+  ],
+  "lookAlikes": []
+}

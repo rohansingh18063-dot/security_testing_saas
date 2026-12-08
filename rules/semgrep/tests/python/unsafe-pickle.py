@@ -37,3 +37,15 @@ def ok_pickle_dumps(obj):
 def ok_constant_literal():
     # ok: audit-py-unsafe-pickle-load
     return pickle.loads(b"N.")
+
+
+def ruleid_alias(blob):
+    # ruleid: audit-py-unsafe-pickle-load
+    loader = pickle.loads
+    return loader(blob)
+
+
+def ok_fixed_model_file():
+    with open("/opt/models/fixed.pkl", "rb") as fh:
+        # ok: audit-py-unsafe-pickle-load
+        return pickle.load(fh)

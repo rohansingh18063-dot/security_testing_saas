@@ -82,3 +82,26 @@ class T(unittest.TestCase):
     # ok: t2-py-test-no-assertion
     def test_unittest_style(self):
         self.assertEqual(compute(), 4)
+
+
+# ok: t2-py-test-skipped
+@pytest.mark.skipif(sys.platform == "win32", reason="posix only")
+def test_conditional_skip():
+    assert compute() == 4
+
+
+# ok: t2-py-test-skipped
+@pytest.mark.xfail(strict=True, reason="tracked in an issue")
+def test_strict_xfail():
+    assert compute() == 5
+
+
+# ruleid: t2-py-test-skipped
+@pytest.mark.xfail
+def test_plain_xfail():
+    assert compute() == 5
+
+
+# ok: t2-py-test-no-assertion
+def test_bare_assert_helper():
+    assert_array_equal(compute(), [4])

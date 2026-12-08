@@ -1,0 +1,65 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Class: hard-coded cryptographic key or fixed IV (CWE-321, also CWE-329 for a constant IV). Written from the class
+# (Node crypto.createCipheriv / createDecipheriv).
+# Taint mode: a literal key material (a string literal of 8+ characters, Buffer.from("literal", ...), Buffer.from([bytes]),
+# Buffer.alloc(n, fill) used as a constant IV) -> the key or IV argument of createCipheriv / createDecipheriv. The literal may sit in
+# a constant, a helper or be hashed first. The algorithm name (first argument) is never a sink. Keys from process.env, a KMS, scrypt of
+# a runtime secret and IVs from crypto.randomBytes are not flagged. Short literals such as "hex" are not key material.
+# Note: a literal fallback ( process.env.KEY || "literal" ) is flagged on purpose.
+rules:
+  - id: js-hardcoded-crypto-key
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      The encryption key or IV is a fixed value written in the code. Anyone with the source (or a leaked build) can decrypt
+      the data, and a fixed IV makes equal plaintexts produce equal ciphertexts. Fix: load the key from a secret store or an
+      environment variable at runtime, and create a fresh random IV for every message (crypto.randomBytes(16) for CBC, 12 bytes
+      for GCM) and store it next to the ciphertext.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-321: Use of Hard-coded Cryptographic Key", "CWE-329: Generation of Predictable IV with CBC Mode"]
+      owasp: ["A02:2021 - Cryptographic Failures"]
+      confidence: HIGH
+      severity: high
+      maturity: stable
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-sources:
+      - patterns:
+          - pattern: '"$S"'
+          - metavariable-regex:
+              metavariable: $S
+              regex: '^.{8,}$'
+      - pattern: Buffer.from([...])
+      - patterns:
+          - pattern: Buffer.alloc($N, $FILL)
+          - metavariable-regex:
+              metavariable: $FILL
+              regex: '^[0-9]+$'
+    pattern-sanitizers:
+      - pattern: $C.randomBytes(...)
+      - pattern: randomBytes(...)
+      - pattern: $C.randomUUID()
+      - patterns:
+          - pattern: $ALG
+          - pattern-inside: $C.createCipheriv($ALG, ...)
+      - patterns:
+          - pattern: $ALG
+          - pattern-inside: createCipheriv($ALG, ...)
+      - patterns:
+          - pattern: $ALG
+          - pattern-inside: $C.createDecipheriv($ALG, ...)
+      - patterns:
+          - pattern: $ALG
+          - pattern-inside: createDecipheriv($ALG, ...)
+    pattern-sinks:
+      - pattern: $C.createCipheriv($ALG, $KEY, $IV, ...)
+      - pattern: createCipheriv($ALG, $KEY, $IV, ...)
+      - pattern: $C.createDecipheriv($ALG, $KEY, $IV, ...)
+      - pattern: createDecipheriv($ALG, $KEY, $IV, ...)

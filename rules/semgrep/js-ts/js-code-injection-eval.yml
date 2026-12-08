@@ -1,5 +1,5 @@
 # Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
-# Pattern mode: eval(<non-constant>). A string literal (or a const bound to one, via constant propagation) is not flagged.
+# Pattern mode: eval(<non-constant>), also window.eval, (0, eval)(x) and a local alias of eval. A string literal (or a const bound to one, via constant propagation) is not flagged.
 # eval named only in a comment is never flagged (comments are not code).
 rules:
   - id: js-code-injection-eval
@@ -23,5 +23,16 @@ rules:
         - "**/__tests__/**"
         - "**/test/**"
     patterns:
-      - pattern: eval($X)
+      - pattern-either:
+          - pattern: eval($X)
+          - pattern: window.eval($X)
+          - pattern: globalThis.eval($X)
+          - pattern: (0, eval)($X)
+          # an alias of eval:  const run = eval;  run(code)
+          - patterns:
+              - pattern: $ALIAS($X)
+              - pattern-inside: |
+                  $ALIAS = eval;
+                  ...
       - pattern-not: eval("...")
+      - pattern-not: $A("...")

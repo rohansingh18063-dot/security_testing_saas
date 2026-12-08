@@ -1,0 +1,43 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-weak-random-secret
+    languages: [python]
+    severity: WARNING
+    message: >-
+      The random module (a predictable Mersenne Twister generator) is used to create a value that looks like
+      a security secret (token, password, reset code, session id, API key, nonce, OTP). An attacker who sees a few
+      outputs can predict the next ones. Use the secrets module (secrets.token_urlsafe(), secrets.token_hex(),
+      secrets.choice()) or os.urandom().
+    metadata:
+      cwe: ["CWE-338: Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)", "CWE-330: Use of Insufficiently Random Values"]
+      owasp: ["A02:2021 - Cryptographic Failures"]
+      # MEDIUM: "looks like a secret" is a name heuristic (the enclosing function name or the assigned variable
+      # name). random used for shuffling, sampling or tips is not flagged. random.SystemRandom is not flagged.
+      confidence: MEDIUM
+      category: security
+      technology: [python]
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern-inside: |
+                  def $FN(...):
+                      ...
+              - metavariable-regex:
+                  metavariable: $FN
+                  regex: (?i).*(token|secret|passw|pwd|otp|nonce|session|api_?key|apikey|csrf|reset|verification|verify_?code|salt|invite|auth_?code|temp_?key|secret_?key|private_?key|signing_?key).*
+          - patterns:
+              - pattern-inside: |
+                  $V = ...
+              - metavariable-regex:
+                  metavariable: $V
+                  regex: (?i).*(token|secret|passw|pwd|otp|nonce|session|api_?key|apikey|csrf|reset|verification|verify_?code|salt|invite|auth_?code|secret_?key|private_?key|signing_?key).*
+      - pattern-either:
+          - pattern: random.random(...)
+          - pattern: random.randint(...)
+          - pattern: random.randrange(...)
+          - pattern: random.choice(...)
+          - pattern: random.choices(...)
+          - pattern: random.getrandbits(...)
+          - pattern: random.randbytes(...)
+          - pattern: random.sample(...)
+          - pattern: random.uniform(...)

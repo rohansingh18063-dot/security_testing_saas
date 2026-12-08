@@ -60,3 +60,14 @@ app.get("/safe/:id", requireAuth, async (req, res) => {
   const order = await Order.findOne({ where: { id: 5, ownerId: req.user.id } });
   res.json(order);
 });
+
+// Middleware beside the handler: a body parser is not an auth check, an auth middleware is.
+// ruleid: t2-auth-route-no-middleware
+app.put("/prefs", express.json(), async (req, res) => {
+  res.json({ ok: true });
+});
+
+// ok: t2-auth-route-no-middleware
+app.put("/prefs-protected", express.json(), authenticate, async (req, res) => {
+  res.json({ ok: true });
+});

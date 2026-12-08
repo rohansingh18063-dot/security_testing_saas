@@ -20,6 +20,18 @@ rules:
           - pattern: cPickle.load(...)
           - pattern: _pickle.loads(...)
           - pattern: _pickle.load(...)
+          # Aliasing the loader (loader = pickle.loads; loader(data)) is reported at the assignment.
+          - pattern: $L = pickle.loads
+          - pattern: $L = pickle.load
+          - pattern: $L = cPickle.loads
+          - pattern: $L = cPickle.load
       # Loading a hard-coded literal is not attacker-controlled.
       - pattern-not: pickle.loads("...")
       - pattern-not: pickle.loads(b"...")
+      # Loading a file whose path is a hard-coded literal (a model or cache shipped with the application)
+      # is not attacker-controlled.
+      - pattern-not-inside: |
+          with open("...", ...) as $F:
+              ...
+              pickle.load($F)
+              ...

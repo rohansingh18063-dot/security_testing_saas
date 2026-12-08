@@ -1,0 +1,312 @@
+{
+  "fixture": "t2-errors-vuln",
+  "kind": "vulnerable",
+  "language": "javascript",
+  "issues": [
+    {
+      "id": "T2-E01",
+      "moduleId": "11",
+      "category": "stack-trace-to-client",
+      "cwe": [
+        "CWE-209"
+      ],
+      "file": "dev/js/stack-to-client.js",
+      "line": 2,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted stack-trace-to-client (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-E02",
+      "moduleId": "11",
+      "category": "verbose-error-to-client",
+      "cwe": [
+        "CWE-209"
+      ],
+      "file": "dev/js/message-to-client.js",
+      "line": 7,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted verbose-error-to-client (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-E03",
+      "moduleId": "11",
+      "category": "stack-trace-to-client",
+      "cwe": [
+        "CWE-209"
+      ],
+      "file": "dev/js/stack-in-object.js",
+      "line": 2,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted stack-trace-to-client (indirect).",
+      "split": "dev",
+      "variant": "indirect",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-E06",
+      "moduleId": "11",
+      "category": "secret-in-log",
+      "cwe": [
+        "CWE-532"
+      ],
+      "file": "dev/js/password-in-log.js",
+      "line": 5,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted secret-in-log (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-E07",
+      "moduleId": "11",
+      "category": "secret-in-log",
+      "cwe": [
+        "CWE-532"
+      ],
+      "file": "dev/js/secret-via-variable.js",
+      "line": 5,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted secret-in-log (indirect).",
+      "split": "dev",
+      "variant": "indirect",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-E08",
+      "moduleId": "11",
+      "category": "pii-in-log",
+      "cwe": [
+        "CWE-532"
+      ],
+      "file": "dev/js/card-data-in-log.js",
+      "line": 4,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted pii-in-log (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-E09",
+      "moduleId": "11",
+      "category": "swallowed-exception",
+      "cwe": [
+        "CWE-390"
+      ],
+      "file": "dev/js/empty-catch.js",
+      "line": 6,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted swallowed-exception (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-E10",
+      "moduleId": "11",
+      "category": "swallowed-exception",
+      "cwe": [
+        "CWE-390"
+      ],
+      "file": "dev/js/promise-catch-noop.js",
+      "line": 4,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted swallowed-exception (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-E11",
+      "moduleId": "11",
+      "category": "missing-error-handler",
+      "cwe": [
+        "CWE-755"
+      ],
+      "file": "dev/js/no-error-middleware.js",
+      "line": 7,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted missing-error-handler (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-E12",
+      "moduleId": "11",
+      "category": "stack-trace-to-client",
+      "cwe": [
+        "CWE-209"
+      ],
+      "file": "dev/py/traceback_to_client.py",
+      "line": 6,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted stack-trace-to-client (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-E13",
+      "moduleId": "11",
+      "category": "verbose-error-to-client",
+      "cwe": [
+        "CWE-209"
+      ],
+      "file": "dev/py/str_exception_to_client.py",
+      "line": 9,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted verbose-error-to-client (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-E15",
+      "moduleId": "11",
+      "category": "secret-in-log",
+      "cwe": [
+        "CWE-532"
+      ],
+      "file": "dev/py/password_in_log.py",
+      "line": 7,
+      "severity": "high",
+      "confirmed": true,
+      "notes": "Planted secret-in-log (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-E16",
+      "moduleId": "11",
+      "category": "swallowed-exception",
+      "cwe": [
+        "CWE-390"
+      ],
+      "file": "dev/py/except_pass.py",
+      "line": 4,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted swallowed-exception (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-E18",
+      "moduleId": "11",
+      "category": "missing-error-handler",
+      "cwe": [
+        "CWE-755"
+      ],
+      "file": "dev/py/no_error_handler.py",
+      "line": 3,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted missing-error-handler (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-E19",
+      "moduleId": "11",
+      "category": "pii-in-log",
+      "cwe": [
+        "CWE-532"
+      ],
+      "file": "holdout/js/headers-json-in-log.js",
+      "line": 4,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted pii-in-log (indirect).",
+      "split": "holdout",
+      "variant": "indirect",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-E20",
+      "moduleId": "11",
+      "category": "verbose-error-to-client",
+      "cwe": [
+        "CWE-209"
+      ],
+      "file": "holdout/js/string-error-to-client.js",
+      "line": 2,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted verbose-error-to-client (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-E21",
+      "moduleId": "11",
+      "category": "pii-in-log",
+      "cwe": [
+        "CWE-532"
+      ],
+      "file": "holdout/py/request_body_in_log.py",
+      "line": 8,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted pii-in-log (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-E22",
+      "moduleId": "11",
+      "category": "swallowed-exception",
+      "cwe": [
+        "CWE-390"
+      ],
+      "file": "holdout/py/suppress_all.py",
+      "line": 6,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted swallowed-exception (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-E23",
+      "moduleId": "11",
+      "category": "stack-trace-to-client",
+      "cwe": [
+        "CWE-209"
+      ],
+      "file": "holdout/ts/next-stack-to-client.ts",
+      "line": 7,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted stack-trace-to-client (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "typescript"
+    }
+  ],
+  "lookAlikes": []
+}

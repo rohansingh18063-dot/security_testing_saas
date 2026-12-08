@@ -1,0 +1,54 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Class: missing CSRF protection (CWE-352). Written from the class (Express cookie sessions), not from fixtures.
+# Pattern rule, maturity POTENTIAL: it only sees what is in one file. It flags a state-changing Express route
+# (post / put / patch / delete) whose only handler reads a cookie session (req.session, req.cookies, req.user) and has no
+# middleware in the route (a csrf middleware would be an extra argument). A file that mentions csrf / xsrf / csurf / lusca
+# or an app-level middleware set up in another file, cancels or hides the finding: the reviewer must check
+# app-level setup. Token-based APIs (Authorization header) are not flagged because they do not read cookies.
+rules:
+  - id: js-csrf-missing
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      This route changes state and trusts the browser's cookie session, but no CSRF check is visible on it. A page on another
+      site could make a logged-in visitor's browser send this request. Possible: an app-level CSRF middleware in another file
+      may already protect it. Fix: add CSRF middleware (token or double-submit cookie) on state-changing routes, set cookies
+      with SameSite=Lax or Strict, and check the Origin header.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-352: Cross-Site Request Forgery (CSRF)"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      confidence: LOW
+      severity: medium
+      maturity: potential
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    patterns:
+      - pattern: $APP.$M($PATH, $H)
+      - metavariable-regex:
+          metavariable: $M
+          regex: '^(post|put|patch|delete)$'
+      - metavariable-regex:
+          metavariable: $APP
+          regex: '^(app|router|api|server|[a-zA-Z]*Router)$'
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '^[`"'']/'
+      - metavariable-pattern:
+          metavariable: $H
+          patterns:
+            - pattern-either:
+                - pattern: ($REQ, $RES) => ...
+                - pattern: async ($REQ, $RES) => ...
+                - pattern: function ($REQ, $RES) { ... }
+                - pattern: async function ($REQ, $RES) { ... }
+            - pattern-either:
+                - pattern: $REQ.session
+                - pattern: $REQ.cookies
+                - pattern: $REQ.user
+      - pattern-not-regex: '(?i)(csurf|xsrf|lusca|doubleCsrf|csrf[-_]csrf|csrf(Protection|Guard|Token|Middleware)|csrf\(|require\(["''][^"'']*csrf|sameSite)'

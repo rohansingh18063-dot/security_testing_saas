@@ -49,6 +49,7 @@ import { BillingModule } from './billing/billing.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { MonitoringModule } from './monitoring/monitoring.module';
 import { ComplianceModule } from './compliance/compliance.module';
+import { AccuracyModule } from './accuracy/accuracy.module';
 import { SupportAccessModule } from './support-access/support-access.module';
 import { HttpExceptionFilter } from './common/http-exception.filter';
 import { requestIdMiddleware } from './common/request-id.middleware';
@@ -124,6 +125,7 @@ import { requestIdMiddleware } from './common/request-id.middleware';
     NotificationsModule, // finish hook order 50; delivery loop only reaches destinations that exist
     MonitoringModule, // scheduler + rescan worker only when MONITORING_ENABLED=true
     ComplianceModule, // /public/status, /methodology data, staff routes (STAFF_API_TOKENS empty = refuse)
+    AccuracyModule, // GET /accuracy/summary (session), POST /staff/accuracy/runs (staff token)
     SupportAccessModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: HttpExceptionFilter }],

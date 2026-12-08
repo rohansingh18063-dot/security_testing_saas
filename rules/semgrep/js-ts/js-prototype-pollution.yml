@@ -1,0 +1,82 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Class: prototype pollution (CWE-1321). Written from the class (recursive merge of untrusted objects, dynamic property paths).
+# Taint mode: request data -> (a) a deep-merge call (lodash merge / mergeWith / defaultsDeep, jQuery-style extend, deepmerge,
+# deep-extend) in an argument after the target, (b) the path argument of lodash set / setWith / zipObjectDeep, (c) the first
+# key of a two-level dynamic assignment  obj[a][b] = v  where a comes from the request, (d) Object.assign(target, JSON.parse(text))
+# where the text comes from the request.
+# Treated as safe: schema .parse(...), _.pick / _.omit, JSON schema validation, and a target built with Object.create(null) is NOT
+# detected as safe (the call is still flagged; the reviewer decides).
+# maturity POTENTIAL.
+rules:
+  - id: js-prototype-pollution
+    mode: taint
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      Request data is merged into an object with a recursive merge (or Object.assign of parsed JSON), or used as a property path. A body such as
+      {"__proto__": {"isAdmin": true}} can then change Object.prototype for the whole process (prototype pollution),
+      which can bypass checks or lead to code execution. Fix: validate the body with a schema and copy only known keys,
+      reject the keys __proto__, constructor and prototype, or merge into Object.create(null).
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-1321: Improperly Controlled Modification of Object Prototype Attributes ('Prototype Pollution')"]
+      owasp: ["A08:2021 - Software and Data Integrity Failures"]
+      confidence: MEDIUM
+      severity: high
+      maturity: potential
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.json()
+              - pattern: await $REQ.json()
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: '^(req|request)$'
+    pattern-sanitizers:
+      - patterns:
+          - pattern: $S.parse(...)
+          - pattern-not: JSON.parse(...)
+      - pattern: $S.safeParse(...)
+      - pattern: $S.parseAsync(...)
+      - pattern: _.pick(...)
+      - pattern: _.omit(...)
+      - pattern: pick(...)
+      - pattern: String(...)
+      - pattern: Number(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $M($T, ..., $X, ...)
+              - pattern: $L.$M($T, ..., $X, ...)
+              - pattern: $L.$M(true, $T, ..., $X, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: '^(merge|mergeWith|defaultsDeep|extend|deepmerge|deepExtend|deepAssign|mergeDeep|merge2)$'
+          - focus-metavariable: $X
+      - patterns:
+          - pattern-either:
+              - pattern: $L.$M($O, $P, ...)
+              - pattern: $M($O, $P, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: '^(set|setWith|zipObjectDeep)$'
+          - pattern-not: $L.set($O, $P)
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: $O[$A][$B] = $V
+          - focus-metavariable: $A
+      # Object.assign of JSON parsed from the request: JSON.parse creates an own "__proto__" key and assign then sets the
+      # target's prototype (weaker than a recursive merge, hence only this JSON.parse form is flagged)
+      - patterns:
+          - pattern: Object.assign($T, ..., JSON.parse($X), ...)
+          - focus-metavariable: $X

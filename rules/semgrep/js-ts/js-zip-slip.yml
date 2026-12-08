@@ -1,0 +1,73 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Class: zip slip, archive entry name used as a file path (CWE-22). Written from the class (adm-zip, yauzl, unzipper, tar-stream entries).
+# Taint mode: the entry name of an archive entry (entry.entryName, entry.fileName, entry.path inside an "entry" event handler or a
+# getEntries() loop) -> file write / mkdir path. Taint flows through path.join / path.resolve. Treated as safe: path.basename(...)
+# and an earlier  if (!full.startsWith(dest)) { ...leave... }  guard in the same block (the guard test is not tied to the variable).
+# maturity POTENTIAL.
+rules:
+  - id: js-zip-slip
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A file name taken from inside an archive is used to build the path the file is written to. A crafted entry such as
+      "../../app/server.js" writes outside the target folder (zip slip). Fix: resolve the full path, check that it still
+      starts with the target folder plus a separator, and skip the entry otherwise (or use path.basename for flat extraction).
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      confidence: MEDIUM
+      severity: high
+      maturity: potential
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $E.entryName
+              - pattern: $E.fileName
+          - metavariable-regex:
+              metavariable: $E
+              regex: '(?i)^(e|en|ent|entry|zipEntry|zentry|file|item|header)$'
+      - patterns:
+          - pattern: $E.path
+          - pattern-inside: |
+              $Z.on("entry", ($E, ...) => { ... })
+      - patterns:
+          - pattern: $E.path
+          - pattern-inside: |
+              $Z.on("entry", function ($E, ...) { ... })
+      - patterns:
+          - pattern: $E.header.name
+          - pattern-inside: |
+              $Z.on("entry", ($E, ...) => { ... })
+    pattern-sanitizers:
+      - pattern: path.basename(...)
+      - pattern: basename(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $FS.$M($P, ...)
+              - pattern: $FS.promises.$M($P, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: '^(writeFile|writeFileSync|createWriteStream|mkdir|mkdirSync|appendFile|appendFileSync|rename|renameSync|copyFile|copyFileSync|symlink|symlinkSync)$'
+          - metavariable-regex:
+              metavariable: $FS
+              regex: '^(fs|fsp|fsPromises|promises|fse|fsExtra)$'
+          - pattern-not-inside: |
+              if (<... $X.startsWith(...) ...>) { continue; }
+              ...
+          - pattern-not-inside: |
+              if (<... $X.startsWith(...) ...>) { return ...; }
+              ...
+          - pattern-not-inside: |
+              if (<... $X.startsWith(...) ...>) { throw ...; }
+              ...
+          - focus-metavariable: $P

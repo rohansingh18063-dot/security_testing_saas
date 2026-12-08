@@ -1,0 +1,307 @@
+{
+  "fixture": "t2-errors-safe",
+  "kind": "safe",
+  "language": "javascript",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "T2-E01-S",
+      "moduleId": "11",
+      "file": "dev/js/stack-to-client.js",
+      "line": 5,
+      "why": "The client gets a generic message; the stack goes to the server log only.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-209"
+      ],
+      "category": "stack-trace-to-client"
+    },
+    {
+      "id": "T2-E02-S",
+      "moduleId": "11",
+      "file": "dev/js/message-to-client.js",
+      "line": 9,
+      "why": "Generic body for the client, details kept in the log.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-209"
+      ],
+      "category": "verbose-error-to-client"
+    },
+    {
+      "id": "T2-E03-S",
+      "moduleId": "11",
+      "file": "dev/js/stack-in-object.js",
+      "line": 4,
+      "why": "The stack is only written to the log object, never to the response.",
+      "split": "dev",
+      "variant": "indirect",
+      "cwe": [
+        "CWE-209"
+      ],
+      "category": "stack-trace-to-client"
+    },
+    {
+      "id": "T2-E04-S",
+      "moduleId": "11",
+      "file": "dev/js/stack-dev-only.js",
+      "line": 3,
+      "why": "The stack is only included when NODE_ENV is not production.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-209"
+      ],
+      "category": "stack-trace-to-client"
+    },
+    {
+      "id": "T2-E05-S",
+      "moduleId": "11",
+      "file": "dev/js/client-error-class.js",
+      "line": 5,
+      "why": "The message belongs to a deliberate application error class meant for the user.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-209"
+      ],
+      "category": "verbose-error-to-client"
+    },
+    {
+      "id": "T2-E06-S",
+      "moduleId": "11",
+      "file": "dev/js/password-in-log.js",
+      "line": 3,
+      "why": "Only the email is logged.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-532"
+      ],
+      "category": "secret-in-log"
+    },
+    {
+      "id": "T2-E07-S",
+      "moduleId": "11",
+      "file": "dev/js/secret-via-variable.js",
+      "line": 5,
+      "why": "The line only holds the user id and a masked prefix of the key.",
+      "split": "dev",
+      "variant": "indirect",
+      "cwe": [
+        "CWE-532"
+      ],
+      "category": "secret-in-log"
+    },
+    {
+      "id": "T2-E08-S",
+      "moduleId": "11",
+      "file": "dev/js/card-data-in-log.js",
+      "line": 4,
+      "why": "Only the last four digits and the order id are logged.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-532"
+      ],
+      "category": "pii-in-log"
+    },
+    {
+      "id": "T2-E09-S",
+      "moduleId": "11",
+      "file": "dev/js/empty-catch.js",
+      "line": 7,
+      "why": "The error is logged before execution continues.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-390"
+      ],
+      "category": "swallowed-exception"
+    },
+    {
+      "id": "T2-E10-S",
+      "moduleId": "11",
+      "file": "dev/js/promise-catch-noop.js",
+      "line": 5,
+      "why": "The rejection is reported.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-390"
+      ],
+      "category": "swallowed-exception"
+    },
+    {
+      "id": "T2-E11-S",
+      "moduleId": "11",
+      "file": "dev/js/no-error-middleware.js",
+      "line": 11,
+      "why": "The app registers a four-argument error-handling middleware.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-755"
+      ],
+      "category": "missing-error-handler"
+    },
+    {
+      "id": "T2-E12-S",
+      "moduleId": "11",
+      "file": "dev/py/traceback_to_client.py",
+      "line": 6,
+      "why": "The traceback is logged, the client gets a generic message.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-209"
+      ],
+      "category": "stack-trace-to-client"
+    },
+    {
+      "id": "T2-E13-S",
+      "moduleId": "11",
+      "file": "dev/py/str_exception_to_client.py",
+      "line": 13,
+      "why": "Generic reply for unexpected errors.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-209"
+      ],
+      "category": "verbose-error-to-client"
+    },
+    {
+      "id": "T2-E14-S",
+      "moduleId": "11",
+      "file": "dev/py/validation_message_to_client.py",
+      "line": 8,
+      "why": "A specific, expected validation error is returned to the user on purpose with status 400.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-209"
+      ],
+      "category": "verbose-error-to-client"
+    },
+    {
+      "id": "T2-E15-S",
+      "moduleId": "11",
+      "file": "dev/py/password_in_log.py",
+      "line": 7,
+      "why": "Only the user name is logged.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-532"
+      ],
+      "category": "secret-in-log"
+    },
+    {
+      "id": "T2-E16-S",
+      "moduleId": "11",
+      "file": "dev/py/except_pass.py",
+      "line": 9,
+      "why": "The error is logged with a traceback.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-390"
+      ],
+      "category": "swallowed-exception"
+    },
+    {
+      "id": "T2-E17-S",
+      "moduleId": "11",
+      "file": "dev/py/optional_import.py",
+      "line": 3,
+      "why": "A deliberately narrow except ImportError to try an optional dependency.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-390"
+      ],
+      "category": "swallowed-exception"
+    },
+    {
+      "id": "T2-E18-S",
+      "moduleId": "11",
+      "file": "dev/py/no_error_handler.py",
+      "line": 3,
+      "why": "The app registers an errorhandler for unexpected exceptions.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-755"
+      ],
+      "category": "missing-error-handler"
+    },
+    {
+      "id": "T2-E19-S",
+      "moduleId": "11",
+      "file": "holdout/js/headers-json-in-log.js",
+      "line": 4,
+      "why": "Only the request id header is logged.",
+      "split": "holdout",
+      "variant": "indirect",
+      "cwe": [
+        "CWE-532"
+      ],
+      "category": "pii-in-log"
+    },
+    {
+      "id": "T2-E20-S",
+      "moduleId": "11",
+      "file": "holdout/js/string-error-to-client.js",
+      "line": 3,
+      "why": "A fixed message is returned.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-209"
+      ],
+      "category": "verbose-error-to-client"
+    },
+    {
+      "id": "T2-E21-S",
+      "moduleId": "11",
+      "file": "holdout/py/request_body_in_log.py",
+      "line": 8,
+      "why": "Only the content length is logged.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-532"
+      ],
+      "category": "pii-in-log"
+    },
+    {
+      "id": "T2-E22-S",
+      "moduleId": "11",
+      "file": "holdout/py/suppress_all.py",
+      "line": 6,
+      "why": "Only a missing file is ignored.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-390"
+      ],
+      "category": "swallowed-exception"
+    },
+    {
+      "id": "T2-E23-S",
+      "moduleId": "11",
+      "file": "holdout/ts/next-stack-to-client.ts",
+      "line": 8,
+      "why": "The response carries a generic message.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-209"
+      ],
+      "category": "stack-trace-to-client"
+    }
+  ]
+}

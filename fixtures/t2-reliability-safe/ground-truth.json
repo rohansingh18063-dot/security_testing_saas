@@ -1,0 +1,252 @@
+{
+  "fixture": "t2-reliability-safe",
+  "kind": "safe",
+  "language": "javascript",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "T2-R01-S",
+      "moduleId": "19",
+      "file": "dev/js/fetch-no-timeout.js",
+      "line": 2,
+      "why": "The call carries an abort signal with a 5 second timeout.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1088",
+        "CWE-400"
+      ],
+      "category": "missing-timeout"
+    },
+    {
+      "id": "T2-R02-S",
+      "moduleId": "19",
+      "file": "dev/js/axios-no-timeout.js",
+      "line": 6,
+      "why": "The axios instance is created with a timeout and the calls use that instance.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1088",
+        "CWE-400"
+      ],
+      "category": "missing-timeout"
+    },
+    {
+      "id": "T2-R03-S",
+      "moduleId": "19",
+      "file": "dev/js/http-get-no-timeout.js",
+      "line": 4,
+      "why": "The request options include a timeout.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1088",
+        "CWE-400"
+      ],
+      "category": "missing-timeout"
+    },
+    {
+      "id": "T2-R04-S",
+      "moduleId": "19",
+      "file": "dev/js/retry-forever.js",
+      "line": 2,
+      "why": "Retries are capped by a counter and the last error is rethrown.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-835",
+        "CWE-400"
+      ],
+      "category": "unbounded-retry"
+    },
+    {
+      "id": "T2-R05-S",
+      "moduleId": "19",
+      "file": "dev/js/then-no-catch.js",
+      "line": 4,
+      "why": "The promise chain ends in a catch that reports the failure.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-248"
+      ],
+      "category": "unhandled-rejection"
+    },
+    {
+      "id": "T2-R06-S",
+      "moduleId": "19",
+      "file": "dev/js/unhandled-rejection-swallowed.js",
+      "line": 1,
+      "why": "The handler logs and exits so the supervisor restarts the process.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-248"
+      ],
+      "category": "unhandled-rejection"
+    },
+    {
+      "id": "T2-R07-S",
+      "moduleId": "19",
+      "file": "dev/js/no-graceful-shutdown.js",
+      "line": 6,
+      "why": "A SIGTERM handler stops accepting connections and closes the server.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-404"
+      ],
+      "category": "no-graceful-shutdown"
+    },
+    {
+      "id": "T2-R08-S",
+      "moduleId": "19",
+      "file": "dev/py/requests_no_timeout.py",
+      "line": 5,
+      "why": "The call passes a connect and read timeout.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1088",
+        "CWE-400"
+      ],
+      "category": "missing-timeout"
+    },
+    {
+      "id": "T2-R09-S",
+      "moduleId": "19",
+      "file": "dev/py/timeout_none.py",
+      "line": 7,
+      "why": "A finite timeout is used.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1088",
+        "CWE-400"
+      ],
+      "category": "missing-timeout"
+    },
+    {
+      "id": "T2-R10-S",
+      "moduleId": "19",
+      "file": "dev/py/subprocess_no_timeout.py",
+      "line": 5,
+      "why": "The call has a timeout.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-400"
+      ],
+      "category": "missing-timeout"
+    },
+    {
+      "id": "T2-R11-S",
+      "moduleId": "19",
+      "file": "dev/py/retry_forever.py",
+      "line": 6,
+      "why": "The loop is bounded by a retry count.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-835",
+        "CWE-400"
+      ],
+      "category": "unbounded-retry"
+    },
+    {
+      "id": "T2-R12-S",
+      "moduleId": "19",
+      "file": "dev/py/httpx_default_timeout.py",
+      "line": 5,
+      "why": "httpx applies a 5 second default timeout, so a call without a timeout argument is bounded.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1088"
+      ],
+      "category": "missing-timeout"
+    },
+    {
+      "id": "T2-R13-S",
+      "moduleId": "19",
+      "file": "dev/py/urlopen_no_timeout.py",
+      "line": 5,
+      "why": "The call passes a timeout.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1088",
+        "CWE-400"
+      ],
+      "category": "missing-timeout"
+    },
+    {
+      "id": "T2-R14-S",
+      "moduleId": "19",
+      "file": "holdout/py/session_no_timeout.py",
+      "line": 6,
+      "why": "The session call passes a timeout.",
+      "split": "holdout",
+      "variant": "indirect",
+      "cwe": [
+        "CWE-1088",
+        "CWE-400"
+      ],
+      "category": "missing-timeout"
+    },
+    {
+      "id": "T2-R15-S",
+      "moduleId": "19",
+      "file": "holdout/js/got-no-timeout.js",
+      "line": 4,
+      "why": "A request timeout is configured.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1088",
+        "CWE-400"
+      ],
+      "category": "missing-timeout"
+    },
+    {
+      "id": "T2-R16-S",
+      "moduleId": "19",
+      "file": "holdout/py/task_reference_lost.py",
+      "line": 10,
+      "why": "The task is kept and has a done callback that reads its exception.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-248"
+      ],
+      "category": "unhandled-rejection"
+    },
+    {
+      "id": "T2-R17-S",
+      "moduleId": "19",
+      "file": "holdout/js/uncaught-exception-swallowed.js",
+      "line": 1,
+      "why": "The handler flushes logs and exits non-zero.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-248"
+      ],
+      "category": "unhandled-rejection"
+    },
+    {
+      "id": "T2-R18-S",
+      "moduleId": "19",
+      "file": "holdout/ts/server-no-shutdown.ts",
+      "line": 5,
+      "why": "SIGINT and SIGTERM both close the server.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-404"
+      ],
+      "category": "no-graceful-shutdown"
+    }
+  ]
+}

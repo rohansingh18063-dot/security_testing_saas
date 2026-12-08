@@ -1,0 +1,88 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Class: NoSQL (MongoDB) operator injection (CWE-943). Written from the class (Mongo query operators, Express body/query parsing).
+# Taint mode: request body / query (these can be parsed into objects such as { "$ne": null }) -> filter or update argument of
+# find / findOne / update* / delete* / count / aggregate-style calls, or a $where value. req.params is a string and is not a source.
+# Treated as safe (heuristics, stated in the docs): String(...), Number(...), .toString(), template strings, ObjectId(...),
+# schema parsing (.parse / .safeParse / validate), a validated helper (sanitize / validate / parse / assert in its name) and an
+# earlier  if (typeof x !== "string")  guard that leaves the block.
+# maturity POTENTIAL: the call target is matched by method name only (we do not see that the receiver is a Mongo collection).
+rules:
+  - id: js-nosql-injection
+    mode: taint
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      Request data reaches a MongoDB query without being forced to a plain value. If the client sends an object such as
+      {"$ne": null} instead of a string, the query matches every record (login bypass, data leak). Fix: convert each value
+      with String(...) or validate the body with a schema (zod / joi) before building the filter, and never pass req.body
+      directly as a filter or into $where.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-943: Improper Neutralization of Special Elements in Data Query Logic"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: MEDIUM
+      severity: high
+      maturity: potential
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.json()
+              - pattern: await $REQ.json()
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: '^(req|request)$'
+    pattern-sanitizers:
+      - pattern: String(...)
+      - pattern: Number(...)
+      - pattern: Boolean(...)
+      - pattern: parseInt(...)
+      - pattern: parseFloat(...)
+      - pattern: ObjectId(...)
+      - pattern: new ObjectId(...)
+      - pattern: new mongoose.Types.ObjectId(...)
+      - pattern: $X.toString()
+      - pattern: '`...${$X}...`'
+      - pattern: $S.parse(...)
+      - pattern: $S.safeParse(...)
+      - pattern: $S.parseAsync(...)
+      - pattern: $V.validate(...)
+      - pattern: mongoSanitize(...)
+      - pattern: $MS.sanitize(...)
+      - patterns:
+          - pattern: $F(...)
+          - metavariable-regex:
+              metavariable: $F
+              regex: '(?i).*(sanitiz|validat|assert|coerce|escape|safe|clean|allowlist|whitelist)'
+      - patterns:
+          - pattern: $X
+          - pattern-inside: |
+              if (typeof $X !== "string") { throw ...; }
+              ...
+        by-side-effect: true
+      - patterns:
+          - pattern: $X.$P
+          - pattern-inside: |
+              if (typeof $X.$P !== "string") { throw ...; }
+              ...
+        by-side-effect: true
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $C.$M($Q, ...)
+              - pattern: $C.$M($A, $Q, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: '^(find|findOne|findOneAndUpdate|findOneAndDelete|findOneAndReplace|updateOne|updateMany|replaceOne|deleteOne|deleteMany|countDocuments|count|distinct|exists)$'
+          - focus-metavariable: $Q
+      - patterns:
+          - pattern: '{..., $where: $W, ...}'
+          - focus-metavariable: $W

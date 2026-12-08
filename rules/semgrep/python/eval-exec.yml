@@ -1,0 +1,31 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-eval-exec-nonconstant
+    languages: [python]
+    severity: ERROR
+    message: >-
+      eval(), exec() or compile() is called on a value that is not a constant. If any part comes from a request,
+      file, database or another system, an attacker can run Python code on the server (code injection). Parse data
+      with json.loads() or ast.literal_eval(), and map user choices to functions with a dictionary.
+    metadata:
+      cwe: ["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"]
+      owasp: ["A03:2021 - Injection"]
+      # MEDIUM: the rule does not prove the value is user-controlled, only that it is not a plain string literal.
+      # ast.literal_eval is not flagged. Aliases (f = eval; f(x)) are reported at the assignment.
+      confidence: MEDIUM
+      category: security
+      technology: [python]
+    patterns:
+      - pattern-either:
+          - pattern: eval($X, ...)
+          - pattern: exec($X, ...)
+          - pattern: builtins.eval($X, ...)
+          - pattern: builtins.exec($X, ...)
+          - pattern: $F = eval
+          - pattern: $F = exec
+          - pattern: $F = builtins.eval
+          - pattern: $F = builtins.exec
+          - pattern: getattr(builtins, "eval")($X, ...)
+          - pattern: getattr(builtins, "exec")($X, ...)
+      - pattern-not: eval("...", ...)
+      - pattern-not: exec("...", ...)

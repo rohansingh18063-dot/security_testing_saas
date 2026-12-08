@@ -30,9 +30,14 @@ function cacheKey(payload) {
   return createHash('sha1').update(JSON.stringify(payload)).digest('hex');
 }
 
-function fingerprintPassword(password) {
-  // ok: js-weak-password-hash
+function hashPasswordPlainSha2(password) {
+  // ruleid: js-weak-password-hash
   return crypto.createHash('sha256').update(password).digest('hex');
+}
+
+function contentDigest(body) {
+  // ok: js-weak-password-hash
+  return crypto.createHash('sha256').update(body).digest('hex');
 }
 
 function checksum(content) {

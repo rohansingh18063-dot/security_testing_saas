@@ -1,0 +1,36 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Class: static file server over a too-wide folder (CWE-538, CWE-22). Pattern rule, maturity POTENTIAL.
+# Flags express.static / serve-static pointed at the project root, the filesystem root, the home folder or a "." path, and
+# express.static with dotfiles: "allow". Static folders such as "public" or path.join(__dirname, "public") are not flagged.
+rules:
+  - id: js-express-static-root
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      The static file server serves the project folder or a very wide folder. Source code, .env files, package files
+      and backups become downloadable. Fix: serve only a dedicated folder (for example "public"), never the project root
+      or "/", and keep dotfiles: "deny".
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-538: Insertion of Sensitive Information into Externally-Accessible File or Directory"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: MEDIUM
+      severity: medium
+      maturity: potential
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: express.static($DIR, ...)
+              - pattern: serveStatic($DIR, ...)
+          - metavariable-regex:
+              metavariable: $DIR
+              regex: '^(__dirname|process\.cwd\(\)|["`''](\.|\./|\.\.|/|~|/home|/root)["`'']|path\.resolve\(["`'']\.["`'']\)|path\.join\(__dirname, ["`'']\.\.?["`'']\))$'
+      - pattern: 'express.static($DIR, {..., dotfiles: "allow", ...})'
+      - pattern: 'serveStatic($DIR, {..., dotfiles: "allow", ...})'

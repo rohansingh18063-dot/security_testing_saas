@@ -134,4 +134,31 @@ rules:
       - pattern-not: $T($NAME, function ($...A) {})
       # Whole-match text filter. \b expect( etc. require the call syntax, so a test NAME such as "should expect"
       # does not count as an assertion.
-      - pattern-not-regex: '(?s)(\bexpect\s*\(|\bassert[\w.]*\s*\(|\.should\b|\.rejects\b|\.resolves\b|\btoThrow|\bfail\s*\(|\bt\.(is|ok|true|false|equal|deepEqual|throws|truthy|falsy|pass|snapshot)\s*\(|\.expect\s*\(|\bverify\w*\s*\(|\bcheck\w*\s*\(|\bvalidate\w*\s*\(|\bensure\w*\s*\()'
+      - pattern-not-regex: '(?s)(\bexpect\w*\s*\(|\bassert[\w.]*\s*\(|\b(?:strictEqual|deepStrictEqual|deepEqual|notEqual|notStrictEqual|throws|doesNotThrow|doesNotReject|equal|ok|match)\s*\(|\.should\b|\.rejects\b|\.resolves\b|\btoThrow|\bfail\s*\(|\bt\.(is|ok|true|false|equal|deepEqual|throws|truthy|falsy|pass|snapshot)\s*\(|\.expect\s*\(|\bverify\w*\s*\(|\bcheck\w*\s*\(|\bvalidate\w*\s*\(|\bensure\w*\s*\()'
+
+  - id: t2-test-snapshot-only
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      This test only compares output with a stored snapshot and checks nothing else. Snapshots record what the code
+      does today, right or wrong, and reviewers tend to accept changed snapshots without reading them. Add at least one
+      explicit assertion on the behaviour that matters.
+    metadata:
+      title: Test relies on a snapshot alone
+      module: "12"
+      category: quality
+      source: first-party
+      cwe: ["CWE-1164: Irrelevant Code"]
+      confidence: MEDIUM
+      hypothesis: false
+    patterns:
+      - pattern-either:
+          - pattern: $T($NAME, ($...A) => { $...BODY })
+          - pattern: $T($NAME, async ($...A) => { $...BODY })
+          - pattern: $T($NAME, function ($...A) { $...BODY })
+      - metavariable-regex:
+          metavariable: $T
+          regex: '^(it|test)$'
+      - metavariable-regex:
+          metavariable: $...BODY
+          regex: '(?s)^(?=.*\.toMatch(?:Inline)?Snapshot\()(?!.*(?:\.to(?!MatchSnapshot|MatchInlineSnapshot)\w+\(|\bassert|\.should|\.rejects|\.resolves|\bt\.\w+\()).*$'

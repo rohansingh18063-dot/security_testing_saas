@@ -1,0 +1,189 @@
+# Module 11 (errors and logging), JS/TS additions from task B4 (written from CWE-209/532/390/755, tuned on the DEV split of fixtures/t2-errors-*).
+rules:
+  - id: t2-errors-error-message-to-client
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      The text of a caught error (err.message) is sent to the caller. For unexpected errors it can include
+      SQL, file paths, hostnames or library details. Log the error on the server and send a short generic message
+      (deliberate application errors with a user-safe message, and 4xx validation replies, are fine).
+    metadata:
+      title: 'Possible: error message text is sent to the client'
+      module: "11"
+      category: security
+      source: first-party
+      cwe: ["CWE-209: Generation of Error Message Containing Sensitive Information"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: LOW
+      hypothesis: true
+      maturity: potential
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $RES.$M(<... $ERR.message ...>)
+      - pattern-not-inside:
+          pattern: |
+            if ($ERR instanceof $CLS) { ... }
+      - pattern-not-inside:
+          pattern: |
+            if ($ERR.expose) { ... }
+      - metavariable-regex:
+          metavariable: $M
+          regex: '^(send|json|end|write)$'
+      - metavariable-regex:
+          metavariable: $RES
+          regex: '(?i)\b(res|response|reply|ctx)\b'
+      - metavariable-regex:
+          metavariable: $RES
+          regex: '^(?!.*\.status\(\s*4\d\d\s*\)).*$'
+      - metavariable-regex:
+          metavariable: $ERR
+          regex: '^(err|error|e|ex|exception)$'
+
+  - id: t2-errors-stack-to-client-indirect
+    mode: taint
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      An error stack is put into a variable that is then sent to the caller. It exposes file paths, library versions
+      and code structure. Log the stack on the server and send a short generic message plus a request id.
+    metadata:
+      title: Stack trace reaches the client through a variable
+      module: "11"
+      category: security
+      source: first-party
+      cwe: ["CWE-209: Generation of Error Message Containing Sensitive Information"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    pattern-sources:
+      - patterns:
+          - pattern: $ERR.stack
+          - metavariable-regex:
+              metavariable: $ERR
+              regex: '^(err|error|e|ex|exception)$'
+    pattern-sinks:
+      - patterns:
+          - pattern: $RES.$M($X)
+          - metavariable-regex:
+              metavariable: $M
+              regex: '^(send|json|end|write)$'
+          - metavariable-regex:
+              metavariable: $RES
+              regex: '(?i)\b(res|response|reply|ctx)\b'
+          - metavariable-regex:
+              metavariable: $X
+              regex: '^[A-Za-z_$][A-Za-z0-9_$]*$'
+          - focus-metavariable: $X
+
+  - id: t2-errors-secret-in-log-object
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A log call receives an object that has a field holding a password, token, key or payment/identity data (card
+      number, CVV, SSN). Logs are copied to many systems and kept for a long time. Log an id or a masked value instead.
+    metadata:
+      title: Secret or payment data is written to the log inside an object
+      module: "11"
+      category: security
+      source: first-party
+      cwe: ["CWE-532: Insertion of Sensitive Information into Log File"]
+      owasp: ["A09:2021 - Security Logging and Monitoring Failures"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern: '$L.$LVL(..., { ..., $K: $V, ... }, ...)'
+      - metavariable-regex: { metavariable: $L, regex: '^(console|logger|log|winston|pino|bunyan)$' }
+      - metavariable-regex: { metavariable: $LVL, regex: '^(log|info|warn|error|debug|trace|fatal)$' }
+      - metavariable-regex: { metavariable: $K, regex: '^(?i:(.*password|.*passwd|.*secret|.*token|.*api_?key|.*apikey|authorization|.*credential.*|.*private_?key|.*session_?id|card_?number|cardnum|cvv|cvc|ssn|social_?security.*|iban))$' }
+      - metavariable-regex: { metavariable: $V, regex: '^(?!.*(\.length|\.slice\(|\.substring\(|\.substr\(|mask|redact|\*\*\*|true|false|undefined|null)).*$' }
+
+  - id: t2-errors-secret-in-log-indirect
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A secret (password, token, API key) is put into a string or object that is then written to the log. Logs are
+      copied to many systems and kept for a long time. Log an id or a masked value (first 4 characters) instead.
+    metadata:
+      title: Secret reaches the log through a variable
+      module: "11"
+      category: security
+      source: first-party
+      cwe: ["CWE-532: Insertion of Sensitive Information into Log File"]
+      owasp: ["A09:2021 - Security Logging and Monitoring Failures"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    pattern-sources:
+      - patterns:
+          - pattern: $OBJ.$PROP
+          - metavariable-regex:
+              metavariable: $PROP
+              regex: '^(?i:(.*password|.*passwd|.*secret|.*token|.*api_?key|.*apikey|authorization|.*private_?key|.*session_?id))$'
+    pattern-sanitizers:
+      - pattern: $X.slice(...)
+      - pattern: $X.substring(...)
+      - pattern: $X.substr(...)
+      - pattern: $X.length
+      - pattern: mask(...)
+      - pattern: redact(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: $L.$LVL(..., $X, ...)
+          - metavariable-regex: { metavariable: $L, regex: '^(console|logger|log|winston|pino|bunyan)$' }
+          - metavariable-regex: { metavariable: $LVL, regex: '^(log|info|warn|error|debug|trace|fatal)$' }
+          - metavariable-regex: { metavariable: $X, regex: '^[A-Za-z_$][A-Za-z0-9_$]*$' }
+          - focus-metavariable: $X
+
+  - id: t2-errors-missing-error-handler
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      An Express app starts listening in this file and no error-handling middleware (four arguments: err, req, res,
+      next) is registered in the same file. Unhandled errors then fall to Express's default handler, which can print
+      a stack trace outside production-mode settings. If the handler is registered in another file this is a false alarm.
+    metadata:
+      title: 'Possible: Express app has no error-handling middleware in the file that starts it'
+      module: "11"
+      category: security
+      source: first-party
+      cwe: ["CWE-755: Improper Handling of Exceptional Conditions"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: LOW
+      hypothesis: true
+      maturity: potential
+    paths:
+      exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
+    patterns:
+      - pattern: $APP.listen(...)
+      - pattern-inside: |
+          $APP = express();
+          ...
+      - pattern-not-inside: |
+          ...
+          $APP.use(($E, $REQ, $RES, $NEXT) => {...});
+          ...
+      - pattern-not-inside: |
+          ...
+          $APP.use(function ($E, $REQ, $RES, $NEXT) {...});
+          ...
+      - pattern-not-inside: |
+          ...
+          $APP.use(async ($E, $REQ, $RES, $NEXT) => {...});
+          ...
+      - pattern-not-inside:
+          patterns:
+            - pattern: |
+                ...
+                $APP.use($H);
+                ...
+            - metavariable-regex:
+                metavariable: $H
+                regex: '(?i).*(err|exception|fallback|notfound)'

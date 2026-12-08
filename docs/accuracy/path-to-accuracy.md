@@ -317,3 +317,32 @@ Phase A exit was "baselines re-run with CI numbers; module 13 has a first measur
 2. Module 13 Compose and GitHub Actions: zero recall, and the runner still reports those files as scanned while nothing is seen. Either add an engine that reads them or make the module report "not assessed" for Compose and Actions. Until then a clean result must not be shown as a pass.
 3. Wire the 01/06 merge into `workers/audit-worker/src/runners/appsec.ts` and `secrets.ts`, then re-run to confirm one finding per hard-coded secret.
 4. Re-run `accuracy-secrets` (and corpus `--write-report`) so `secrets-baseline.md` has real numbers; re-baseline module 01 floors now that the corpus has settled; put the secrets corpus and infra fixtures under floors; run the 01 and 13 module precision work (module 01 precision 0.72 is under the 0.8 gate).
+
+### Phase B status (part of section 6, updated 2026-12-08)
+
+Sources: `docs/test-run/phaseB-B1a.md`, `B1b.md`, `B4.md`, `B5.md`, `B7.md`, `phaseB-final.md`; fresh run in `generated/accuracy-all.md`. The Phase A table above is kept as history.
+
+| Task | Status | Real outcome (numbers as in the task reports) |
+|---|---|---|
+| B1a JS/TS AppSec rules | Done | 9 new rule files plus extended rules; `semgrep --test` js-ts 28 of 28. Dev, class-strict: recall 12/38 to 38/38, precision 12/18 to 38/39 (1 FP: js-csrf-missing). Holdout, run once at the end: recall 15/16 (before 5/16), precision 15/18 (before 5/9), 3 FP (js-csrf-missing, js-open-redirect, js-ssrf-request-data). |
+| B1b Python AppSec rules | Done | 12 new rule files plus edits; python rule tests 23 of 23. Python only, same harness steps: dev recall 25/29 (0.86, CI 0.69 to 0.95), dev precision 25/28 (0.89, CI 0.73 to 0.96); holdout recall 9/10 (0.90, CI 0.60 to 0.98), holdout precision 9/9 (1.00, CI 0.70 to 1.00). Before: dev recall 11/29, holdout recall 3/10. Three rules are `potential`. Not detected on dev: JWT (rules in rules/semgrep/auth, not mounted by the script), indirect command injection through a helper, one XSS sink. |
+| B4 T2 rules (02, 11, 19, 20, 12) | Done | 10 fixtures, 97 planted issues (24/19/17/21/16), 104 look-alikes, holdout 29 vulnerable. Holdout recall after: 02 2/8, 11 0/5, 19 2/5, 20 3/6, 12 2/5 (before 0/8, 0/5, 1/5, 2/6, 2/5). Dev recall after 100% everywhere (fitted). All splits: recall 18/24, 14/19, 14/17, 18/21, 13/16; precision 18/18, 14/14, 14/15, 18/19, 13/13. Not covered: circuit-breaker markers and rate limits. |
+| B5 Mutation and differential | Done | 676 mutant files, 0 syntax failures, 76 dev cases, control recall 56/76 = 0.74 [0.63, 0.82]. Robustness on touched cases: rename-locals 30/45 = 0.67, alias-imports 24/32 = 0.75, split-strings 16/17, helper-sink 24/27 = 0.89, encode-strings 16/18, reformat 56/56, quotes 20/20, template-concat 13/13, combination of all kinds 27/56 = 0.48 [0.36, 0.61]. Differential (semgrep CWE-798 vs gitleaks, 6 fixtures): 1 agree, 0 only semgrep, 8 only gitleaks. No second code engine exists in the repo images. The control ran while rules were still being edited, so 56/76 is not the final recall (final dev recall is 71/76 in accuracy-all). |
+| B7 Gate and storage | Done | Migration 0038 `accuracy_runs` (append-only, single write function), `GET /v1/accuracy/summary`, staff `POST /v1/staff/accuracy/runs`, loader `scripts/load-accuracy-results.mjs`, `/accuracy` web page, `.github/workflows/accuracy.yml` (never run on a runner). Tests: tenant-isolation 1075, api jest 2611, shared 640, web vitest 744, harness 142. Final run loaded with git sha 361eeb8 (HEAD) while the working tree was dirty, so the sha does not identify the code that was measured; corpus_version and n_negative are NULL. |
+
+Fresh combined result (scripts/accuracy-all.ps1, 6 fixtures, 0 scanner failures, js-ts + python rules): module 01 precision 95/104 = 0.91 [0.84, 0.95], recall 95/102 = 0.93 [0.87, 0.97]; dev 0.89 / 0.93; holdout precision 24/24 [0.86, 1.00], recall 24/26 = 0.92 [0.76, 0.98]. Floors now 01 precision 0.78, recall 0.74; all other modules null (T2 modules have N below 30 on every metric).
+
+#### Disclosures and limits of these numbers
+
+- Holdout peeking (B1a): after the dev run, B1a printed per-split counts from the harness report, which also showed holdout aggregate TP/FN totals (no case content). No rule was changed after that. The holdout recall of 15/16 (JS/TS) is therefore not fully blind.
+- Partial independence (B4): all dev and holdout cases were written before any rule. After drafting, rules features needed only by holdout cases were removed, so independence is partial, not clean. The fixtures and rules were written by the same team and model, and ground truth and code were generated together.
+- B1b read dev fixtures only through a filter that skips holdout-adjacent lines; the official script failed once on a parse error in a js-ts rule owned by B1a (js-prototype-pollution-merge-loop), and the final run used a python-only equivalent. The 2026-12-08 combined run no longer shows that error.
+- Fixed fixture set: dev recall near 100% is fitting, and every holdout row has N of 5 to 26, so the intervals are wide.
+
+#### Remaining gaps
+
+- JS rules hard-code identifier names such as `req`; renaming locals loses 33% of touched detections and the all-mutations combination loses over half. Taint mode is needed.
+- Module 11 holdout recall is 0 of 5; module 02 holdout 2 of 8. Dev results there do not generalise.
+- Rate limiting and circuit breakers are undecidable for a static rule (no fixtures).
+- Not started: B2 route and API inventory scoring, B3 dependency corpus, B6 database parsers, B8 Java and Go.
+- Module 13 Compose (0/9) and GitHub Actions (0/5) still unseen; 01/06 duplicate still present in the worker.

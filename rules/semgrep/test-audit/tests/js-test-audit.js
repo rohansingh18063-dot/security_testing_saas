@@ -100,3 +100,27 @@ describe("no assertion", () => {
     await expect(compute(-1)).rejects.toThrow();
   });
 });
+
+describe("snapshots and helpers", () => {
+  // ruleid: t2-test-snapshot-only
+  it("only snapshots", () => {
+    expect(compute()).toMatchSnapshot();
+  });
+
+  // ok: t2-test-snapshot-only
+  it("snapshot plus assertion", () => {
+    const out = compute();
+    expect(out).toBe(4);
+    expect(out).toMatchSnapshot();
+  });
+
+  // ok: t2-test-no-assertion
+  it("uses a project assertion helper", () => {
+    expectValid(compute());
+  });
+
+  // ok: t2-test-no-assertion
+  it("uses node assert functions", () => {
+    strictEqual(compute(), 4);
+  });
+});

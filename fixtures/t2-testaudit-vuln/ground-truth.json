@@ -1,0 +1,264 @@
+{
+  "fixture": "t2-testaudit-vuln",
+  "kind": "vulnerable",
+  "language": "javascript",
+  "issues": [
+    {
+      "id": "T2-T01",
+      "moduleId": "12",
+      "category": "test-focused",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "file": "dev/js/focused-it.test.js",
+      "line": 4,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted test-focused (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-T02",
+      "moduleId": "12",
+      "category": "test-skipped",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "file": "dev/js/skipped-test.test.js",
+      "line": 4,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted test-skipped (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-T03",
+      "moduleId": "12",
+      "category": "test-no-assertion",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "file": "dev/js/no-assertion.test.js",
+      "line": 4,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted test-no-assertion (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-T04",
+      "moduleId": "12",
+      "category": "test-empty-body",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "file": "dev/js/empty-body.test.js",
+      "line": 4,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted test-empty-body (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-T05",
+      "moduleId": "12",
+      "category": "test-trivial-assertion",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "file": "dev/js/trivial-assertion.test.js",
+      "line": 6,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted test-trivial-assertion (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-T06",
+      "moduleId": "12",
+      "category": "test-snapshot-only",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "file": "dev/js/snapshot-only.test.js",
+      "line": 4,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted test-snapshot-only (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-T07",
+      "moduleId": "12",
+      "category": "test-skipped",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "file": "dev/py/test_skipped.py",
+      "line": 6,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted test-skipped (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-T08",
+      "moduleId": "12",
+      "category": "test-no-assertion",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "file": "dev/py/test_no_assertion.py",
+      "line": 4,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted test-no-assertion (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-T09",
+      "moduleId": "12",
+      "category": "test-empty-body",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "file": "dev/py/test_empty_body.py",
+      "line": 1,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted test-empty-body (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-T10",
+      "moduleId": "12",
+      "category": "test-trivial-assertion",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "file": "dev/py/test_trivial_assertion.py",
+      "line": 6,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted test-trivial-assertion (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-T11",
+      "moduleId": "12",
+      "category": "test-skipped",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "file": "dev/py/test_xfail_nonstrict.py",
+      "line": 6,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted test-skipped (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-T13",
+      "moduleId": "12",
+      "category": "test-focused",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "file": "holdout/ts/focused-test.test.ts",
+      "line": 4,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted test-focused (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "typescript"
+    },
+    {
+      "id": "T2-T14",
+      "moduleId": "12",
+      "category": "test-skipped",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "file": "holdout/py/test_skip_call_in_body.py",
+      "line": 6,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted test-skipped (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-T15",
+      "moduleId": "12",
+      "category": "empty-test-file",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "file": "holdout/js/empty-suite.test.js",
+      "line": 1,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted empty-test-file (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-T16",
+      "moduleId": "12",
+      "category": "empty-test-file",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "file": "holdout/js/imports-only.test.js",
+      "line": 2,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted empty-test-file (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-T17",
+      "moduleId": "12",
+      "category": "test-skipped",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "file": "holdout/js/describe-skip.test.js",
+      "line": 3,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted test-skipped (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "javascript"
+    }
+  ],
+  "lookAlikes": []
+}

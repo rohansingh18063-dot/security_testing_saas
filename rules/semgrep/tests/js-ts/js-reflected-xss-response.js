@@ -52,3 +52,22 @@ router.get('/safe-plain-text', (req, res) => {
   // ok: js-reflected-xss-response
   res.type('text/plain').send(host);
 });
+
+const fsx = require("fs");
+
+const cryptox = require("crypto");
+function okFileContents(req, res) {
+  // ok: js-reflected-xss-response
+  res.send(fsx.readFileSync("/srv/pages/" + String(req.query.page).replace(/[^a-z]/g, "")));
+}
+async function okRemoteBody(req, res) {
+  const axios = require("axios");
+  const r = await axios.get("https://api.example.test/items/" + encodeURIComponent(req.query.id));
+  // ok: js-reflected-xss-response
+  res.send(r.data);
+}
+function okCipherOutput(req, res) {
+  const c = cryptox.createCipheriv("aes-256-gcm", KEY, IV);
+  // ok: js-reflected-xss-response
+  res.send(Buffer.concat([c.update(req.body.text), c.final()]));
+}

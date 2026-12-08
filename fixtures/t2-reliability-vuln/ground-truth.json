@@ -1,0 +1,290 @@
+{
+  "fixture": "t2-reliability-vuln",
+  "kind": "vulnerable",
+  "language": "javascript",
+  "issues": [
+    {
+      "id": "T2-R01",
+      "moduleId": "19",
+      "category": "missing-timeout",
+      "cwe": [
+        "CWE-1088",
+        "CWE-400"
+      ],
+      "file": "dev/js/fetch-no-timeout.js",
+      "line": 2,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted missing-timeout (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-R02",
+      "moduleId": "19",
+      "category": "missing-timeout",
+      "cwe": [
+        "CWE-1088",
+        "CWE-400"
+      ],
+      "file": "dev/js/axios-no-timeout.js",
+      "line": 4,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted missing-timeout (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-R03",
+      "moduleId": "19",
+      "category": "missing-timeout",
+      "cwe": [
+        "CWE-1088",
+        "CWE-400"
+      ],
+      "file": "dev/js/http-get-no-timeout.js",
+      "line": 4,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted missing-timeout (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-R04",
+      "moduleId": "19",
+      "category": "unbounded-retry",
+      "cwe": [
+        "CWE-835",
+        "CWE-400"
+      ],
+      "file": "dev/js/retry-forever.js",
+      "line": 2,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted unbounded-retry (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-R05",
+      "moduleId": "19",
+      "category": "unhandled-rejection",
+      "cwe": [
+        "CWE-248"
+      ],
+      "file": "dev/js/then-no-catch.js",
+      "line": 4,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted unhandled-rejection (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-R06",
+      "moduleId": "19",
+      "category": "unhandled-rejection",
+      "cwe": [
+        "CWE-248"
+      ],
+      "file": "dev/js/unhandled-rejection-swallowed.js",
+      "line": 1,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted unhandled-rejection (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-R07",
+      "moduleId": "19",
+      "category": "no-graceful-shutdown",
+      "cwe": [
+        "CWE-404"
+      ],
+      "file": "dev/js/no-graceful-shutdown.js",
+      "line": 6,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted no-graceful-shutdown (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-R08",
+      "moduleId": "19",
+      "category": "missing-timeout",
+      "cwe": [
+        "CWE-1088",
+        "CWE-400"
+      ],
+      "file": "dev/py/requests_no_timeout.py",
+      "line": 5,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted missing-timeout (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-R09",
+      "moduleId": "19",
+      "category": "missing-timeout",
+      "cwe": [
+        "CWE-1088",
+        "CWE-400"
+      ],
+      "file": "dev/py/timeout_none.py",
+      "line": 5,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted missing-timeout (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-R10",
+      "moduleId": "19",
+      "category": "missing-timeout",
+      "cwe": [
+        "CWE-400"
+      ],
+      "file": "dev/py/subprocess_no_timeout.py",
+      "line": 5,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted missing-timeout (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-R11",
+      "moduleId": "19",
+      "category": "unbounded-retry",
+      "cwe": [
+        "CWE-835",
+        "CWE-400"
+      ],
+      "file": "dev/py/retry_forever.py",
+      "line": 6,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted unbounded-retry (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-R13",
+      "moduleId": "19",
+      "category": "missing-timeout",
+      "cwe": [
+        "CWE-1088",
+        "CWE-400"
+      ],
+      "file": "dev/py/urlopen_no_timeout.py",
+      "line": 5,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted missing-timeout (direct).",
+      "split": "dev",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-R14",
+      "moduleId": "19",
+      "category": "missing-timeout",
+      "cwe": [
+        "CWE-1088",
+        "CWE-400"
+      ],
+      "file": "holdout/py/session_no_timeout.py",
+      "line": 6,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted missing-timeout (indirect).",
+      "split": "holdout",
+      "variant": "indirect",
+      "language": "python"
+    },
+    {
+      "id": "T2-R15",
+      "moduleId": "19",
+      "category": "missing-timeout",
+      "cwe": [
+        "CWE-1088",
+        "CWE-400"
+      ],
+      "file": "holdout/js/got-no-timeout.js",
+      "line": 4,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted missing-timeout (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-R16",
+      "moduleId": "19",
+      "category": "unhandled-rejection",
+      "cwe": [
+        "CWE-248"
+      ],
+      "file": "holdout/py/task_reference_lost.py",
+      "line": 5,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted unhandled-rejection (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "python"
+    },
+    {
+      "id": "T2-R17",
+      "moduleId": "19",
+      "category": "unhandled-rejection",
+      "cwe": [
+        "CWE-248"
+      ],
+      "file": "holdout/js/uncaught-exception-swallowed.js",
+      "line": 1,
+      "severity": "medium",
+      "confirmed": true,
+      "notes": "Planted unhandled-rejection (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "javascript"
+    },
+    {
+      "id": "T2-R18",
+      "moduleId": "19",
+      "category": "no-graceful-shutdown",
+      "cwe": [
+        "CWE-404"
+      ],
+      "file": "holdout/ts/server-no-shutdown.ts",
+      "line": 5,
+      "severity": "low",
+      "confirmed": true,
+      "notes": "Planted no-graceful-shutdown (direct).",
+      "split": "holdout",
+      "variant": "direct",
+      "language": "typescript"
+    }
+  ],
+  "lookAlikes": []
+}

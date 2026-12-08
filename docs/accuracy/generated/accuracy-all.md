@@ -1,28 +1,28 @@
 # Accuracy, all modules (generated)
 
-Generated: 2026-12-08T08:48:17.530Z. Do not hand-edit.
+Generated: 2026-12-08T11:48:48.779Z. Do not hand-edit.
 
 Every row is one module (never mixed across modules). N is the denominator behind each figure: precision N = TP + FP, recall N = TP + FN. Intervals are 95% Wilson score intervals. Fixtures marked "default" had no split field and are treated as dev (rules may have been tuned on them), so these are not held-out numbers. A small N gives a wide interval; none of this means a scanned project is secure.
 
 ## Modules run
 
-- 06: 6 fixture(s): safe-express-shop, safe-flask-notes, safe-next-blog, vuln-express-shop, vuln-flask-notes, vuln-next-blog; gitleaks 8.21.2
-- 05: 6 fixture(s): safe-express-shop, safe-flask-notes, safe-next-blog, vuln-express-shop, vuln-flask-notes, vuln-next-blog; trivy 0.58.1
 - 01: 6 fixture(s): safe-express-shop, safe-flask-notes, safe-next-blog, vuln-express-shop, vuln-flask-notes, vuln-next-blog; semgrep 1.95.0
+- 05: 6 fixture(s): safe-express-shop, safe-flask-notes, safe-next-blog, vuln-express-shop, vuln-flask-notes, vuln-next-blog; trivy 0.58.1
+- 06: 6 fixture(s): safe-express-shop, safe-flask-notes, safe-next-blog, vuln-express-shop, vuln-flask-notes, vuln-next-blog; gitleaks 8.21.2
 
 ## Precision and recall
 
 | Module | Language | Split | TP | FP | FN | Precision [95% Wilson CI] N | Recall [95% Wilson CI] N |
 |---|---|---|---|---|---|---|---|
-| 01 | javascript | dev | 16 | 11 | 14 | 0.59 [0.41, 0.75] N=27 | 0.53 [0.36, 0.70] N=30 |
-| 01 | javascript | holdout | 4 | 0 | 7 | 1.00 [0.51, 1.00] N=4 | 0.36 [0.15, 0.65] N=11 |
-| 01 | python | dev | 11 | 4 | 18 | 0.73 [0.48, 0.89] N=15 | 0.38 [0.23, 0.56] N=29 |
-| 01 | python | holdout | 3 | 0 | 7 | 1.00 [0.44, 1.00] N=3 | 0.30 [0.11, 0.60] N=10 |
-| 01 | typescript | dev | 7 | 2 | 10 | 0.78 [0.45, 0.94] N=9 | 0.41 [0.22, 0.64] N=17 |
-| 01 | typescript | holdout | 3 | 0 | 2 | 1.00 [0.44, 1.00] N=3 | 0.60 [0.23, 0.88] N=5 |
-| 01 | **all** | dev | 34 | 17 | 42 | 0.67 [0.53, 0.78] N=51 | 0.45 [0.34, 0.56] N=76 |
-| 01 | **all** | holdout | 10 | 0 | 16 | 1.00 [0.72, 1.00] N=10 | 0.38 [0.22, 0.57] N=26 |
-| **01** | **all** | **all** | 44 | 17 | 58 | 0.72 [0.60, 0.82] N=61 | 0.43 [0.34, 0.53] N=102 |
+| 01 | javascript | dev | 30 | 5 | 0 | 0.86 [0.71, 0.94] N=35 | 1.00 [0.89, 1.00] N=30 |
+| 01 | javascript | holdout | 10 | 0 | 1 | 1.00 [0.72, 1.00] N=10 | 0.91 [0.62, 0.98] N=11 |
+| 01 | python | dev | 25 | 3 | 4 | 0.89 [0.73, 0.96] N=28 | 0.86 [0.69, 0.95] N=29 |
+| 01 | python | holdout | 9 | 0 | 1 | 1.00 [0.70, 1.00] N=9 | 0.90 [0.60, 0.98] N=10 |
+| 01 | typescript | dev | 16 | 1 | 1 | 0.94 [0.73, 0.99] N=17 | 0.94 [0.73, 0.99] N=17 |
+| 01 | typescript | holdout | 5 | 0 | 0 | 1.00 [0.57, 1.00] N=5 | 1.00 [0.57, 1.00] N=5 |
+| 01 | **all** | dev | 71 | 9 | 5 | 0.89 [0.80, 0.94] N=80 | 0.93 [0.86, 0.97] N=76 |
+| 01 | **all** | holdout | 24 | 0 | 2 | 1.00 [0.86, 1.00] N=24 | 0.92 [0.76, 0.98] N=26 |
+| **01** | **all** | **all** | 95 | 9 | 7 | 0.91 [0.84, 0.95] N=104 | 0.93 [0.87, 0.97] N=102 |
 | 05 | javascript | dev (default) | 3 | 0 | 0 | 1.00 [0.44, 1.00] N=3 | 1.00 [0.44, 1.00] N=3 |
 | 05 | python | dev (default) | 3 | 0 | 0 | 1.00 [0.44, 1.00] N=3 | 1.00 [0.44, 1.00] N=3 |
 | 05 | typescript | dev (default) | 3 | 0 | 0 | 1.00 [0.44, 1.00] N=3 | 1.00 [0.44, 1.00] N=3 |
@@ -64,8 +64,8 @@ PASS: no measured row is below its floor.
 | 20 | all | recall | none | not measured | - | no-floor |
 | 21 | all | precision | none | not measured | - | no-floor |
 | 21 | all | recall | none | not measured | - | no-floor |
-| 01 | all | precision | 0.58 | 0.72 | 61 | pass |
-| 01 | all | recall | 0.32 | 0.43 | 102 | pass |
+| 01 | all | precision | 0.78 | 0.91 | 104 | pass |
+| 01 | all | recall | 0.74 | 0.93 | 102 | pass |
 | 02 | all | precision | none | not measured | - | no-floor |
 | 02 | all | recall | none | not measured | - | no-floor |
 | 03 | all | precision | none | not measured | - | no-floor |

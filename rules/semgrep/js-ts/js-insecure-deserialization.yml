@@ -1,0 +1,82 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Class: insecure deserialization (CWE-502). Written from the class (libraries that revive functions or objects from text).
+# Taint mode: request data -> unserialize(...) (node-serialize and look-alikes), funcster / serialize-javascript style
+# deserialize helpers, and yaml.load / loadAll called with js-yaml's FULL or unsafe schema. A YAML load with the full schema is
+# flagged even when the text is not visibly from the request (the schema itself revives !!js/function).
+# Not flagged: JSON.parse, yaml.load with the default (v4) or CORE / JSON / FAILSAFE schema, and values parsed through a schema.
+# maturity POTENTIAL for the name-based unserialize sink (we do not see which library the function comes from).
+rules:
+  - id: js-insecure-deserialization
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Data that can come from a request is turned back into objects by a library that can also revive functions and
+      classes (node-serialize unserialize, js-yaml with the full schema). A crafted payload can run code on your server
+      when it is revived. Fix: use JSON.parse and validate the result with a schema; for YAML use the default safe schema
+      (yaml.load without the full schema, or CORE_SCHEMA); never revive functions from untrusted text.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-502: Deserialization of Untrusted Data"]
+      owasp: ["A08:2021 - Software and Data Integrity Failures"]
+      confidence: MEDIUM
+      severity: high
+      maturity: potential
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.headers
+              - pattern: $REQ.cookies
+              - pattern: $REQ.json()
+              - pattern: await $REQ.json()
+              - pattern: $REQ.text()
+              - pattern: await $REQ.text()
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: '^(req|request)$'
+      - patterns:
+          - pattern: $SP.get(...)
+          - metavariable-regex:
+              metavariable: $SP
+              regex: '^(.*\.)?searchParams$'
+    pattern-sanitizers:
+      - pattern: JSON.parse(...)
+      - pattern: $S.parse(...)
+      - pattern: $S.safeParse(...)
+      - pattern: String(...)
+      - pattern: Number(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: unserialize($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern-either:
+              - pattern: $L.unserialize($X, ...)
+              - pattern: $L.deserialize($X, ...)
+          - metavariable-regex:
+              metavariable: $L
+              regex: '^(serialize|nodeSerialize|node_serialize|funcster|cryo|Cryo)$'
+          - focus-metavariable: $X
+      - patterns:
+          - pattern-either:
+              - pattern: $Y.load($X, ...)
+              - pattern: $Y.loadAll($X, ...)
+          - metavariable-regex:
+              metavariable: $Y
+              regex: '^(yaml|YAML|jsYaml|jsyaml)$'
+          - pattern-not: '$Y.load($X, {..., schema: $Y.CORE_SCHEMA, ...})'
+          - pattern-not: '$Y.load($X, {..., schema: $Y.JSON_SCHEMA, ...})'
+          - pattern-not: '$Y.load($X, {..., schema: $Y.FAILSAFE_SCHEMA, ...})'
+          - pattern-not: '$Y.load($X, {..., schema: $Y.DEFAULT_SCHEMA, ...})'
+          - pattern-not: '$Y.loadAll($X, ..., {..., schema: $Y.CORE_SCHEMA, ...})'
+          - focus-metavariable: $X

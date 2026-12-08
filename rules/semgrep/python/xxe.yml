@@ -1,0 +1,57 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-xxe-unsafe-parser
+    languages: [python]
+    severity: ERROR
+    message: >-
+      An XML parser is configured to resolve entities or read external resources (resolve_entities=True,
+      no_network=False, load_dtd with entities, SAX external general entities). A document from a user can then
+      read local files or call internal URLs (XML external entity injection). Use defusedxml, or lxml with
+      resolve_entities=False, no_network=True and load_dtd=False.
+    metadata:
+      cwe: ["CWE-611: Improper Restriction of XML External Entity Reference"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: HIGH
+      category: security
+      technology: [python, lxml, xml]
+    pattern-either:
+      - pattern: lxml.etree.XMLParser(..., resolve_entities=True, ...)
+      - pattern: lxml.etree.XMLParser(..., no_network=False, ...)
+      - pattern: lxml.etree.XSLT(..., access_control=None, ...)
+      - pattern: $P.setFeature(xml.sax.handler.feature_external_ges, True)
+      - pattern: $P.setFeature(xml.sax.handler.feature_external_pes, True)
+      - pattern: $P.setFeature(feature_external_ges, True)
+      - pattern: $P.setFeature(feature_external_pes, True)
+  - id: audit-py-xxe-lxml-default-parser-request-data
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Request data is parsed with lxml's default parser. In lxml before 5.0 that parser resolves entities, so a
+      document from a user can read local files (XML external entity injection). Pass an explicit parser with
+      resolve_entities=False, no_network=True, or use defusedxml.lxml.
+    metadata:
+      cwe: ["CWE-611: Improper Restriction of XML External Entity Reference"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      # LOW and a lead: whether the default is unsafe depends on the installed lxml version, which a source
+      # scan cannot see.
+      confidence: LOW
+      hypothesis: true
+      category: security
+      technology: [python, lxml, xml]
+    mode: taint
+    pattern-sources:
+      - pattern: request.data
+      - pattern: request.get_data(...)
+      - pattern: request.stream
+      - pattern: request.body
+      - pattern: request.files
+      - pattern: request.form
+      - pattern: request.args
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: lxml.etree.fromstring($X)
+              - pattern: lxml.etree.XML($X)
+              - pattern: lxml.etree.parse($X)
+              - pattern: lxml.etree.fromstring($X, base_url=...)
+          - focus-metavariable: $X

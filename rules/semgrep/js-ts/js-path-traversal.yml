@@ -1,0 +1,113 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Class: path traversal / arbitrary file access (CWE-22). Written from the class (Node fs and Express/Next file APIs), not from fixtures.
+# Taint mode: request data (query, body, params, headers, Request.json(), URL searchParams) -> file path argument of fs reads and
+# writes, res.sendFile / res.download. Taint flows through path.join / path.resolve / string concatenation and local helpers.
+# Treated as safe (heuristics, stated in the docs):
+#   - path.basename(...) and numeric / encode coercion on the value
+#   - a lookup in an ALL_CAPS constant table (ALLOWED[req.query.id]): the path comes from the table, not the request
+#   - res.sendFile(p, { root: ... }): Express refuses paths that leave the root
+#   - an earlier guard in the same block that checks containment and leaves:  if (!full.startsWith(base)) { return ...; }
+# The guard heuristic does not check that the test is about the same variable as the sink.
+rules:
+  - id: js-path-traversal
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A file path is built from request data and used to read, write or send a file. A value like "../../etc/passwd"
+      lets an attacker leave the intended folder. Fix: take only the file name (path.basename), or resolve the full
+      path and check that it still starts with the allowed folder before use, or map an id to a fixed file name from a table.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      confidence: MEDIUM
+      severity: high
+      maturity: potential
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.headers
+              - pattern: $REQ.cookies
+              - pattern: $REQ.json()
+              - pattern: await $REQ.json()
+              - pattern: $REQ.get(...)
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: '^(req|request)$'
+      - patterns:
+          - pattern: $SP.get(...)
+          - metavariable-regex:
+              metavariable: $SP
+              regex: '^(.*\.)?searchParams$'
+    pattern-sanitizers:
+      - pattern: path.basename(...)
+      - pattern: basename(...)
+      - pattern: $P.basename(...)
+      - pattern: encodeURIComponent(...)
+      - pattern: Number(...)
+      - pattern: parseInt(...)
+      - pattern: sanitizeFilename(...)
+      - pattern: sanitize(...)
+      - pattern: slugify(...)
+      - patterns:
+          - pattern: $MAP[...]
+          - metavariable-regex:
+              metavariable: $MAP
+              regex: '^[A-Z][A-Z0-9_]*$'
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $FS.$M($P, ...)
+              - pattern: $FS.promises.$M($P, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: '^(readFile|readFileSync|createReadStream|writeFile|writeFileSync|appendFile|appendFileSync|createWriteStream|unlink|unlinkSync|rm|rmSync|readdir|readdirSync|copyFile|copyFileSync|rename|renameSync|openSync|open)$'
+          - metavariable-regex:
+              metavariable: $FS
+              regex: '^(fs|fsp|fsPromises|promises|fse|fsExtra)$'
+          - pattern-not-inside: |
+              if (<... $X.startsWith(...) ...>) { return ...; }
+              ...
+          - pattern-not-inside: |
+              if (<... $X.startsWith(...) ...>) { throw ...; }
+              ...
+          - pattern-not-inside: |
+              if (<... $X.includes("..") ...>) { return ...; }
+              ...
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: $M($P, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: '^(readFile|readFileSync|createReadStream|writeFile|writeFileSync|appendFile|appendFileSync|createWriteStream|readdir|copyFile)$'
+          - pattern-not-inside: |
+              if (<... $X.startsWith(...) ...>) { return ...; }
+              ...
+          - pattern-not-inside: |
+              if (<... $X.startsWith(...) ...>) { throw ...; }
+              ...
+          - focus-metavariable: $P
+      - patterns:
+          - pattern-either:
+              - pattern: $RES.sendFile($P, ...)
+              - pattern: $RES.download($P, ...)
+          - metavariable-regex:
+              metavariable: $RES
+              regex: '^(res|response|reply)$'
+          - pattern-not: '$RES.sendFile($P, {..., root: $R, ...}, ...)'
+          - pattern-not: '$RES.download($P, {..., root: $R, ...}, ...)'
+          - pattern-not-inside: |
+              if (<... $X.startsWith(...) ...>) { return ...; }
+              ...
+          - focus-metavariable: $P

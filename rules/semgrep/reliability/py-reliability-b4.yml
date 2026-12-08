@@ -1,0 +1,48 @@
+# Module 19 (reliability), Python additions from task B4 (tuned on the DEV split of fixtures/t2-reliability-*).
+rules:
+  - id: t2-py-rel-timeout-none
+    languages: [python]
+    severity: WARNING
+    message: >-
+      timeout=None switches the timeout off, so a stalled server blocks this call forever. Use a finite timeout such as
+      timeout=(3, 10) (connect, read).
+    metadata:
+      title: Outbound call explicitly disables its timeout (timeout=None)
+      module: "19"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-1088: Synchronous Access of Remote Resource without Timeout", "CWE-400: Uncontrolled Resource Consumption"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern: $CALL(..., timeout=None, ...)
+      - metavariable-regex:
+          metavariable: $CALL
+          regex: '(?i).*(requests|httpx|urlopen|session|client|http|urllib3|aiohttp|get|post|put|patch|delete|head|request)'
+
+  - id: t2-py-rel-unbounded-retry
+    languages: [python]
+    severity: WARNING
+    message: >-
+      A loop that never ends by itself retries after a failure (try/except inside while True) and nothing in it counts
+      attempts or sets a limit. A permanent failure turns into an endless loop. Bound it with a maximum number of
+      attempts, exponential backoff with jitter and a deadline.
+    metadata:
+      title: Retry loop has no attempt limit
+      module: "19"
+      category: reliability
+      source: first-party
+      cwe: ["CWE-835: Loop with Unreachable Exit Condition ('Infinite Loop')", "CWE-400: Uncontrolled Resource Consumption"]
+      confidence: MEDIUM
+      hypothesis: false
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern: |
+          while True:
+              $...BODY
+      - metavariable-regex:
+          metavariable: $...BODY
+          regex: '(?s)^(?=.*\btry\b)(?=.*\bexcept\b)(?!.*(?i:\b(?:attempts?|retries|retry|tries|max\w*|limit|deadline|backoff)\b)).*$'

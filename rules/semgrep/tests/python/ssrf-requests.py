@@ -1,10 +1,13 @@
 # Test file for audit-py-ssrf-requests-request-data.
 import requests
-from flask import Flask, request
+from urllib.parse import urlparse
+
+from flask import Flask, abort, request
 
 app = Flask(__name__)
 
 ALLOWED_API = "https://api.example.com/v1/items"
+ALLOWED_HOSTS = {"api.example.com"}
 
 
 @app.route("/fetch")
@@ -52,3 +55,12 @@ def ok_constant_literal():
 def ok_constant_url_json_body():
     # ok: audit-py-ssrf-requests-request-data
     return requests.post(ALLOWED_API, json=request.get_json()).text
+
+
+@app.route("/ok4")
+def ok_host_allow_list():
+    u = request.args["url"]
+    if urlparse(u).hostname not in ALLOWED_HOSTS:
+        abort(400)
+    # ok: audit-py-ssrf-requests-request-data
+    return requests.get(u).text

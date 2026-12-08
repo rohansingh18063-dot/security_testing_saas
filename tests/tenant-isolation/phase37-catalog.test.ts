@@ -19,6 +19,7 @@ const GLOBAL_TABLES: Record<string, string> = {
   status_incident_updates: 'public status page, no tenant data',
   compliance_evidence: 'operator SOC 2 readiness evidence, no tenant data',
   compliance_assessments: 'operator SOC 2 readiness assessments, no tenant data',
+  accuracy_runs: 'product-level accuracy measurements of our own detectors on synthetic fixtures, no tenant data; audit_app SELECT only, rows written only by accuracy_record_run (SECURITY DEFINER)',
   users: 'accounts: only through SECURITY DEFINER functions',
   user_mfa: 'only through SECURITY DEFINER functions',
   user_mfa_recovery: 'only through SECURITY DEFINER functions',
@@ -174,7 +175,7 @@ describe('phase 3-7 schema: grants', () => {
   });
 
   it('audit_app has no write privilege on the read-only global tables and none of any kind on the webhook, SSO and account tables', async () => {
-    for (const t of ['plans', 'live_global_kill', 'status_components']) {
+    for (const t of ['plans', 'live_global_kill', 'status_components', 'accuracy_runs']) {
       const [r] = await asMigrator<Record<string, boolean>>(
         `select has_table_privilege('audit_app', $1, 'SELECT') as sel, has_any_column_privilege('audit_app', $1, 'INSERT,UPDATE') as w,
                 has_table_privilege('audit_app', $1, 'DELETE') as del`,
@@ -238,7 +239,7 @@ describe('phase 3-7 schema: functions', () => {
   it.each([
     'billing_claim_webhook_event', 'billing_resolve_org', 'monitoring_claim_due', 'notification_claim_due',
     'sso_complete_login', 'sso_state_consume', 'support_access_authorize', 'live_kill_leases', 'live_set_global_kill',
-    'llm_debug_purge', 'crypto_keys_orgs_dek_due', 'crypto_keys_orgs_needing_rewrap', 'org_member_directory', 'support_read_audit_log',
+    'accuracy_record_run', 'llm_debug_purge', 'crypto_keys_orgs_dek_due', 'crypto_keys_orgs_needing_rewrap', 'org_member_directory', 'support_read_audit_log',
   ])('%s exists, is SECURITY DEFINER, and is callable by audit_app but not PUBLIC', async (name: string) => {
     const all = (await fns()).filter((f) => f.proname === name);
     expect(all.length, `${name} missing`).toBeGreaterThan(0);
@@ -253,6 +254,7 @@ describe('phase 3-7 schema: functions', () => {
 describe('phase 3-7 schema: append-only triggers (history cannot be rewritten even by the owner role)', () => {
   it.each([
     ['support_access_actions', 'UPDATE'], ['support_access_actions', 'DELETE'],
+    ['accuracy_runs', 'UPDATE'], ['accuracy_runs', 'DELETE'],
   ])('%s has a BEFORE %s row trigger', async (table: string, op: string) => {
     const trg = await asMigrator<{ tgtype: number }>(
       `select tgtype::int as tgtype from pg_trigger where tgrelid = $1::regclass and not tgisinternal and tgenabled <> 'D'`,

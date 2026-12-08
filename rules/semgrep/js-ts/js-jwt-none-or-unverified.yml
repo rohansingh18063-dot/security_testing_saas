@@ -1,0 +1,49 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Class: JWT signature not enforced (CWE-347). Written from the class (jsonwebtoken / jose usage), not from fixtures.
+# Taint mode: an options object that switches the signature or expiry check off (it may be inline or held in a variable or constant):
+#   - jwt.sign(..., { algorithm: "none" })
+#   - jwt.verify(token, key, { algorithms: [..., "none", ...] })
+#   - jwt.verify(..., { ignoreExpiration: true })  (expiry not enforced)
+# The related rule js-jwt-decode-unverified (taint) covers jwt.decode on a token from the request.
+rules:
+  - id: js-jwt-none-or-unverified
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      The JWT is signed or accepted without a real signature check (algorithm "none") or without enforcing expiry. An
+      attacker can forge a token for any user. Fix: pin one strong algorithm (algorithms: ["HS256"] or RS256 with the
+      right key type), never list "none", and keep expiry checking on.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-347: Improper Verification of Cryptographic Signature"]
+      owasp: ["A02:2021 - Cryptographic Failures"]
+      confidence: HIGH
+      severity: high
+      maturity: stable
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-sources:
+      - pattern: '{..., algorithm: "none", ...}'
+      - pattern: '{..., algorithm: "None", ...}'
+      - pattern: '{..., algorithms: [..., "none", ...], ...}'
+      - pattern: '{..., algorithms: [..., "None", ...], ...}'
+      - pattern: '{..., ignoreExpiration: true, ...}'
+    pattern-sinks:
+      - patterns:
+          - pattern: $J.verify($T, $K, $O, ...)
+          - metavariable-regex:
+              metavariable: $J
+              regex: '^(jwt|jsonwebtoken|jws)$'
+          - focus-metavariable: $O
+      - patterns:
+          - pattern: $J.sign($P, $K, $O, ...)
+          - metavariable-regex:
+              metavariable: $J
+              regex: '^(jwt|jsonwebtoken|jws)$'
+          - focus-metavariable: $O

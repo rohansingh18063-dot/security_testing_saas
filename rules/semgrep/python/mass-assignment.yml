@@ -1,0 +1,58 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-mass-assignment-request-data
+    languages: [python]
+    severity: WARNING
+    message: >-
+      The whole request body (or every key of it) is copied into a model object: Model(**request.json),
+      Model.objects.create(**data), setattr(obj, key, value) in a loop, or a query update(request.json). A user
+      can then set fields they should not control, such as is_admin, role, owner_id or balance (mass
+      assignment). Copy an explicit list of allowed fields, or validate the body with a schema that lists them.
+    metadata:
+      cwe: ["CWE-915: Improperly Controlled Modification of Dynamically-Determined Object Attributes"]
+      owasp: ["A04:2021 - Insecure Design"]
+      # MEDIUM: a constructor or create/update call receiving the whole body is recognised by shape; the rule
+      # cannot tell whether the model has sensitive fields, nor see an allow-list applied before the call.
+      confidence: MEDIUM
+      category: security
+      technology: [python, flask, django, sqlalchemy]
+    mode: taint
+    pattern-sources:
+      - pattern: request.json
+      - pattern: request.get_json(...)
+      - pattern: request.form
+      - pattern: request.values
+      - pattern: request.args
+      - pattern: request.data
+      - pattern: request.POST
+      - pattern: request.GET
+      - pattern: request.query_params
+    pattern-sanitizers:
+      # An explicit allow-list comprehension or filtering helper removes the unsafe keys.
+      - pattern: '{$K: $V for $K, $V in $D.items() if $K in $ALLOWED}'
+      - pattern: '{$K: $V for $K, $V in $D.items() if $K not in $DENIED}'
+      - pattern: '{$K: $D[$K] for $K in $ALLOWED}'
+      - pattern: '{$K: $D[$K] for $K in $ALLOWED if $K in $D}'
+    pattern-sinks:
+      # Model(**data), Model.objects.create(**data), session.add(Model(**data)).
+      - patterns:
+          - pattern: $F(..., **$X, ...)
+          - metavariable-regex:
+              metavariable: $F
+              regex: ^(([A-Za-z_][A-Za-z0-9_]*\.)*[A-Z][A-Za-z0-9_]*|([A-Za-z_][A-Za-z0-9_]*\.)+(create|update|update_or_create|get_or_create|bulk_create|insert_one|insert_many|from_dict))$
+          - focus-metavariable: $X
+      # query.filter_by(...).update(request.json), Model.objects.filter(...).update(**data)
+      - patterns:
+          - pattern-either:
+              - pattern: $Q.filter_by(...).update($X, ...)
+              - pattern: $Q.filter(...).update($X, ...)
+              - pattern: $Q.objects.filter(...).update(**$X)
+          - focus-metavariable: $X
+      # obj.__dict__.update(request.json)
+      - patterns:
+          - pattern: $O.__dict__.update($X)
+          - focus-metavariable: $X
+      # for k, v in request.json.items(): setattr(obj, k, v)  -> the attribute NAME is attacker-controlled.
+      - patterns:
+          - pattern: setattr($O, $K, ...)
+          - focus-metavariable: $K

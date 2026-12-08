@@ -1,0 +1,53 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Class: JWT claims trusted without verification (CWE-347). Taint mode: a token read from the request (Authorization header,
+# cookie, body, query) -> jwt.decode(...) / jwtDecode(...) / decodeJwt(...). These functions read the claims WITHOUT checking the
+# signature. maturity POTENTIAL: decoding without verification is fine for display-only data, but then the result must never
+# drive an authorization decision; the rule cannot see how the claims are used.
+rules:
+  - id: js-jwt-decode-unverified
+    mode: taint
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A token from the request is decoded without verifying its signature. Anyone can craft a token with any claims, so
+      the claims must not be used to decide who the user is. Possible: this may only be display data. Fix: call
+      jwt.verify(token, key, { algorithms: ["HS256"] }) and use its result.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-347: Improper Verification of Cryptographic Signature"]
+      owasp: ["A02:2021 - Cryptographic Failures"]
+      confidence: MEDIUM
+      severity: medium
+      maturity: potential
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.headers
+              - pattern: $REQ.cookies
+              - pattern: $REQ.body
+              - pattern: $REQ.query
+              - pattern: $REQ.get(...)
+              - pattern: $REQ.header(...)
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: '^(req|request)$'
+    pattern-sinks:
+      - patterns:
+          - pattern: $J.decode($T, ...)
+          - metavariable-regex:
+              metavariable: $J
+              regex: '^(jwt|jsonwebtoken|jws)$'
+          - focus-metavariable: $T
+      - patterns:
+          - pattern-either:
+              - pattern: jwtDecode($T, ...)
+              - pattern: jwt_decode($T, ...)
+              - pattern: decodeJwt($T, ...)
+          - focus-metavariable: $T

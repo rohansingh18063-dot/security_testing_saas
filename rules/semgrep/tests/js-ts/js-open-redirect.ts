@@ -50,3 +50,16 @@ export function safeLocalPath(req: any, res: any) {
   // ok: js-open-redirect
   res.redirect("/items/" + req.params.id);
 }
+
+const SECTION_TARGETS: Record<string, string> = { help: "/help", billing: "/billing" };
+export function safeTableLookup(req: any, res: any) {
+  // ok: js-open-redirect
+  res.redirect(SECTION_TARGETS[req.query.section] || "/");
+}
+
+export async function safeHostCompare(req: Request) {
+  const raw = new URL(req.url).searchParams.get("to") ?? "/";
+  const u = new URL(raw, "https://site.example.test");
+  // ok: js-open-redirect
+  return NextResponse.redirect(u.hostname === "site.example.test" ? u.toString() : "https://site.example.test/");
+}

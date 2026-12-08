@@ -1,0 +1,45 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Class: prototype pollution (CWE-1321), hand-written recursive merge. Pattern rule, maturity POTENTIAL.
+# Flags a for-in loop that copies keys from one object into another AND recurses into the nested value (the call passes
+# target[key] and source[key] to a function), when neither __proto__ nor constructor is mentioned in the loop. The rule cannot see
+# whether the source is user data; the reviewer must check the callers.
+rules:
+  - id: js-prototype-pollution-merge-loop
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      This function copies keys from one object into another and recurses into nested objects without skipping the keys
+      __proto__, constructor and prototype. If the source object comes from a request, a body such as
+      {"__proto__": {"isAdmin": true}} pollutes Object.prototype for the whole process. Fix: skip those keys
+      (if (key === "__proto__" || key === "constructor" || key === "prototype") continue;), use Object.keys on a
+      null-prototype target, or use a maintained merge library at a patched version.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-1321: Improperly Controlled Modification of Object Prototype Attributes ('Prototype Pollution')"]
+      owasp: ["A08:2021 - Software and Data Integrity Failures"]
+      confidence: LOW
+      severity: medium
+      maturity: potential
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    patterns:
+      - pattern-either:
+          - pattern: for (const $K in $S) $BODY
+          - pattern: for (let $K in $S) $BODY
+          - pattern: for (var $K in $S) $BODY
+          - pattern: for ($K in $S) $BODY
+      - metavariable-pattern:
+          metavariable: $BODY
+          patterns:
+            - pattern-either:
+                - pattern: $T[$K] = $F($T[$K], $S[$K])
+                - pattern: $T[$K] = $F($T[$K] || {}, $S[$K])
+                - pattern: $T[$K] = $F($T[$K] ?? {}, $S[$K])
+                - pattern: $F($T[$K], $S[$K])
+                - pattern: $F($T[$K] || {}, $S[$K])
+      - pattern-not-regex: '__proto__|"constructor"|\x27constructor\x27'

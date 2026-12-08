@@ -1,5 +1,6 @@
 # Test file for audit-py-shell-true-nonconstant.
 import os
+import shlex
 import subprocess
 
 from flask import request
@@ -46,3 +47,8 @@ def ok_explicit_shell_false(cmd):
 def ok_os_system_constant():
     # ok: audit-py-shell-true-nonconstant
     os.system("clear")
+
+
+def ok_shlex_quoted(host):
+    # ok: audit-py-shell-true-nonconstant
+    return subprocess.run("ping -c 1 " + shlex.quote(host), shell=True)

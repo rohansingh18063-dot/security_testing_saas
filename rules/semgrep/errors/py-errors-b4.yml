@@ -1,0 +1,65 @@
+# Module 11 (errors and logging), Python additions from task B4 (written from CWE-209/532/390/755, tuned on the DEV split of fixtures/t2-errors-*).
+rules:
+  - id: t2-py-errors-exception-to-client
+    languages: [python]
+    severity: INFO
+    message: >-
+      The text of a caught broad exception (str(e)) is returned to the caller. For unexpected errors it can include
+      SQL, file paths, hostnames or library details. Log the exception on the server and return a short generic
+      message. (Narrow, expected exceptions such as ValueError on user input are not flagged.)
+    metadata:
+      title: 'Possible: broad-exception text is returned to the client'
+      module: "11"
+      category: security
+      source: first-party
+      cwe: ["CWE-209: Generation of Error Message Containing Sensitive Information"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: LOW
+      hypothesis: true
+      maturity: potential
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**"]
+    patterns:
+      - pattern-inside: |
+          try:
+              ...
+          except $X as $E:
+              ...
+      - pattern-either:
+          - pattern: return <... str($E) ...>
+          - pattern: return <... repr($E) ...>
+      - metavariable-regex:
+          metavariable: $X
+          regex: '^(Exception|BaseException)$'
+
+  - id: t2-py-errors-missing-error-handler
+    languages: [python]
+    severity: INFO
+    message: >-
+      A Flask app is created in this file and no error handler (@app.errorhandler / register_error_handler) is
+      registered in the same file. Unexpected errors then produce Flask's default error page. If the handler is
+      registered in another module this is a false alarm.
+    metadata:
+      title: 'Possible: Flask app has no error handler in the file that creates it'
+      module: "11"
+      category: security
+      source: first-party
+      cwe: ["CWE-755: Improper Handling of Exceptional Conditions"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: LOW
+      hypothesis: true
+      maturity: potential
+    paths:
+      exclude: ["test_*.py", "*_test.py", "**/test/**", "**/conftest.py"]
+    patterns:
+      - pattern: $APP = Flask(...)
+      - pattern-not-inside: |
+          $APP = Flask(...)
+          ...
+          @$APP.errorhandler(...)
+          def $F(...):
+              ...
+      - pattern-not-inside: |
+          $APP = Flask(...)
+          ...
+          $APP.register_error_handler(...)

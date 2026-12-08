@@ -25,11 +25,58 @@ rules:
     paths:
       exclude: ["*.test.*", "*.spec.*", "**/__tests__/**", "**/test/**"]
     patterns:
+      # Handler only (no middleware beside it), or middleware that does not look like an auth/permission check
+      # (a body parser such as express.json() is not one).
       - pattern-either:
           - pattern: $APP.$METHOD($PATH, ($REQ, $RES) => {...})
           - pattern: $APP.$METHOD($PATH, async ($REQ, $RES) => {...})
           - pattern: $APP.$METHOD($PATH, function ($REQ, $RES) {...})
           - pattern: $APP.$METHOD($PATH, async function ($REQ, $RES) {...})
+          - patterns:
+              - pattern-either:
+                  - pattern: $APP.$METHOD($PATH, $MW1, $HANDLER)
+              - metavariable-regex:
+                  metavariable: $HANDLER
+                  regex: '^(async\s*)?(\(|function|\w+\s*=>)'
+              - metavariable-regex:
+                  metavariable: $MW1
+                  regex: '^(?!.*(?i:auth|login|session|jwt|passport|protect|guard|permission|role|admin|verify|token|acl|ensure|require|can\())'
+          - patterns:
+              - pattern-either:
+                  - pattern: $APP.$METHOD($PATH, $MW1, $MW2, $HANDLER)
+              - metavariable-regex:
+                  metavariable: $HANDLER
+                  regex: '^(async\s*)?(\(|function|\w+\s*=>)'
+              - metavariable-regex:
+                  metavariable: $MW1
+                  regex: '^(?!.*(?i:auth|login|session|jwt|passport|protect|guard|permission|role|admin|verify|token|acl|ensure|require|can\())'
+              - metavariable-regex:
+                  metavariable: $MW2
+                  regex: '^(?!.*(?i:auth|login|session|jwt|passport|protect|guard|permission|role|admin|verify|token|acl|ensure|require|can\())'
+          - patterns:
+              - pattern-either:
+                  - pattern: $APP.$METHOD($PATH, $MW1, $MW2, $MW3, $HANDLER)
+              - metavariable-regex:
+                  metavariable: $HANDLER
+                  regex: '^(async\s*)?(\(|function|\w+\s*=>)'
+              - metavariable-regex:
+                  metavariable: $MW1
+                  regex: '^(?!.*(?i:auth|login|session|jwt|passport|protect|guard|permission|role|admin|verify|token|acl|ensure|require|can\())'
+              - metavariable-regex:
+                  metavariable: $MW2
+                  regex: '^(?!.*(?i:auth|login|session|jwt|passport|protect|guard|permission|role|admin|verify|token|acl|ensure|require|can\())'
+              - metavariable-regex:
+                  metavariable: $MW3
+                  regex: '^(?!.*(?i:auth|login|session|jwt|passport|protect|guard|permission|role|admin|verify|token|acl|ensure|require|can\())'
+      # A router-level or app-level auth middleware registered earlier in the same file protects the routes after it.
+      - pattern-not-inside:
+          patterns:
+            - pattern: |
+                $R.use($AUTHMW, ...);
+                ...
+            - metavariable-regex:
+                metavariable: $AUTHMW
+                regex: '(?i).*(auth|login|session|jwt|passport|protect|guard|permission|verify|token|ensure|require)'
       - metavariable-regex:
           metavariable: $METHOD
           regex: '^(post|put|patch|delete)$'

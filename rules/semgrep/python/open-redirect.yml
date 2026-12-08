@@ -1,0 +1,75 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-open-redirect-request-data
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Request data is used as the target of a redirect without checking where it points. An attacker can send
+      a victim a link on your domain that bounces them to a look-alike site (open redirect), which is useful
+      for phishing and for stealing OAuth codes. Redirect only to paths you build with url_for(), or check the
+      target against an allow-list of hosts (Django: url_has_allowed_host_and_scheme()).
+    metadata:
+      cwe: ["CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      # MEDIUM: a host check in the same function (urlparse().netloc/hostname compared or looked up,
+      # url_has_allowed_host_and_scheme, is_safe_url) is recognised by shape and not proven correct.
+      confidence: MEDIUM
+      category: security
+      technology: [python, flask, django]
+    mode: taint
+    pattern-sources:
+      - pattern: request.args
+      - pattern: request.form
+      - pattern: request.values
+      - pattern: request.json
+      - pattern: request.get_json(...)
+      - pattern: request.GET
+      - pattern: request.POST
+      - pattern: request.headers.get("Referer", ...)
+    pattern-sanitizers:
+      - pattern: url_for(...)
+      - pattern: reverse(...)
+      - pattern: int(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: redirect($U, ...)
+              - pattern: flask.redirect($U, ...)
+              - pattern: HttpResponseRedirect($U, ...)
+              - pattern: HttpResponsePermanentRedirect($U, ...)
+              - pattern: RedirectResponse($U, ...)
+          - pattern-not-inside: |
+              def $F(...):
+                  ...
+                  url_has_allowed_host_and_scheme(...)
+                  ...
+          - pattern-not-inside: |
+              def $F(...):
+                  ...
+                  is_safe_url(...)
+                  ...
+          - pattern-not-inside: |
+              def $F(...):
+                  ...
+                  if <... $X.netloc ...>:
+                      ...
+                  ...
+          - pattern-not-inside: |
+              def $F(...):
+                  ...
+                  if <... $X.hostname ...>:
+                      ...
+                  ...
+          - pattern-not-inside: |
+              def $F(...):
+                  ...
+                  if <... $X in $ALLOWED ...>:
+                      ...
+                  ...
+          - pattern-not-inside: |
+              def $F(...):
+                  ...
+                  if <... $X not in $ALLOWED ...>:
+                      ...
+                  ...
+          - focus-metavariable: $U

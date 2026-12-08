@@ -1,0 +1,30 @@
+# Original rule, written by us from scratch (not derived from any vendor or community rule pack).
+rules:
+  - id: audit-py-tarfile-extractall-unfiltered
+    languages: [python]
+    severity: WARNING
+    message: >-
+      tarfile extractall()/extract() is called without a member filter. A crafted archive can contain entries
+      such as "../../x" or absolute paths, links and device files, and write outside the target folder (tar
+      slip). On Python 3.12+ pass filter="data" (or filter="tar" at minimum); on older versions check every
+      member name with os.path.realpath() against the target folder before extracting.
+    metadata:
+      cwe: ["CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      # MEDIUM and a lead rather than proof: the archive may come from a trusted source, which this rule
+      # cannot know. Extraction code that validates members by hand before the call is not recognised.
+      confidence: MEDIUM
+      category: security
+      technology: [python, tarfile]
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              with tarfile.open(...) as $T:
+                  ...
+          - pattern-inside: |
+              $T = tarfile.open(...)
+              ...
+      - pattern-either:
+          - pattern: $T.extractall(...)
+          - pattern: $T.extract(...)
+      - pattern-not: $T.$M(..., filter=..., ...)

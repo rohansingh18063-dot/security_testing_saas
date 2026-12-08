@@ -1,0 +1,118 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Class: mass assignment (CWE-915). Written from the class (ORM create / update called with the whole request body).
+# Pattern rule, maturity POTENTIAL: the model may have a strict schema or an allow-list in another place we cannot see.
+# Flags the WHOLE request body (req.body, await req.json(), or a variable assigned from either, also {...req.body}) passed as the
+# data of an ORM write: Model.create / insertOne / findByIdAndUpdate / updateOne / Object.assign(model, body) / new Model(body) /
+# Prisma create|update|upsert({ data: body }). A body that is first copied field by field, picked, or schema-parsed is not flagged.
+rules:
+  - id: js-mass-assignment
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      The whole request body is written to the database model. A client can add fields you did not intend (role,
+      isAdmin, balance, ownerId) and change them. Fix: copy only the fields you allow (const { name, bio } = body), or
+      parse the body with a schema that strips unknown keys, before calling create or update.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-915: Improperly Controlled Modification of Dynamically-Determined Object Attributes"]
+      owasp: ["A04:2021 - Insecure Design"]
+      confidence: MEDIUM
+      severity: medium
+      maturity: potential
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern-either:
+                  - pattern: $MODEL.$M($BODY, ...)
+                  - pattern: $MODEL.$M($A, $BODY, ...)
+                  - pattern: '$MODEL.$M($A, { $set: $BODY }, ...)'
+                  - pattern: '$MODEL.$M({..., data: $BODY, ...})'
+                  - pattern: '$MODEL.$M({..., data: { ...$BODY }, ...})'
+              - metavariable-regex:
+                  metavariable: $M
+                  regex: '^(create|insertOne|insertMany|findByIdAndUpdate|findOneAndUpdate|updateOne|updateMany|update|upsert|bulkCreate|build|createMany)$'
+              - metavariable-regex:
+                  metavariable: $BODY
+                  regex: '^(req|request)\.body$|^await (req|request)\.json\(\)$|^\{\.\.\.(req|request)\.body\}$'
+          - patterns:
+              - pattern-either:
+                  - pattern: $MODEL.$M($BODY, ...)
+                  - pattern: $MODEL.$M($A, $BODY, ...)
+                  - pattern: '$MODEL.$M($A, { $set: $BODY }, ...)'
+                  - pattern: '$MODEL.$M({..., data: $BODY, ...})'
+                  - pattern: '$MODEL.$M({..., data: { ...$BODY }, ...})'
+              - metavariable-regex:
+                  metavariable: $M
+                  regex: '^(create|insertOne|insertMany|findByIdAndUpdate|findOneAndUpdate|updateOne|updateMany|update|upsert|bulkCreate|build|createMany)$'
+              - pattern-either:
+                  - pattern-inside: |
+                      $BODY = await $REQ.json();
+                      ...
+                  - pattern-inside: |
+                      $BODY = $REQ.body;
+                      ...
+                  - pattern-inside: |
+                      $BODY = {...$REQ.body};
+                      ...
+              - metavariable-regex:
+                  metavariable: $REQ
+                  regex: '^(req|request)$'
+          - patterns:
+              - pattern: new $MODEL($BODY, ...)
+              - metavariable-regex:
+                  metavariable: $MODEL
+                  regex: '^[A-Z][A-Za-z0-9]*$'
+              - metavariable-regex:
+                  metavariable: $BODY
+                  regex: '^(req|request)\.body$|^await (req|request)\.json\(\)$|^\{\.\.\.(req|request)\.body\}$'
+          - patterns:
+              - pattern: new $MODEL($BODY, ...)
+              - metavariable-regex:
+                  metavariable: $MODEL
+                  regex: '^[A-Z][A-Za-z0-9]*$'
+              - pattern-either:
+                  - pattern-inside: |
+                      $BODY = await $REQ.json();
+                      ...
+                  - pattern-inside: |
+                      $BODY = $REQ.body;
+                      ...
+                  - pattern-inside: |
+                      $BODY = {...$REQ.body};
+                      ...
+              - metavariable-regex:
+                  metavariable: $REQ
+                  regex: '^(req|request)$'
+          - patterns:
+              - pattern: Object.assign($U, $BODY, ...)
+              - metavariable-regex:
+                  metavariable: $U
+                  regex: '^[A-Za-z_$][A-Za-z0-9_$.]*$'
+              - metavariable-regex:
+                  metavariable: $BODY
+                  regex: '^(req|request)\.body$|^await (req|request)\.json\(\)$|^\{\.\.\.(req|request)\.body\}$'
+          - patterns:
+              - pattern: Object.assign($U, $BODY, ...)
+              - metavariable-regex:
+                  metavariable: $U
+                  regex: '^[A-Za-z_$][A-Za-z0-9_$.]*$'
+              - pattern-either:
+                  - pattern-inside: |
+                      $BODY = await $REQ.json();
+                      ...
+                  - pattern-inside: |
+                      $BODY = $REQ.body;
+                      ...
+                  - pattern-inside: |
+                      $BODY = {...$REQ.body};
+                      ...
+              - metavariable-regex:
+                  metavariable: $REQ
+                  regex: '^(req|request)$'

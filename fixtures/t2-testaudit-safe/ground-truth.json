@@ -1,0 +1,229 @@
+{
+  "fixture": "t2-testaudit-safe",
+  "kind": "safe",
+  "language": "javascript",
+  "issues": [],
+  "lookAlikes": [
+    {
+      "id": "T2-T01-S",
+      "moduleId": "12",
+      "file": "dev/js/focused-it.test.js",
+      "line": 4,
+      "why": "The word only appears inside a title; no test is focused.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "test-focused"
+    },
+    {
+      "id": "T2-T02-S",
+      "moduleId": "12",
+      "file": "dev/js/skipped-test.test.js",
+      "line": 4,
+      "why": "A planned test written as it.todo is a placeholder, not a disabled test.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "test-skipped"
+    },
+    {
+      "id": "T2-T03-S",
+      "moduleId": "12",
+      "file": "dev/js/no-assertion.test.js",
+      "line": 6,
+      "why": "The test asserts through a project helper named expectOk and through node:assert strictEqual.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "test-no-assertion"
+    },
+    {
+      "id": "T2-T04-S",
+      "moduleId": "12",
+      "file": "dev/js/empty-body.test.js",
+      "line": 4,
+      "why": "The test body asserts behaviour.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "test-empty-body"
+    },
+    {
+      "id": "T2-T05-S",
+      "moduleId": "12",
+      "file": "dev/js/trivial-assertion.test.js",
+      "line": 5,
+      "why": "The assertion compares a computed value with an independent expected value.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "test-trivial-assertion"
+    },
+    {
+      "id": "T2-T06-S",
+      "moduleId": "12",
+      "file": "dev/js/snapshot-only.test.js",
+      "line": 4,
+      "why": "The snapshot is paired with an explicit assertion on the behaviour.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "test-snapshot-only"
+    },
+    {
+      "id": "T2-T07-S",
+      "moduleId": "12",
+      "file": "dev/py/test_skipped.py",
+      "line": 7,
+      "why": "A platform-conditional skipif with a reason is a deliberate, narrow skip.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "test-skipped"
+    },
+    {
+      "id": "T2-T08-S",
+      "moduleId": "12",
+      "file": "dev/py/test_no_assertion.py",
+      "line": 5,
+      "why": "The test uses a bare imported assertion helper, assert_array_equal.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "test-no-assertion"
+    },
+    {
+      "id": "T2-T09-S",
+      "moduleId": "12",
+      "file": "dev/py/test_empty_body.py",
+      "line": 4,
+      "why": "The test checks behaviour.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "test-empty-body"
+    },
+    {
+      "id": "T2-T10-S",
+      "moduleId": "12",
+      "file": "dev/py/test_trivial_assertion.py",
+      "line": 5,
+      "why": "The assertion checks a computed result.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "test-trivial-assertion"
+    },
+    {
+      "id": "T2-T11-S",
+      "moduleId": "12",
+      "file": "dev/py/test_xfail_nonstrict.py",
+      "line": 6,
+      "why": "A strict xfail with a reason fails the run when the bug is fixed, so it cannot hide a regression.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "test-skipped"
+    },
+    {
+      "id": "T2-T12-S",
+      "moduleId": "12",
+      "file": "dev/js/comment-only-only.test.js",
+      "line": 5,
+      "why": "The only is in a comment and a string, not a call.",
+      "split": "dev",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "test-focused"
+    },
+    {
+      "id": "T2-T13-S",
+      "moduleId": "12",
+      "file": "holdout/ts/focused-test.test.ts",
+      "line": 4,
+      "why": "No test is focused.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "test-focused"
+    },
+    {
+      "id": "T2-T14-S",
+      "moduleId": "12",
+      "file": "holdout/py/test_skip_call_in_body.py",
+      "line": 8,
+      "why": "The skip is conditional on a missing optional service and carries a reason.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "test-skipped"
+    },
+    {
+      "id": "T2-T15-S",
+      "moduleId": "12",
+      "file": "holdout/js/empty-suite.test.js",
+      "line": 3,
+      "why": "The suite contains tests.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "empty-test-file"
+    },
+    {
+      "id": "T2-T16-S",
+      "moduleId": "12",
+      "file": "holdout/js/imports-only.test.js",
+      "line": 1,
+      "why": "The file defines tests after its imports.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "empty-test-file"
+    },
+    {
+      "id": "T2-T17-S",
+      "moduleId": "12",
+      "file": "holdout/js/describe-skip.test.js",
+      "line": 3,
+      "why": "The suite is enabled.",
+      "split": "holdout",
+      "variant": "direct",
+      "cwe": [
+        "CWE-1164"
+      ],
+      "category": "test-skipped"
+    }
+  ]
+}

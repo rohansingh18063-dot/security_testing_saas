@@ -1,0 +1,68 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Class: predictable random value used for a secret (CWE-338). Written from the class (Math.random is not a CSPRNG).
+# Taint mode: Math.random() (also through an alias:  const rnd = Math.random;  rnd()) -> a value that is stored in a variable,
+# object key, or function result whose NAME says it is a secret or identifier (token, secret, password, otp, nonce, csrf, key, salt,
+# session, reset, verification code, invite, uuid, or a name ending in Id). Math.random for jitter, shuffling, UI or sampling is
+# not flagged because the name does not say security value. The name test is a heuristic: a secret with a neutral name is missed.
+rules:
+  - id: js-weak-random-token
+    mode: taint
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      Math.random() is predictable and must not be used to create tokens, passwords, session ids or reset codes: an attacker
+      who sees a few values can predict the next ones. Fix: use crypto.randomBytes(32).toString("hex"), crypto.randomUUID()
+      or crypto.randomInt() (Node), or crypto.getRandomValues() in the browser.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-338: Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)"]
+      owasp: ["A02:2021 - Cryptographic Failures"]
+      confidence: MEDIUM
+      severity: medium
+      maturity: potential
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-sources:
+      - pattern: Math.random()
+      - patterns:
+          - pattern: $RND()
+          - pattern-inside: |
+              $RND = Math.random;
+              ...
+    pattern-sinks:
+      - patterns:
+          - pattern: $V = $E
+          - metavariable-regex:
+              metavariable: $V
+              regex: '^(.*(?i:token|secret|passw|passcode|nonce|csrf|apikey|api_key|session|salt|reset|verif|uuid|guid|invite|signature|credential|otp).*|.*[a-z0-9_]Id|id)$'
+          - focus-metavariable: $E
+      - patterns:
+          - pattern: '{..., $K: $E, ...}'
+          - metavariable-regex:
+              metavariable: $K
+              regex: '^(.*(?i:token|secret|passw|passcode|nonce|csrf|apikey|api_key|session|salt|reset|verif|uuid|guid|invite|signature|credential|otp).*|.*[a-z0-9_]Id|id)$'
+          - focus-metavariable: $E
+      - patterns:
+          - pattern: |
+              function $F(...) {
+                ...
+                return $E;
+              }
+          - metavariable-regex:
+              metavariable: $F
+              regex: '^(.*(?i:token|secret|passw|passcode|nonce|csrf|apikey|api_key|session|salt|reset|verif|uuid|guid|invite|signature|credential|otp).*|.*[a-z0-9_]Id|id)$'
+          - metavariable-regex:
+              metavariable: $E
+              regex: '^(?![A-Za-z0-9_$]*(?i:token|secret|passw|passcode|nonce|csrf|apikey|api_key|session|salt|reset|verif|uuid|guid|invite|signature|credential|otp)[A-Za-z0-9_$]*$)[sS]*'
+          - focus-metavariable: $E
+      - patterns:
+          - pattern: $F = (...) => $E
+          - metavariable-regex:
+              metavariable: $F
+              regex: '^(.*(?i:token|secret|passw|passcode|nonce|csrf|apikey|api_key|session|salt|reset|verif|uuid|guid|invite|signature|credential|otp).*|.*[a-z0-9_]Id|id)$'
+          - focus-metavariable: $E

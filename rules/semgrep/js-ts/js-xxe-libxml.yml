@@ -1,0 +1,43 @@
+# Original rule written by us from scratch (Doc 13 section 1 Q2). Not copied from any vendor or community rule pack.
+# Class: XML external entity expansion (CWE-611). Written from the class (libxmljs / libxmljs2 parse options), not from fixtures.
+# Taint mode: an options object that turns on entity substitution or DTD loading (noent: true, dtdload: true, dtdvalid: true,
+# nonet: false) -> the options argument of libxmljs parseXml / parseXmlString / parseHtml. The object may be an inline literal or a
+# variable. libxmljs does not resolve entities by default, so a call without those options is not flagged.
+rules:
+  - id: js-xxe-libxml
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      The XML parser is configured to expand entities or load DTDs (noent / dtdload). A crafted XML document can then
+      read local files or call internal addresses (XXE). Fix: do not set noent or dtdload, keep nonet true, and reject
+      documents that contain a DOCTYPE when you do not need one.
+    metadata:
+      category: security
+      source: first-party
+      cwe: ["CWE-611: Improper Restriction of XML External Entity Reference"]
+      owasp: ["A05:2021 - Security Misconfiguration"]
+      confidence: HIGH
+      severity: high
+      maturity: stable
+    paths:
+      exclude:
+        - "*.test.*"
+        - "*.spec.*"
+        - "**/__tests__/**"
+        - "**/test/**"
+    pattern-sources:
+      - pattern: '{..., noent: true, ...}'
+      - pattern: '{..., dtdload: true, ...}'
+      - pattern: '{..., dtdvalid: true, ...}'
+      - pattern: '{..., nonet: false, ...}'
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $L.parseXml($XML, $OPTS, ...)
+              - pattern: $L.parseXmlString($XML, $OPTS, ...)
+              - pattern: $L.parseHtml($XML, $OPTS, ...)
+              - pattern: $L.parseHtmlString($XML, $OPTS, ...)
+              - pattern: parseXml($XML, $OPTS, ...)
+              - pattern: parseXmlString($XML, $OPTS, ...)
+          - focus-metavariable: $OPTS
